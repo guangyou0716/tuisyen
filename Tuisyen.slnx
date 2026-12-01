@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Tuisyen.Api/Tuisyen.Api.csproj" />
+    <Project Path="src/Tuisyen.Core/Tuisyen.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Tuisyen.Api.Tests/Tuisyen.Api.Tests.csproj" />
+    <Project Path="tests/Tuisyen.Core.Tests/Tuisyen.Core.Tests.csproj" />
+  </Folder>
+</Solution>
