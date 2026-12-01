@@ -1,0 +1,10 @@
+bin/
+obj/
+*.user
+.vs/
+.idea/
+TestResults/
+*.db
+.env
+.env.*
+appsettings.*.local.json
