@@ -51,6 +51,34 @@ public sealed class ClassService(TuisyenDb db)
         return await Views(q.OrderBy(c => c.Day).ThenBy(c => c.StartTime).ThenBy(c => c.Room.Name)).ToListAsync(ct);
     }
 
+    /// <summary>Monday to Sunday of the week containing <paramref name="anyDay"/>, with the classes that meet on each date.</summary>
+    public async Task<Timetable> TimetableAsync(DateOnly anyDay, CancellationToken ct)
+    {
+        var monday = anyDay.AddDays(-(((int)anyDay.DayOfWeek + 6) % 7));
+        var sunday = monday.AddDays(6);
+
+        var rooms = await db.Rooms.AsNoTracking().Where(r => r.IsActive).OrderBy(r => r.Name)
+            .Select(r => new RoomRef(r.Id, r.Name, r.Seats)).ToListAsync(ct);
+        var week = await Views(db.Classes.Where(c => c.StartsOn <= sunday && (c.EndsOn == null || c.EndsOn >= monday))
+                .OrderBy(c => c.StartTime).ThenBy(c => c.Room.Name))
+            .ToListAsync(ct);
+
+        var days = Enumerable.Range(0, 7)
+            .Select(i => monday.AddDays(i))
+            .Select(date => new TimetableDay(
+                date,
+                date.DayOfWeek,
+                week.Where(c => c.Day == date.DayOfWeek && c.StartsOn <= date && (c.EndsOn is null || c.EndsOn >= date)).ToList()))
+            .ToList();
+        return new Timetable(monday, rooms, days);
+    }
+
+    public async Task<CatalogLists> CatalogAsync(CancellationToken ct) =>
+        new(
+            await db.Subjects.AsNoTracking().OrderBy(s => s.Name).Select(s => new NamedRef(s.Id, s.Name)).ToListAsync(ct),
+            await db.Teachers.AsNoTracking().Where(t => t.IsActive).OrderBy(t => t.Name).Select(t => new NamedRef(t.Id, t.Name)).ToListAsync(ct),
+            await db.Rooms.AsNoTracking().Where(r => r.IsActive).OrderBy(r => r.Name).Select(r => new RoomRef(r.Id, r.Name, r.Seats)).ToListAsync(ct));
+
     /// <summary>Validates and finds clashes without saving anything.</summary>
     public async Task<CheckResult> CheckAsync(ClassInput input, int? editingId, CancellationToken ct)
     {

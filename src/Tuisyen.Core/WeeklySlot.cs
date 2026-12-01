@@ -6,7 +6,8 @@ namespace Tuisyen.Core;
 /// </summary>
 public readonly record struct WeeklySlot(DayOfWeek Day, TimeOnly Start, TimeOnly End)
 {
-    public int Minutes => (int)(End - Start).TotalMinutes;
+    /// <summary>Length in minutes; negative when End is before Start (TimeOnly subtraction would wrap around midnight).</summary>
+    public int Minutes => (int)(End.ToTimeSpan() - Start.ToTimeSpan()).TotalMinutes;
 
     public bool Overlaps(WeeklySlot other) =>
         Day == other.Day && Start < other.End && other.Start < End;

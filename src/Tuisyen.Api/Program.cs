@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Tuisyen.Api;
 using Tuisyen.Api.Catalog;
 using Tuisyen.Api.Classes;
+using Tuisyen.Api.Components;
 using Tuisyen.Api.Data;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -18,6 +19,7 @@ builder.Services.AddExceptionHandler<BadRequestHandler>();
 // Throw on unreadable bodies in every environment, so BadRequestHandler can say what was wrong.
 builder.Services.Configure<RouteHandlerOptions>(o => o.ThrowOnBadRequest = true);
 builder.Services.AddOpenApi();
+builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 builder.Services.ConfigureHttpJsonOptions(o =>
 {
     o.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
@@ -44,6 +46,10 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+
+app.UseAntiforgery();
+app.MapStaticAssets();
+app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 
 app.MapGet("/health", () => TypedResults.Ok(new { status = "ok" })).ExcludeFromDescription();
 app.MapCatalogEndpoints();

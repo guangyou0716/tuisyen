@@ -52,3 +52,5 @@ public sealed record CheckResult(bool Ok, IDictionary<string, string[]> Problems
 public sealed record TimetableDay(DateOnly Date, DayOfWeek Day, IReadOnlyList<ClassView> Classes);
 
 public sealed record Timetable(DateOnly WeekStart, IReadOnlyList<RoomRef> Rooms, IReadOnlyList<TimetableDay> Days);
+
+public sealed record CatalogLists(IReadOnlyList<NamedRef> Subjects, IReadOnlyList<NamedRef> Teachers, IReadOnlyList<RoomRef> Rooms);

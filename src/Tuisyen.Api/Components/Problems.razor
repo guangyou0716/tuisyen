@@ -1,0 +1,13 @@
+@* Field messages from a CheckResult, e.g. <Problems For="time" Of="check" /> *@
+@if (Of?.Problems is { } all && all.TryGetValue(For, out var messages))
+{
+    @foreach (var message in messages)
+    {
+        <span class="fielderror">@message</span>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public string For { get; set; } = "";
+    [Parameter] public CheckResult? Of { get; set; }
+}

@@ -1,0 +1,273 @@
+@page "/classes/new"
+@page "/classes/{Id:int}"
+@rendermode InteractiveServer
+@using System.Globalization
+@inject IServiceScopeFactory Scopes
+@inject NavigationManager Nav
+@inject TimeProvider Clock
+
+<PageTitle>@(Id is null ? "New class" : "Edit class") &middot; tuisyen</PageTitle>
+
+<div class="toolbar">
+    <div>
+        <h1>@(Id is null ? "New class" : "Edit class")</h1>
+        <p class="sub">The check on the right updates as you fill in the form. Nothing is saved until you press Save.</p>
+    </div>
+    <a class="btn ghost" href="@BackLink">&larr; Back to timetable</a>
+</div>
+
+@if (notFound)
+{
+    <p class="notice bad" role="alert">This class does not exist (any more).</p>
+}
+else if (lists is null)
+{
+    <p class="sub">Loading&hellip;</p>
+}
+else
+{
+    <div class="formlayout">
+        <form class="card form" @onsubmit="SaveAsync" @onsubmit:preventDefault>
+            <label class="wide">Class name
+                <input @bind="m.Name" @bind:after="CheckAsync" maxlength="@ClassService.NameMax" placeholder="Form 4 Add Maths" />
+                <Problems For="name" Of="check" />
+            </label>
+            <label>Level
+                <input @bind="m.Level" @bind:after="CheckAsync" maxlength="@ClassService.LevelMax" placeholder="Form 4" />
+                <Problems For="level" Of="check" />
+            </label>
+            <label>Subject
+                <select @bind="m.SubjectId" @bind:after="CheckAsync">
+                    <option value="0">Choose&hellip;</option>
+                    @foreach (var s in lists.Subjects)
+                    {
+                        <option value="@s.Id">@s.Name</option>
+                    }
+                </select>
+                <Problems For="subjectId" Of="check" />
+            </label>
+            <label>Teacher
+                <select @bind="m.TeacherId" @bind:after="CheckAsync">
+                    <option value="0">Choose&hellip;</option>
+                    @foreach (var t in lists.Teachers)
+                    {
+                        <option value="@t.Id">@t.Name</option>
+                    }
+                </select>
+                <Problems For="teacherId" Of="check" />
+            </label>
+            <label>Room
+                <select @bind="m.RoomId" @bind:after="CheckAsync">
+                    <option value="0">Choose&hellip;</option>
+                    @foreach (var r in lists.Rooms)
+                    {
+                        <option value="@r.Id">@r.Name (@r.Seats seats)</option>
+                    }
+                </select>
+                <Problems For="roomId" Of="check" />
+            </label>
+            <label>Seats
+                <input type="number" min="1" @bind="m.Capacity" @bind:after="CheckAsync" />
+                <Problems For="capacity" Of="check" />
+            </label>
+            <label>Day
+                <select @bind="m.Day" @bind:after="CheckAsync">
+                    @foreach (var d in Days)
+                    {
+                        <option value="@d">@d</option>
+                    }
+                </select>
+            </label>
+            <div class="pair">
+                <label>Starts
+                    <input type="time" step="300" @bind="m.Start" @bind:after="CheckAsync" />
+                </label>
+                <label>Ends
+                    <input type="time" step="300" @bind="m.End" @bind:after="CheckAsync" />
+                </label>
+            </div>
+            <div class="wide"><Problems For="time" Of="check" /></div>
+            <div class="pair">
+                <label>First date
+                    <input type="date" @bind="m.StartsOn" @bind:after="CheckAsync" />
+                </label>
+                <label><span>Last date <span class="hint">(optional)</span></span>
+                    <input type="date" @bind="m.EndsOn" @bind:after="CheckAsync" />
+                </label>
+            </div>
+            <div class="wide"><Problems For="dates" Of="check" /></div>
+
+            @if (saveError is not null)
+            {
+                <p class="notice bad wide" role="alert">@saveError</p>
+            }
+            <div class="actions wide">
+                <button type="submit" class="btn primary" disabled="@(saving || check is { Ok: false })">@(saving ? "Saving…" : "Save class")</button>
+                <a class="btn ghost" href="@BackLink">Cancel</a>
+            </div>
+        </form>
+
+        <aside class="card checkpanel" aria-live="polite">
+            <h2>Timetable check</h2>
+            @if (check is null)
+            {
+                <p class="sub">Fill in the teacher, room and time to check for clashes.</p>
+            }
+            else if (check.Ok)
+            {
+                <p class="fits">&#10003; Fits. No teacher or room is double-booked.</p>
+            }
+            else if (check.Clashes.Count > 0)
+            {
+                <p class="clashhead">&#9888; Double-booked with @check.Clashes.Count @(check.Clashes.Count == 1 ? "class" : "classes"):</p>
+                <ul class="clashes">
+                    @foreach (var c in check.Clashes)
+                    {
+                        <li>
+                            <strong>@c.Name</strong>
+                            <span>@c.Day @T(c.Start)&ndash;@T(c.End)</span>
+                            <span class="kinds">
+                                @foreach (var k in c.Kinds)
+                                {
+                                    <span class="kind">@(k == "teacher" ? $"same teacher: {c.Teacher}" : $"same room: {c.Room}")</span>
+                                }
+                            </span>
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p class="clashhead">Fix the highlighted fields first.</p>
+            }
+        </aside>
+    </div>
+}
+
+@code {
+    [Parameter] public int? Id { get; set; }
+    [SupplyParameterFromQuery(Name = "day")] public string? DayQuery { get; set; }
+    [SupplyParameterFromQuery(Name = "room")] public int? RoomQuery { get; set; }
+
+    private static readonly DayOfWeek[] Days =
+        [DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday];
+
+    private sealed class Model
+    {
+        public string? Name { get; set; }
+        public string? Level { get; set; }
+        public int SubjectId { get; set; }
+        public int TeacherId { get; set; }
+        public int RoomId { get; set; }
+        public int Capacity { get; set; } = 10;
+        public DayOfWeek Day { get; set; } = DayOfWeek.Monday;
+        public TimeOnly Start { get; set; } = new(16, 0);
+        public TimeOnly End { get; set; } = new(17, 30);
+        public DateOnly StartsOn { get; set; }
+        public DateOnly? EndsOn { get; set; }
+        public uint? Version { get; set; }
+
+        public ClassInput ToInput() => new(Name, Level, SubjectId, TeacherId, RoomId, Day, Start, End, Capacity, StartsOn, EndsOn, Version);
+    }
+
+    private readonly Model m = new();
+    private CatalogLists? lists;
+    private CheckResult? check;
+    private bool notFound;
+    private bool saving;
+    private string? saveError;
+    private int checkSequence;
+
+    private string BackLink => $"/?week={m.StartsOn:yyyy-MM-dd}&day={m.Day}";
+
+    protected override async Task OnInitializedAsync()
+    {
+        m.StartsOn = CentreClock.Today(Clock);
+        await using var scope = Scopes.CreateAsyncScope();
+        var svc = scope.ServiceProvider.GetRequiredService<ClassService>();
+        lists = await svc.CatalogAsync(default);
+
+        if (Id is { } id)
+        {
+            if (await svc.GetAsync(id, default) is not { } c)
+            {
+                notFound = true;
+                return;
+            }
+
+            (m.Name, m.Level, m.SubjectId, m.TeacherId, m.RoomId, m.Capacity) = (c.Name, c.Level, c.Subject.Id, c.Teacher.Id, c.Room.Id, c.Capacity);
+            (m.Day, m.Start, m.End, m.StartsOn, m.EndsOn, m.Version) = (c.Day, c.Start, c.End, c.StartsOn, c.EndsOn, c.Version);
+            check = await svc.CheckAsync(m.ToInput(), id, default);
+            return;
+        }
+
+        if (Enum.TryParse<DayOfWeek>(DayQuery, ignoreCase: true, out var day) && Enum.IsDefined(day))
+        {
+            m.Day = day;
+        }
+
+        if (RoomQuery is { } roomId && lists.Rooms.FirstOrDefault(r => r.Id == roomId) is { } room)
+        {
+            m.RoomId = room.Id;
+            m.Capacity = Math.Min(m.Capacity, room.Seats);
+        }
+    }
+
+    private async Task CheckAsync()
+    {
+        saveError = null;
+        if (m.TeacherId == 0 && m.RoomId == 0)
+        {
+            checkSequence++;
+            check = null;
+            return;
+        }
+
+        // Checks can overlap when fields change quickly; only the newest answer may be shown.
+        var mine = ++checkSequence;
+        await using var scope = Scopes.CreateAsyncScope();
+        var result = await scope.ServiceProvider.GetRequiredService<ClassService>().CheckAsync(m.ToInput(), Id, default);
+        if (mine == checkSequence)
+        {
+            check = result;
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        saving = true;
+        saveError = null;
+        try
+        {
+            await using var scope = Scopes.CreateAsyncScope();
+            var svc = scope.ServiceProvider.GetRequiredService<ClassService>();
+            var outcome = Id is { } id ? await svc.UpdateAsync(id, m.ToInput(), default) : await svc.CreateAsync(m.ToInput(), default);
+            switch (outcome)
+            {
+                case SaveOutcome.Saved s:
+                    var showFrom = s.Class.StartsOn > CentreClock.Today(Clock) ? s.Class.StartsOn : CentreClock.Today(Clock);
+                    Nav.NavigateTo($"/?week={showFrom:yyyy-MM-dd}&day={s.Class.Day}&saved={s.Class.Id}");
+                    break;
+                case SaveOutcome.Invalid i:
+                    check = new CheckResult(false, i.Problems, []);
+                    break;
+                case SaveOutcome.Clashes c:
+                    check = new CheckResult(false, new Dictionary<string, string[]>(), c.With);
+                    saveError = "Someone booked this teacher or room a moment ago. See the check on the right.";
+                    break;
+                case SaveOutcome.Stale:
+                    saveError = "Someone else changed this class after you opened it. Reload the page to see their change, then edit again.";
+                    break;
+                case SaveOutcome.NotFound:
+                    notFound = true;
+                    break;
+            }
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private static string T(TimeOnly t) => t.ToString("HH:mm", CultureInfo.InvariantCulture);
+}

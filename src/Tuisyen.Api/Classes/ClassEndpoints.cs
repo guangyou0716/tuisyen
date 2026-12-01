@@ -1,6 +1,4 @@
 using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.EntityFrameworkCore;
-using Tuisyen.Api.Data;
 
 namespace Tuisyen.Api.Classes;
 
@@ -26,27 +24,9 @@ public static class ClassEndpoints
         classes.MapPost("/check", async (ClassInput input, int? editingId, ClassService svc, CancellationToken ct) =>
             TypedResults.Ok(await svc.CheckAsync(input, editingId, ct)));
 
-        app.MapGet("/api/timetable", async (DateOnly? weekOf, TuisyenDb db, TimeProvider clock, CancellationToken ct) =>
-        {
-            var anyDay = weekOf ?? CentreClock.Today(clock);
-            var monday = anyDay.AddDays(-(((int)anyDay.DayOfWeek + 6) % 7));
-            var sunday = monday.AddDays(6);
-
-            var rooms = await db.Rooms.AsNoTracking().Where(r => r.IsActive).OrderBy(r => r.Name)
-                .Select(r => new RoomRef(r.Id, r.Name, r.Seats)).ToListAsync(ct);
-            var week = await ClassService.Views(db.Classes.Where(c => c.StartsOn <= sunday && (c.EndsOn == null || c.EndsOn >= monday))
-                    .OrderBy(c => c.StartTime).ThenBy(c => c.Room.Name))
-                .ToListAsync(ct);
-
-            var days = Enumerable.Range(0, 7)
-                .Select(i => monday.AddDays(i))
-                .Select(date => new TimetableDay(
-                    date,
-                    date.DayOfWeek,
-                    week.Where(c => c.Day == date.DayOfWeek && c.StartsOn <= date && (c.EndsOn is null || c.EndsOn >= date)).ToList()))
-                .ToList();
-            return TypedResults.Ok(new Timetable(monday, rooms, days));
-        }).WithTags("Timetable");
+        app.MapGet("/api/timetable", async (DateOnly? weekOf, ClassService svc, TimeProvider clock, CancellationToken ct) =>
+            TypedResults.Ok(await svc.TimetableAsync(weekOf ?? CentreClock.Today(clock), ct)))
+            .WithTags("Timetable");
 
         return app;
     }
