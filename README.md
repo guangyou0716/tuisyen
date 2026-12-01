@@ -7,9 +7,29 @@ Save at the same moment.
 Built with **ASP.NET Core (.NET 10 LTS) minimal APIs, EF Core 10 and PostgreSQL 17**.
 All data in this repo is synthetic (made-up "Teacher Aina (demo)" style names, no phone numbers).
 
-> **Status: increment 1 – backend.** Classes, timetable, clash rules, migrations, demo data and tests.
-> Next: Blazor staff screens (weekly grid, class form with live clash hints), then enrolment with
-> waiting lists and attendance. See [Roadmap](#roadmap).
+> **Status: increment 2 – backend + Blazor staff screens.** Classes, clash rules, migrations, demo
+> data, a weekly timetable grid and a class form that checks for clashes as you type.
+> Next: enrolment with waiting lists, then attendance. See [Roadmap](#roadmap).
+
+| Timetable (rooms × time, one tab per day) | Class form with the live clash check |
+| --- | --- |
+| ![Timetable for one day: rooms as columns, classes as coloured blocks](docs/timetable.png) | ![New class form showing two clashes: same teacher and same room](docs/class-form-clash.png) |
+
+<img src="docs/timetable-phone.png" alt="Timetable on a phone" width="260" align="right">
+
+## Staff screens (Blazor)
+
+- **Timetable** (`/`): pick a week and a day; rooms are columns, time runs down, each class is a
+  block coloured by subject (click to edit). The grid only shows the hours that day uses.
+  "+" in a room header starts a new class in that room. After saving, the new class is highlighted.
+- **Class form** (`/classes/new`, `/classes/{id}`): as you change the teacher, room, day, time or
+  dates, the panel on the right says **Fits** or lists every class in the way and why (same
+  teacher / same room). Save stays disabled while there is a problem; the same rules run again on
+  save, and a clash that appears in the meantime (someone else saved first) or an edit over a newer
+  version is explained instead of lost.
+- Server-rendered timetable (fast, works without JavaScript); the form is interactive Blazor Server.
+  The pages call the same `ClassService` as the API, so the screens and the API cannot disagree.
+- Works on a phone (390 px): day tabs wrap, the grid scrolls sideways.
 
 ## What it does today
 
@@ -90,9 +110,11 @@ Needs the [.NET 10 SDK](https://dotnet.microsoft.com/download) and PostgreSQL 17
 docker run -d --name tuisyen-db -p 5432:5432 \
   -e POSTGRES_USER=tuisyen -e POSTGRES_PASSWORD=tuisyen-local-dev -e POSTGRES_DB=tuisyen postgres:17
 
-dotnet run --project src/Tuisyen.Api      # http://localhost:5080
+dotnet run --project src/Tuisyen.Api      # open http://localhost:5080
 curl http://localhost:5080/api/timetable
 ```
+
+There is **no staff sign-in yet**, so run it only on your own machine (not on the internet).
 
 In Development the app applies migrations and adds the synthetic demo centre (4 rooms, 5 teachers,
 14 classes) to an **empty** database. Elsewhere both are off (`Database:MigrateOnStartup`,
@@ -111,7 +133,12 @@ dotnet test
   result never double-books.
 - `Tuisyen.Api.Tests`: the real app on a fresh PostgreSQL database per test class (migrations
   applied): HTTP behaviour, validation, edits and versions, the timetable, the demo seed, the
-  12-way race for one slot, and the exclusion constraints hit directly with EF Core.
+  12-way race for one slot, the exclusion constraints hit directly with EF Core, and the Blazor
+  pages as served HTML (grid placement, empty days, highlight after save, form prefill, edit form).
+- [`tools/ui-check.mjs`](tools/ui-check.mjs): headless-Chromium walk-through of the interactive
+  form against a running Development app (fill in a clashing class → 2 clashes listed and Save
+  disabled → move it to a free slot → "Fits" → save → highlighted on the timetable; no console
+  errors). It also takes the screenshots above.
 
 CI (GitHub Actions) runs format check, a warnings-as-errors build, a migrations-match-model check
 and all tests against PostgreSQL 17.
@@ -120,14 +147,15 @@ and all tests against PostgreSQL 17.
 
 ```
 src/Tuisyen.Core      rules: WeeklySlot, DateSpan, ClashChecker, SlotRules (no dependencies)
-src/Tuisyen.Api       minimal API, EF Core model + migrations, demo seed
+src/Tuisyen.Api       minimal API, Blazor pages (Components/), EF Core model + migrations, demo seed
 tests/...             xUnit v3 tests for both
 ```
 
 ## Roadmap
 
 1. ✅ Backend: classes, clash rules, timetable, migrations, demo data.
-2. Blazor staff UI: weekly timetable grid (rooms × time), class form with live clash hints.
+2. ✅ Blazor staff UI: weekly timetable grid (rooms × time), class form with live clash check.
+   Still to come here: staff sign-in, editing teachers and rooms.
 3. Students and guardians (synthetic), enrolment with capacity, **waiting list with timed offers**
    when a seat frees up, race-safe for the last seat.
 4. Attendance on a tablet (present / absent / late), make-up classes, EN / BM / 简体中文.

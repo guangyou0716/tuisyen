@@ -77,4 +77,11 @@ public class SlotRulesTests
         Assert.False(span.Contains(new DateOnly(2027, 1, 11)));
         Assert.False(span.Contains(new DateOnly(2027, 1, 3)));
     }
+
+    [Fact]
+    public void Minutes_do_not_wrap_around_midnight()
+    {
+        Assert.Equal(90, Slot("16:00", "17:30").Minutes);
+        Assert.Equal(-60, Slot("17:00", "16:00").Minutes);
+    }
 }

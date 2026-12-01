@@ -1,0 +1,121 @@
+@page "/"
+@using System.Globalization
+@inject ClassService Classes
+@inject TimeProvider Clock
+
+<PageTitle>Timetable &middot; tuisyen</PageTitle>
+
+@if (week is null || selected is null)
+{
+    <p class="sub">Loading&hellip;</p>
+}
+else
+{
+    <div class="toolbar">
+        <div>
+            <h1>Timetable</h1>
+            <p class="sub">Week of @Fmt(week.WeekStart, "d MMM yyyy") &middot; @week.Days.Sum(d => d.Classes.Count) classes</p>
+        </div>
+        <div class="weeknav" aria-label="Change week">
+            <a class="btn ghost" href="@Link(week.WeekStart.AddDays(-7), selected.Day)">&larr; Previous</a>
+            <a class="btn ghost" href="/">This week</a>
+            <a class="btn ghost" href="@Link(week.WeekStart.AddDays(7), selected.Day)">Next &rarr;</a>
+            <a class="btn primary" href="@($"/classes/new?day={selected.Day}")">+ New class</a>
+        </div>
+    </div>
+
+    @if (Saved is { } savedId && week.Days.SelectMany(d => d.Classes).FirstOrDefault(c => c.Id == savedId) is { } saved)
+    {
+        <p class="notice ok" role="status">Saved <strong>@saved.Name</strong>, @saved.Day @Time(saved.Start)&ndash;@Time(saved.End).</p>
+    }
+
+    <nav class="daytabs" aria-label="Day">
+        @foreach (var d in week.Days)
+        {
+            <a class="@(d.Date == selected.Date ? "tab active" : "tab")" href="@Link(week.WeekStart, d.Day)"
+               aria-current="@(d.Date == selected.Date ? "page" : null)">
+                <span class="dname">@Fmt(d.Date, "ddd")</span>
+                <span class="ddate">@Fmt(d.Date, "d MMM")</span>
+                <span class="count" aria-label="@($"{d.Classes.Count} classes")">@d.Classes.Count</span>
+            </a>
+        }
+    </nav>
+
+    @if (rooms.Count == 0)
+    {
+        <p class="empty">No rooms yet. Add rooms through the API (POST /api/rooms) to start a timetable.</p>
+    }
+    else
+    {
+        <section class="grid" aria-label="@($"Classes on {Fmt(selected.Date, "dddd d MMMM")}")"
+                 style="--rooms: @rooms.Count; --rows: @dayGrid.RowCount">
+            <div class="corner">@Fmt(selected.Date, "ddd")</div>
+            @for (var i = 0; i < rooms.Count; i++)
+            {
+                var room = rooms[i];
+                <div class="roomhead" style="grid-column: @(i + 2)">
+                    <span class="rname">@room.Name</span>
+                    <span class="rseats">@room.Seats seats</span>
+                    <a class="add" href="@($"/classes/new?day={selected.Day}&room={room.Id}")" aria-label="@($"New class in {room.Name}")">+</a>
+                </div>
+            }
+            @foreach (var hour in dayGrid.HourMarks())
+            {
+                <div class="hour" style="grid-row: @dayGrid.GridRow(hour, hour.AddHours(1))">@Time(hour)</div>
+                <div class="hourline" style="grid-row: @dayGrid.Line(hour); grid-column: 2 / span @rooms.Count"></div>
+            }
+            @foreach (var c in selected.Classes)
+            {
+                var col = rooms.FindIndex(r => r.Id == c.Room.Id) + 2;
+                <a class="@($"block hue-{TimetableLayout.Hue(c.Subject.Id)}{(c.Id == Saved ? " just-saved" : "")}")"
+                   href="@($"/classes/{c.Id}")"
+                   style="grid-column: @col; grid-row: @dayGrid.GridRow(c.Start, c.End)">
+                    <span class="bname">@c.Name</span>
+                    <span class="btime">@Time(c.Start)&ndash;@Time(c.End)</span>
+                    <span class="bmeta">@c.Teacher.Name &middot; @c.Capacity seats</span>
+                </a>
+            }
+        </section>
+        @if (selected.Classes.Count == 0)
+        {
+            <p class="empty">No classes on @Fmt(selected.Date, "dddd d MMMM").</p>
+        }
+    }
+}
+
+@code {
+    [SupplyParameterFromQuery] public string? Week { get; set; }
+    [SupplyParameterFromQuery(Name = "day")] public string? DayName { get; set; }
+    [SupplyParameterFromQuery] public int? Saved { get; set; }
+
+    private Timetable? week;
+    private TimetableDay? selected;
+    private List<RoomRef> rooms = [];
+    private TimetableLayout dayGrid = TimetableLayout.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var today = CentreClock.Today(Clock);
+        var anyDay = DateOnly.TryParseExact(Week, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var w) ? w : today;
+        week = await Classes.TimetableAsync(anyDay, default);
+
+        selected = Enum.TryParse<DayOfWeek>(DayName, ignoreCase: true, out var day) && Enum.IsDefined(day)
+            ? week.Days.Single(d => d.Day == day)
+            : week.Days.FirstOrDefault(d => d.Date == today) ?? week.Days[0];
+
+        dayGrid = TimetableLayout.For(selected.Classes.Select(c => (c.Start, c.End)));
+
+        // Rooms that are no longer active still get a column if a class this day uses them.
+        rooms = [.. week.Rooms];
+        foreach (var c in selected.Classes.Where(c => rooms.All(r => r.Id != c.Room.Id)))
+        {
+            rooms.Add(c.Room);
+        }
+    }
+
+    private static string Link(DateOnly weekStart, DayOfWeek day) => $"/?week={weekStart:yyyy-MM-dd}&day={day}";
+
+    private static string Fmt(DateOnly d, string format) => d.ToString(format, CultureInfo.InvariantCulture);
+
+    private static string Time(TimeOnly t) => t.ToString("HH:mm", CultureInfo.InvariantCulture);
+}
