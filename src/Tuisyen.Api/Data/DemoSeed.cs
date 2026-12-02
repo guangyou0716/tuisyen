@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Tuisyen.Api.Sessions;
 using Tuisyen.Core;
 
 namespace Tuisyen.Api.Data;
@@ -120,7 +121,43 @@ public static class DemoSeed
             }
         }
 
+        AddAttendance(db, classes["Form 4 Add Maths"], classes["Form 4 Add Maths (weekend)"], students, today);
         await db.SaveChangesAsync(ct);
         return true;
+    }
+
+    /// <summary>
+    /// Form 4 Add Maths was marked at its last session before today: Marcus was absent (an open make-up
+    /// credit) and Owen was absent too, with his credit booked into the coming weekend class.
+    /// </summary>
+    private static void AddAttendance(TuisyenDb db, TuitionClass weekday, TuitionClass weekend, Student[] students, DateOnly today)
+    {
+        var last = MakeUp.SessionsBetween(weekday.Day, weekday.FirstSession, null, today.AddDays(-7), today.AddDays(-1)).Last();
+        var markedAt = new DateTimeOffset(last.ToDateTime(weekday.EndTime), CentreClock.Offset).ToUniversalTime();
+        var makeUpOn = MakeUp.SessionsBetween(weekend.Day, weekend.FirstSession, null, today, today.AddDays(6)).First();
+        (int Student, AttendanceMark Mark)[] marks = [(1, AttendanceMark.Present), (12, AttendanceMark.Late), (13, AttendanceMark.Absent), (14, AttendanceMark.Present), (15, AttendanceMark.Absent)];
+        foreach (var (i, mark) in marks)
+        {
+            var row = new Attendance { Class = weekday, Student = students[i], SessionDate = last, Mark = mark, MarkedAt = markedAt };
+            db.Attendance.Add(row);
+            if (mark != AttendanceMark.Absent)
+            {
+                continue;
+            }
+
+            var booked = i == 15;
+            db.MakeUpCredits.Add(new MakeUpCredit
+            {
+                Student = students[i],
+                Attendance = row,
+                FromClass = weekday,
+                AbsentOn = last,
+                ExpiresOn = last.AddDays(new MakeUpSettings().CreditDays),
+                Status = booked ? CreditStatus.Booked : CreditStatus.Open,
+                BookedClass = booked ? weekend : null,
+                BookedOn = booked ? makeUpOn : null,
+                BookedAt = booked ? markedAt.AddHours(1) : null,
+            });
+        }
     }
 }

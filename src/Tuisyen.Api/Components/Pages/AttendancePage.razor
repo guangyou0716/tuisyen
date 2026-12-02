@@ -1,0 +1,398 @@
+@page "/classes/{Id:int}/attendance"
+@page "/classes/{Id:int}/attendance/{Date}"
+@rendermode InteractiveServer
+@using System.Globalization
+@using Tuisyen.Api.Sessions
+@inject IServiceScopeFactory Scopes
+@inject NavigationManager Nav
+
+<PageTitle>Attendance @(sheet?.ClassName ?? "") &middot; tuisyen</PageTitle>
+
+@if (problem is not null)
+{
+    <p class="notice bad" role="alert">@problem <a href="@(dates is null ? "/" : $"/classes/{Id}/attendance")">@(dates is null ? "Back to the timetable" : "Go to the latest session")</a></p>
+}
+else if (sheet is null || dates is null)
+{
+    <p class="sub">Loading&hellip;</p>
+}
+else
+{
+    <div class="toolbar">
+        <div>
+            <h1>@sheet.ClassName</h1>
+            <p class="sub">Attendance &middot; @sheet.Day @T(sheet.Start)&ndash;@T(sheet.End) &middot; @sheet.Level</p>
+        </div>
+        <div class="weeknav">
+            <a class="btn ghost" href="@($"/classes/{Id}/roster")">Roster</a>
+        </div>
+    </div>
+
+    <nav class="sessionnav card" aria-label="Session date">
+        @if (sheet.Previous is { } prev)
+        {
+            <a class="btn ghost big" href="@Url(prev)" aria-label="@($"Previous session, {Long(prev)}")">&larr;</a>
+        }
+        else
+        {
+            <span class="btn ghost big" aria-disabled="true">&larr;</span>
+        }
+        <label class="datepick">
+            <span class="visually-hidden">Session date</span>
+            <select value="@D(sheet.Date)" @onchange="PickDate">
+                @foreach (var d in DateChoices())
+                {
+                    <option value="@D(d)">@Long(d)@(d == dates.Latest ? " (latest)" : "")</option>
+                }
+            </select>
+        </label>
+        @if (sheet.Next is { } next)
+        {
+            <a class="btn ghost big" href="@Url(next)" aria-label="@($"Next session, {Long(next)}")">&rarr;</a>
+        }
+        else
+        {
+            <span class="btn ghost big" aria-disabled="true">&rarr;</span>
+        }
+    </nav>
+
+    <section class="card marksum" aria-label="Summary">
+        <span class="tally present"><strong>@Count(AttendanceMark.Present)</strong> present</span>
+        <span class="tally late"><strong>@Count(AttendanceMark.Late)</strong> late</span>
+        <span class="tally absent"><strong>@Count(AttendanceMark.Absent)</strong> absent</span>
+        <span class="tally"><strong>@sheet.Students.Count(r => r.Mark is null)</strong> not marked</span>
+        <span class="tally muted">@sheet.MakeUpsBooked make-up guest@(sheet.MakeUpsBooked == 1 ? "" : "s") &middot; @sheet.SeatsFree seat@(sheet.SeatsFree == 1 ? "" : "s") free</span>
+        @if (sheet.CanMark && sheet.Students.Any(r => r.Mark is null))
+        {
+            <button class="btn ghost small" disabled="@(saving.Count > 0)" @onclick="RestPresentAsync">Mark the rest present</button>
+        }
+    </section>
+
+    @if (!sheet.CanMark)
+    {
+        <p class="notice info" role="status">This session is on @Long(sheet.Date). Attendance can be taken on the day; until then this shows who is coming.</p>
+    }
+
+    @if (message is not null)
+    {
+        <p class="@($"notice {(messageOk ? "ok" : "bad")}")" role="@(messageOk ? "status" : "alert")">@message</p>
+    }
+
+    @if (sheet.Students.Count == 0)
+    {
+        <p class="sub">Nobody is enrolled in this class yet. <a href="@($"/classes/{Id}/roster")">Enrol students</a></p>
+    }
+    else
+    {
+        <ul class="marklist">
+            @foreach (var r in sheet.Students)
+            {
+                var row = r;
+                var busy = saving.Contains(row.Student.Id);
+                <li class="@($"markrow {(row.Mark is { } m ? m.ToString().ToLowerInvariant() : "unmarked")}")" aria-busy="@(busy ? "true" : "false")">
+                    <div class="who">
+                        <strong>@row.Student.Name</strong>
+                        @if (row.IsMakeUp)
+                        {
+                            <span class="badge">Make-up</span>
+                        }
+                        <span class="meta">@row.Student.SchoolLevel &middot; @row.Student.Guardian.Name</span>
+                        @if (row.Credit is { State: not CreditState.Void } c)
+                        {
+                            <span class="@($"credit {c.State.ToString().ToLowerInvariant()}")">@CreditText(c)</span>
+                        }
+                    </div>
+                    <div class="markbtns" role="group" aria-label="@($"Mark {row.Student.Name}")">
+                        @foreach (var mark in Marks)
+                        {
+                            <button type="button" class="@($"markbtn {mark.ToString().ToLowerInvariant()}")" aria-pressed="@(row.Mark == mark ? "true" : "false")"
+                                    disabled="@(!sheet.CanMark || busy)" @onclick="() => MarkAsync(row, mark)">@mark</button>
+                        }
+                    </div>
+                    @if (row.Credit is { State: CreditState.Open } open)
+                    {
+                        <div class="creditactions">
+                            <button class="btn primary small" disabled="@(busy || choosingFor == open.Id)" @onclick="() => ChooseAsync(open)">Book make-up</button>
+                        </div>
+                    }
+                    else if (row.Credit is { State: CreditState.Booked, Booking: { } b } booked && b.Date >= today)
+                    {
+                        <div class="creditactions">
+                            @if (cancelling == booked.Id)
+                            {
+                                <button class="btn danger small" disabled="@busy" @onclick="() => CancelAsync(row, booked)">Yes, cancel booking</button>
+                                <button class="btn ghost small" @onclick="() => cancelling = null">Keep</button>
+                            }
+                            else
+                            {
+                                <button class="btn ghost small" disabled="@busy" @onclick="() => cancelling = booked.Id">Cancel make-up</button>
+                            }
+                        </div>
+                    }
+                    @if (choosingFor == row.Credit?.Id && options is not null)
+                    {
+                        <div class="choices" role="region" aria-label="@($"Make-up sessions for {row.Student.Name}")">
+                            @if (options.Count == 0)
+                            {
+                                <p class="sub">No session of the same subject and level has a free seat before the credit runs out (@Short(row.Credit!.ExpiresOn)).</p>
+                            }
+                            else
+                            {
+                                <p class="sub">Same subject and level, free seats, until @Short(row.Credit!.ExpiresOn):</p>
+                                <ul class="optionlist">
+                                    @foreach (var o in options)
+                                    {
+                                        var opt = o;
+                                        <li>
+                                            <span><strong>@Short(opt.Date)</strong> @T(opt.Start)&ndash;@T(opt.End) &middot; @opt.ClassName &middot; @opt.Room &middot; @opt.SeatsFree free</span>
+                                            <button class="btn primary small" disabled="@busy" @onclick="() => BookAsync(row, opt)">Book</button>
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                            <button class="btn ghost small" @onclick="CloseChoices">Close</button>
+                        </div>
+                    }
+                </li>
+            }
+        </ul>
+    }
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    [Parameter] public string? Date { get; set; }
+
+    private static readonly AttendanceMark[] Marks = [AttendanceMark.Present, AttendanceMark.Late, AttendanceMark.Absent];
+
+    private SessionSheet? sheet;
+    private SessionDates? dates;
+    private string? problem;
+    private string? message;
+    private bool messageOk;
+    private DateOnly today;
+
+    // Students with a save in flight: their buttons are disabled until the answer is in, so two
+    // quick taps on one row can never be saved in the wrong order.
+    private readonly HashSet<int> saving = [];
+    private int? choosingFor;
+    private int? cancelling;
+    private IReadOnlyList<MakeUpOption>? options;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        problem = null;
+        message = null;
+        choosingFor = null;
+        options = null;
+        await using var scope = Scopes.CreateAsyncScope();
+        var svc = scope.ServiceProvider.GetRequiredService<SessionService>();
+        today = CentreClock.Today(scope.ServiceProvider.GetRequiredService<TimeProvider>());
+        dates = await svc.DatesAsync(Id, default);
+        if (dates is null)
+        {
+            problem = "This class does not exist (any more).";
+            return;
+        }
+
+        DateOnly date;
+        if (Date is null)
+        {
+            if (dates.Latest is null && dates.Dates.Count == 0)
+            {
+                sheet = null;
+                problem = "This class has no sessions yet.";
+                return;
+            }
+
+            date = dates.Latest ?? dates.Dates[0];
+        }
+        else if (!DateOnly.TryParseExact(Date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out date))
+        {
+            problem = $"\"{Date}\" is not a date (use YYYY-MM-DD).";
+            return;
+        }
+
+        await LoadAsync(svc, date);
+    }
+
+    private async Task LoadAsync(SessionService svc, DateOnly date)
+    {
+        switch (await svc.SheetAsync(Id, date, default))
+        {
+            case SessionOutcome<SessionSheet>.Done d:
+                sheet = d.Value;
+                break;
+            case SessionOutcome<SessionSheet>.Invalid i:
+                sheet = null;
+                problem = string.Join(" ", i.Problems.Values.SelectMany(v => v));
+                break;
+            default:
+                sheet = null;
+                problem = "This class does not exist (any more).";
+                break;
+        }
+    }
+
+    private async Task ReloadAsync()
+    {
+        await using var scope = Scopes.CreateAsyncScope();
+        await LoadAsync(scope.ServiceProvider.GetRequiredService<SessionService>(), sheet!.Date);
+    }
+
+    private async Task<bool> MarkAsync(SheetRow row, AttendanceMark mark)
+    {
+        if (sheet is null || !saving.Add(row.Student.Id))
+        {
+            return false;
+        }
+
+        try
+        {
+            await using var scope = Scopes.CreateAsyncScope();
+            var outcome = await scope.ServiceProvider.GetRequiredService<SessionService>().MarkAsync(Id, sheet.Date, row.Student.Id, new MarkInput(mark), default);
+            if (outcome is SessionOutcome<SheetRow>.Done d)
+            {
+                Replace(d.Value);
+                (messageOk, message) = (true, d.Value.Credit is { State: CreditState.Open } && mark == AttendanceMark.Absent
+                    ? $"{row.Student.Name}: absent, a make-up credit is ready to book."
+                    : $"{row.Student.Name}: {mark.ToString().ToLowerInvariant()}.");
+                return true;
+            }
+
+            (messageOk, message) = (false, Explain(outcome));
+            await ReloadAsync();
+            return false;
+        }
+        finally
+        {
+            saving.Remove(row.Student.Id);
+        }
+    }
+
+    private async Task RestPresentAsync()
+    {
+        var rest = sheet!.Students.Where(r => r.Mark is null).ToList();
+        var done = 0;
+        foreach (var r in rest.Where(r => !saving.Contains(r.Student.Id)))
+        {
+            if (!await MarkAsync(r, AttendanceMark.Present))
+            {
+                return; // the failure message stays on screen and the sheet was reloaded
+            }
+
+            done++;
+        }
+
+        (messageOk, message) = (true, $"{done} student{(done == 1 ? "" : "s")} marked present.");
+    }
+
+    private async Task ChooseAsync(CreditView credit)
+    {
+        cancelling = null;
+        await using var scope = Scopes.CreateAsyncScope();
+        var choices = await scope.ServiceProvider.GetRequiredService<SessionService>().ChoicesAsync(credit.Id, default);
+        options = choices?.Options ?? [];
+        choosingFor = credit.Id;
+    }
+
+    private void CloseChoices()
+    {
+        choosingFor = null;
+        options = null;
+    }
+
+    private async Task BookAsync(SheetRow row, MakeUpOption option)
+    {
+        if (!saving.Add(row.Student.Id))
+        {
+            return;
+        }
+
+        try
+        {
+            await using var scope = Scopes.CreateAsyncScope();
+            var outcome = await scope.ServiceProvider.GetRequiredService<SessionService>().BookAsync(row.Credit!.Id, new BookInput(option.ClassId, option.Date), default);
+            (messageOk, message) = outcome is SessionOutcome<CreditView>.Done
+                ? (true, $"{row.Student.Name} is booked into {option.ClassName} on {Long(option.Date)}.")
+                : (false, Explain(outcome));
+            CloseChoices();
+            await ReloadAsync();
+        }
+        finally
+        {
+            saving.Remove(row.Student.Id);
+        }
+    }
+
+    private async Task CancelAsync(SheetRow row, CreditView credit)
+    {
+        if (!saving.Add(row.Student.Id))
+        {
+            return;
+        }
+
+        try
+        {
+            cancelling = null;
+            await using var scope = Scopes.CreateAsyncScope();
+            var outcome = await scope.ServiceProvider.GetRequiredService<SessionService>().CancelAsync(credit.Id, default);
+            (messageOk, message) = outcome is SessionOutcome<CreditView>.Done
+                ? (true, $"{row.Student.Name}'s make-up was cancelled; the credit can be booked again.")
+                : (false, Explain(outcome));
+            await ReloadAsync();
+        }
+        finally
+        {
+            saving.Remove(row.Student.Id);
+        }
+    }
+
+    private void Replace(SheetRow updated)
+    {
+        var rows = sheet!.Students.Select(r => r.Student.Id == updated.Student.Id ? updated : r).ToList();
+        sheet = sheet with { Students = rows };
+    }
+
+    private void PickDate(ChangeEventArgs e)
+    {
+        if (e.Value is string value && DateOnly.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d))
+        {
+            Nav.NavigateTo(Url(d));
+        }
+    }
+
+    private IEnumerable<DateOnly> DateChoices() =>
+        dates!.Dates.Contains(sheet!.Date) ? dates.Dates : dates.Dates.Append(sheet.Date).Order();
+
+    private int Count(AttendanceMark mark) => sheet!.Students.Count(r => r.Mark == mark);
+
+    private static string Explain<T>(SessionOutcome<T> outcome) => outcome switch
+    {
+        SessionOutcome<T>.Conflict c => $"{c.Title}. {c.Detail}",
+        SessionOutcome<T>.Invalid i => string.Join(" ", i.Problems.Values.SelectMany(v => v)),
+        SessionOutcome<T>.NotFound => "That no longer exists. The sheet below is up to date.",
+        _ => "Something went wrong. The sheet below is up to date.",
+    };
+
+    private string CreditText(CreditView c) => c.State switch
+    {
+        CreditState.Open => $"Make-up credit until {Short(c.ExpiresOn)}",
+        CreditState.Expired => $"Make-up credit expired {Short(c.ExpiresOn)}",
+        CreditState.Booked when c.Booking is { } b => b.Date < today
+            ? $"Make-up used: {b.ClassName}, {Short(b.Date)}"
+            : $"Make-up booked: {b.ClassName}, {Short(b.Date)}",
+        _ => "",
+    };
+
+    private string Url(DateOnly d) => $"/classes/{Id}/attendance/{D(d)}";
+
+    private static string D(DateOnly d) => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+    private static string Long(DateOnly d) => d.ToString("ddd d MMM yyyy", CultureInfo.InvariantCulture);
+
+    private static string Short(DateOnly d) => d.ToString("ddd d MMM", CultureInfo.InvariantCulture);
+
+    private static string T(TimeOnly t) => t.ToString("HH:mm", CultureInfo.InvariantCulture);
+}

@@ -55,5 +55,16 @@ public sealed class DemoSeedTests(ApiFixture app) : IClassFixture<ApiFixture>
         var full = classes.Single(c => c.Name == "Form 1 Bahasa Melayu");
         var counts = places.Where(p => p.ClassId == full.Id).GroupBy(p => p.Status).ToDictionary(g => g.Key, g => g.Count());
         Assert.Equal((7, 1, 3), (counts[EnrolmentStatus.Enrolled], counts[EnrolmentStatus.Offered], counts[EnrolmentStatus.Waiting]));
+
+        // Last Monday's Form 4 Add Maths was marked: two absences, one credit open, one booked for Saturday.
+        var marks = await db.Attendance.AsNoTracking().ToListAsync();
+        Assert.Equal(5, marks.Count);
+        Assert.All(marks, m => Assert.Equal(new DateOnly(2026, 11, 30), m.SessionDate));
+        Assert.Equal(2, marks.Count(m => m.Mark == AttendanceMark.Absent));
+        var credits = await db.MakeUpCredits.AsNoTracking().Include(c => c.Student).OrderBy(c => c.Student.Name).ToListAsync();
+        Assert.Equal(["Marcus (demo)", "Owen (demo)"], credits.Select(c => c.Student.Name));
+        Assert.Equal(CreditStatus.Open, credits[0].Status);
+        Assert.Equal((CreditStatus.Booked, new DateOnly(2026, 12, 5)), (credits[1].Status, credits[1].BookedOn));
+        Assert.Equal(new DateOnly(2027, 1, 29), credits[0].ExpiresOn);
     }
 }

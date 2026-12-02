@@ -185,3 +185,53 @@ h1:focus { outline: none; } /* Blazor moves focus to the page heading after navi
 .list th, .list td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--line); }
 .list th { color: var(--muted); font-size: .82rem; text-transform: uppercase; letter-spacing: .03em; }
 .list tr.just-added td { background: var(--ok-bg); }
+
+/* Attendance (tablet first: big tap targets, one row per student) */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.notice.info { background: #eef3ff; color: #1f3b80; }
+.sessionnav { display: flex; align-items: center; gap: .75rem; margin-bottom: 1rem; }
+.sessionnav .btn.big { min-width: 56px; min-height: 48px; font-size: 1.3rem; justify-content: center; }
+.sessionnav span.btn { opacity: .4; }
+.datepick { flex: 1; }
+.datepick select { width: 100%; min-height: 48px; font-size: 1.05rem; padding: .4rem .6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); }
+.marksum { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; margin-bottom: 1rem; }
+.tally strong { font-size: 1.2rem; }
+.tally.present strong { color: var(--ok); }
+.tally.late strong { color: #8a5a00; }
+.tally.absent strong { color: var(--bad); }
+.tally.muted { color: var(--muted); }
+.marksum .btn { margin-left: auto; }
+.marklist { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.markrow { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .6rem 1rem; padding: .75rem 1rem; background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--line); border-radius: var(--radius); }
+.markrow.present { border-left-color: var(--ok); }
+.markrow.late { border-left-color: #d99a00; }
+.markrow.absent { border-left-color: var(--bad); }
+.markrow[aria-busy="true"] { opacity: .7; }
+.markrow .who strong { font-size: 1.05rem; }
+.badge { justify-self: start; padding: .05rem .5rem; border-radius: 999px; background: #efe7ff; color: #4b2a9a; font-size: .8rem; font-weight: 600; }
+.credit { font-size: .88rem; font-weight: 600; }
+.credit.open { color: var(--brand); }
+.credit.booked { color: #4b2a9a; }
+.credit.expired, .credit.void { color: var(--muted); }
+.markbtns { display: flex; gap: .4rem; }
+.markbtn { min-width: 92px; min-height: 52px; padding: .4rem .8rem; font: inherit; font-weight: 600; border: 2px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); cursor: pointer; }
+.markbtn:disabled { cursor: not-allowed; opacity: .55; }
+.markbtn.present[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); color: #fff; }
+.markbtn.late[aria-pressed="true"] { background: #b37400; border-color: #b37400; color: #fff; }
+.markbtn.absent[aria-pressed="true"] { background: var(--bad); border-color: var(--bad); color: #fff; }
+.creditactions { grid-column: 1 / -1; display: flex; gap: .5rem; }
+.choices { grid-column: 1 / -1; display: grid; gap: .5rem; padding: .75rem; border: 1px dashed #c5cddb; border-radius: 8px; background: #fafbfd; }
+.choices .sub { margin: 0; }
+.optionlist { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+.optionlist li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .4rem .6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+.choices > .btn { justify-self: start; }
+@media (max-width: 700px) {
+    .markrow { grid-template-columns: 1fr; }
+    .markbtns { display: grid; grid-template-columns: repeat(3, 1fr); }
+    .markbtn { min-width: 0; }
+    .marksum .btn { margin-left: 0; }
+    .optionlist li { flex-wrap: wrap; }
+    .sessionnav { gap: .5rem; }
+    .sessionnav .btn.big { min-width: 48px; padding: .3rem; }
+    .datepick select { font-size: .95rem; padding: .4rem .3rem; }
+}
