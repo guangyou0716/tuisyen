@@ -1,5 +1,5 @@
 @page "/"
-@attribute [Authorize(Policy = StaffClaims.AdminPolicy)]
+@attribute [Authorize(Policy = StaffClaims.StaffPolicy)]
 @using System.Globalization
 @inject ClassService Classes
 @inject TimeProvider Clock
@@ -14,14 +14,17 @@ else
 {
     <div class="toolbar">
         <div>
-            <h1>Timetable</h1>
+            <h1>@(teacherId is null ? "Timetable" : "My timetable")</h1>
             <p class="sub">Week of @Fmt(week.WeekStart, "d MMM yyyy") &middot; @week.Days.Sum(d => d.Classes.Count) classes</p>
         </div>
         <div class="weeknav" aria-label="Change week">
             <a class="btn ghost" href="@Link(week.WeekStart.AddDays(-7), selected.Day)">&larr; Previous</a>
             <a class="btn ghost" href="/">This week</a>
             <a class="btn ghost" href="@Link(week.WeekStart.AddDays(7), selected.Day)">Next &rarr;</a>
-            <a class="btn primary" href="@($"/classes/new?day={selected.Day}")">+ New class</a>
+            @if (teacherId is null)
+            {
+                <a class="btn primary" href="@($"/classes/new?day={selected.Day}")">+ New class</a>
+            }
         </div>
     </div>
 
@@ -57,7 +60,10 @@ else
                 <div class="roomhead" style="grid-column: @(i + 2)">
                     <span class="rname">@room.Name</span>
                     <span class="rseats">@room.Seats seats</span>
-                    <a class="add" href="@($"/classes/new?day={selected.Day}&room={room.Id}")" aria-label="@($"New class in {room.Name}")">+</a>
+                    @if (teacherId is null)
+                    {
+                        <a class="add" href="@($"/classes/new?day={selected.Day}&room={room.Id}")" aria-label="@($"New class in {room.Name}")">+</a>
+                    }
                 </div>
             }
             @foreach (var hour in dayGrid.HourMarks())
@@ -69,7 +75,7 @@ else
             {
                 var col = rooms.FindIndex(r => r.Id == c.Room.Id) + 2;
                 <a class="@($"block hue-{TimetableLayout.Hue(c.Subject.Id)}{(c.Id == Saved ? " just-saved" : "")}")"
-                   href="@($"/classes/{c.Id}")"
+                   href="@(teacherId is null ? $"/classes/{c.Id}" : $"/classes/{c.Id}/attendance")"
                    style="grid-column: @col; grid-row: @dayGrid.GridRow(c.Start, c.End)">
                     <span class="bname">@c.Name</span>
                     <span class="btime">@Time(c.Start)&ndash;@Time(c.End)</span>
@@ -94,11 +100,19 @@ else
     private List<RoomRef> rooms = [];
     private TimetableLayout dayGrid = TimetableLayout.Empty;
 
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthState { get; set; }
+
+    /// <summary>Set for a teacher: only their classes, no editing, a class opens its attendance.</summary>
+    private int? teacherId;
+
     protected override async Task OnInitializedAsync()
     {
         var today = CentreClock.Today(Clock);
         var anyDay = DateOnly.TryParseExact(Week, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var w) ? w : today;
-        week = await Classes.TimetableAsync(anyDay, default);
+        var user = (await AuthState!).User;
+        teacherId = user.IsAdmin() ? null : user.TeacherIdOf() ?? 0; // 0: a non-admin without a teacher sees nothing
+        week = await Classes.TimetableAsync(anyDay, default, onlyTeacherId: teacherId);
 
         selected = Enum.TryParse<DayOfWeek>(DayName, ignoreCase: true, out var day) && Enum.IsDefined(day)
             ? week.Days.Single(d => d.Day == day)

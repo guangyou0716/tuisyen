@@ -1,5 +1,5 @@
 @page "/classes/{Id:int}/attendance"
-@attribute [Authorize(Policy = StaffClaims.AdminPolicy)]
+@attribute [Authorize(Policy = StaffClaims.StaffPolicy)]
 @page "/classes/{Id:int}/attendance/{Date}"
 @rendermode InteractiveServer
 @using System.Globalization
@@ -110,13 +110,13 @@ else
                                     disabled="@(!sheet.CanMark || busy)" @onclick="() => MarkAsync(row, mark)">@mark</button>
                         }
                     </div>
-                    @if (row.Credit is { State: CreditState.Open } open)
+                    @if (isAdmin && row.Credit is { State: CreditState.Open } open)
                     {
                         <div class="creditactions">
                             <button class="btn primary small" disabled="@(busy || choosingFor == open.Id)" @onclick="() => ChooseAsync(open)">Book make-up</button>
                         </div>
                     }
-                    else if (row.Credit is { State: CreditState.Booked, Booking: { } b } booked && b.Date >= today)
+                    else if (isAdmin && row.Credit is { State: CreditState.Booked, Booking: { } b } booked && b.Date >= today)
                     {
                         <div class="creditactions">
                             @if (cancelling == booked.Id)
@@ -181,6 +181,12 @@ else
     private int? cancelling;
     private IReadOnlyList<MakeUpOption>? options;
 
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthState { get; set; }
+
+    // Teachers mark their own classes; booking and cancelling make-ups is front-desk (admin) work.
+    private bool isAdmin;
+
     protected override async Task OnParametersSetAsync()
     {
         problem = null;
@@ -188,6 +194,15 @@ else
         choosingFor = null;
         options = null;
         await using var scope = Scopes.CreateAsyncScope();
+        var user = (await AuthState!).User;
+        isAdmin = user.IsAdmin();
+        if (!await scope.ServiceProvider.GetRequiredService<StaffAccess>().CanSeeClassAsync(user, Id, default))
+        {
+            (sheet, dates) = (null, null);
+            problem = "Not your class: teachers see and mark only the classes they teach.";
+            return;
+        }
+
         var svc = scope.ServiceProvider.GetRequiredService<SessionService>();
         today = CentreClock.Today(scope.ServiceProvider.GetRequiredService<TimeProvider>());
         dates = await svc.DatesAsync(Id, default);
@@ -291,6 +306,11 @@ else
 
     private async Task ChooseAsync(CreditView credit)
     {
+        if (!isAdmin)
+        {
+            return;
+        }
+
         cancelling = null;
         await using var scope = Scopes.CreateAsyncScope();
         var choices = await scope.ServiceProvider.GetRequiredService<SessionService>().ChoicesAsync(credit.Id, default);
@@ -306,7 +326,7 @@ else
 
     private async Task BookAsync(SheetRow row, MakeUpOption option)
     {
-        if (!saving.Add(row.Student.Id))
+        if (!isAdmin || !saving.Add(row.Student.Id))
         {
             return;
         }
@@ -329,7 +349,7 @@ else
 
     private async Task CancelAsync(SheetRow row, CreditView credit)
     {
-        if (!saving.Add(row.Student.Id))
+        if (!isAdmin || !saving.Add(row.Student.Id))
         {
             return;
         }

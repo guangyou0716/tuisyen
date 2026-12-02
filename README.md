@@ -7,10 +7,10 @@ Save at the same moment.
 Built with **ASP.NET Core (.NET 10 LTS) minimal APIs, EF Core 10 and PostgreSQL 17**.
 All data in this repo is synthetic (made-up "Teacher Aina (demo)" style names, no phone numbers).
 
-> **Status: increment 5a – staff sign-in.** Classes, clash rules, a weekly timetable grid, a class
+> **Status: increment 5b – teacher screens.** Classes, clash rules, a weekly timetable grid, a class
 > form that checks for clashes as you type, students / guardians, enrolment with a waiting list and
-> timed seat offers, attendance with make-up credits, and now staff sign-in with admin / teacher
-> roles. Next: teacher screens for their own classes. See [Roadmap](#roadmap).
+> timed seat offers, attendance with make-up credits, staff sign-in with admin / teacher roles, and
+> teacher screens for their own classes. Next: staff account management. See [Roadmap](#roadmap).
 
 | Timetable (rooms × time, one tab per day) | Class form with the live clash check |
 | --- | --- |
@@ -48,8 +48,16 @@ All data in this repo is synthetic (made-up "Teacher Aina (demo)" style names, n
   **see and mark only the classes they teach**: `GET /api/classes` and the timetable list only their
   classes; a class, its roster and its sessions of another teacher answer 403, and so does marking
   there. Everything else (classes, rooms, students, enrolment, booking make-ups) is admin only.
-  The Blazor screens are admin only for now; a teacher who signs in sees a "not for this account"
-  page (teacher screens are the next step).
+  **Teacher screens:** a teacher who signs in gets *My timetable* (only their classes; a class
+  opens its attendance sheet), a read-only roster and the attendance sheet where they mark present /
+  late / absent. No "New class", no enrolling, withdrawing, accepting offers or booking / cancelling
+  make-ups (front desk work), and another teacher's class shows "Not your class" without its
+  students. The front-desk pages (students, class form) show "not for this account".
+
+| Teacher: own timetable | Teacher: marking on a phone |
+|---|---|
+| ![My timetable for Teacher Aina: only her classes, no New class button](docs/teacher-timetable.png) | ![Attendance sheet on a phone as a teacher: mark buttons, no make-up booking](docs/teacher-attendance-phone.png) |
+
 - **Guessing limits.** 5 wrong passwords in a row lock an account for 15 minutes (the row is locked
   while counting, so wrong passwords sent at once all count); while locked even the right password
   is refused. One client address gets 20 wrong sign-ins per 15 minutes (`SignIn:FailuresPerClient`,
@@ -310,7 +318,9 @@ dotnet test
   refused without the header or with the token from before sign-in; a stamp change or a turned-off
   account ends existing sessions; sign-out and session expiry; a teacher sees / marks only their
   own classes and gets 403 for another teacher's class (nothing written) and for every front-desk
-  write; front-desk pages send a teacher to "not for this account"; the sign-in form returns only
+  write; front-desk pages send a teacher to "not for this account"; a teacher's served pages show
+  only their timetable (no "New class"), a roster without enrol / withdraw / edit, a sheet without
+  "Book make-up", and "Not your class" (no student names) for another teacher's class; the sign-in form returns only
   to local pages (`//evil.example`, `/\evil.example` and absolute URLs go to `/`); the sign-out form
   needs its antiforgery field; bootstrap admin + demo accounts on a fresh database.
 - The `tools/ui-check*.mjs` scripts sign in through the real form first ([`tools/sign-in.mjs`](tools/sign-in.mjs));
@@ -318,6 +328,10 @@ dotnet test
 - [`tools/ui-check-sign-in.mjs`](tools/ui-check-sign-in.mjs): a staff page while signed out → the
   sign-in form, wrong password message, admin header with Sign out, signing out, the teacher `aina`
   kept out of front-desk pages and seeing only her 5 classes in the API. No console errors.
+- [`tools/ui-check-teacher.mjs`](tools/ui-check-teacher.mjs): signed in as `aina`: own timetable
+  blocks open attendance, marking a student present, no make-up booking, read-only roster, another
+  teacher's class and the front-desk pages refused, the sheet on a 390 px phone without sideways
+  scrolling. No console errors.
 - [`tools/ui-check-attendance.mjs`](tools/ui-check-attendance.mjs): headless Chromium on a tablet
   viewport against the seed: the latest session opens with its marks, book Marcus's open credit
   into the first offered session, two quick taps on one row (the last one wins: present, credit
@@ -355,9 +369,9 @@ tests/...             xUnit v3 tests for both
    when a seat frees up, race-safe for the last seat. ✅ API (3a) and roster / students screens (3b).
 4. Attendance per session (present / absent / late) and make-up class credits, race-safe:
    ✅ API (4a) and the tablet attendance screen with make-up booking (4b).
-5. Staff sign-in with admin / teacher roles: ✅ backend, API rules and sign-in page (5a).
-   Next (5b): teacher screens for their own classes (timetable, roster, attendance); then staff
-   accounts management, editing teachers and rooms, EN / BM / 简体中文.
+5. Staff sign-in with admin / teacher roles: ✅ backend, API rules and sign-in page (5a), teacher
+   screens for their own classes (5b). Next: staff account management, editing teachers and rooms,
+   EN / BM / 简体中文.
 
 Out of scope: fees and payments, real SMS / WhatsApp / email sending, real student data.
 

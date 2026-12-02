@@ -53,7 +53,7 @@
             case SignInOutcome.Ok ok:
                 await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,
                     StaffClaims.Principal(ok.User, CookieAuthenticationDefaults.AuthenticationScheme));
-                Nav.NavigateTo(SafeReturn(ReturnUrl, ok.User.Role), forceLoad: true);
+                Nav.NavigateTo(SafeReturn(ReturnUrl), forceLoad: true);
                 break;
             case SignInOutcome.Throttled:
                 error = "Too many wrong sign-ins from this device; wait a few minutes and try again.";
@@ -67,9 +67,9 @@
     }
 
     /// <summary>Only a local path (no "//host", backslashes or control characters such as "/\t/host"); otherwise the start page.</summary>
-    internal static string SafeReturn(string? returnUrl, Tuisyen.Api.Data.StaffRole role)
+    internal static string SafeReturn(string? returnUrl)
     {
-        var home = role == Tuisyen.Api.Data.StaffRole.Admin ? "/" : "/denied";
+        const string home = "/"; // admins get the timetable, teachers their own timetable
         if (string.IsNullOrEmpty(returnUrl) || returnUrl[0] != '/' || returnUrl.StartsWith("//", StringComparison.Ordinal)
             || returnUrl.Contains('\\', StringComparison.Ordinal) || returnUrl.Any(char.IsControl)
             || returnUrl.StartsWith("/login", StringComparison.OrdinalIgnoreCase))

@@ -29,7 +29,7 @@ await admin.getByRole('button', { name: 'Sign out' }).click();
 await admin.waitForURL(u => new URL(u).pathname === '/login');
 console.log('signed out:', await text(admin, '.notice.ok'), '| /api/auth/me ->', (await admin.request.get(`${base}/api/auth/me`)).status());
 
-// Teacher: front-desk pages are not for them; the API shows only their own classes.
+// Teacher: front-desk pages are not for them (their screens: tools/ui-check-teacher.mjs); the API shows only their own classes.
 const teacher = watch(await newSignedInPage(browser, base, { viewport: { width: 1280, height: 720 } }, 'aina'));
 await teacher.goto(`${base}/students`);
 console.log('teacher /students ->', new URL(teacher.url()).pathname, '|', await text(teacher, 'h1'));
