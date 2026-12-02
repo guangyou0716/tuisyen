@@ -3,11 +3,21 @@
 <header class="topbar">
     <a class="brand" href="/">tuisyen</a>
     <AuthorizeView Policy="@StaffClaims.AdminPolicy">
-        <nav>
-            <NavLink href="/" Match="NavLinkMatch.All">Timetable</NavLink>
-            <NavLink href="/classes/new">New class</NavLink>
-            <NavLink href="/students">Students</NavLink>
-        </nav>
+        <Authorized>
+            <nav>
+                <NavLink href="/" Match="NavLinkMatch.All">Timetable</NavLink>
+                <NavLink href="/classes/new">New class</NavLink>
+                <NavLink href="/students">Students</NavLink>
+            </nav>
+        </Authorized>
+        <NotAuthorized>
+            @if (context.User.Identity?.IsAuthenticated == true)
+            {
+                <nav>
+                    <NavLink href="/" Match="NavLinkMatch.All">My timetable</NavLink>
+                </nav>
+            }
+        </NotAuthorized>
     </AuthorizeView>
     <span class="demo-note">Demo centre &middot; synthetic data</span>
     <AuthorizeView>

@@ -387,7 +387,7 @@ public sealed partial class StaffAuthTests(ApiFixture app) : IClassFixture<ApiFi
         await ApiFixture.UseCsrfAsync(c);
         (await SignInAsync(c, name, password)).EnsureSuccessStatusCode();
 
-        foreach (var url in new[] { "/", "/students", "/classes/new" })
+        foreach (var url in new[] { "/students", "/classes/new", "/classes/1" })
         {
             using var res = await c.GetAsync(new Uri(url, UriKind.Relative));
             Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
@@ -397,6 +397,58 @@ public sealed partial class StaffAuthTests(ApiFixture app) : IClassFixture<ApiFi
         var denied = await c.GetStringAsync(new Uri("/denied", UriKind.Relative));
         Assert.Contains("Not for this account", denied, StringComparison.Ordinal);
         Assert.Contains(name, denied, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_teacher_gets_their_own_timetable_a_read_only_roster_and_marking_without_front_desk_actions()
+    {
+        using var k = await NewAsync(app);
+        var own = await k.ClassAsync(DayOfWeek.Monday, capacity: 5); // Teacher2's
+        var other = await k.Kit.PostAsync<ClassView>("/api/classes",
+            k.Kit.Setup.Class(DayOfWeek.Monday, "19:00", "19:45", teacherId: k.Kit.Setup.TeacherId, roomId: k.Kit.Setup.RoomId, capacity: 5, name: $"{k.Level} other") with { Level = k.Level });
+        var mine = await k.Kit.NewStudentAsync("Mine Student (demo)");
+        Assert.Equal(EnrolmentStatus.Enrolled, (await k.Kit.EnrolAsync(own.Id, mine.Id)).Status);
+        await k.CreditAsync(own.Id, mine.Id); // absent 18 Jan: an open credit an admin could book
+        var theirs = await k.Kit.NewStudentAsync("Theirs Student (demo)");
+        await k.Kit.EnrolAsync(other.Id, theirs.Id);
+
+        var name = NewName("tscreens");
+        var password = NewPassword();
+        await ApiFixture.CreateAccountAsync(k.Factory, name, password, StaffRole.Teacher, k.Kit.Setup.Teacher2Id);
+        using var t = await ApiFixture.SignedInClientAsync(k.Factory, name, password);
+
+        var timetable = await t.GetStringAsync(new Uri("/?week=2027-01-18&day=Monday", UriKind.Relative));
+        Assert.Contains("My timetable", timetable, StringComparison.Ordinal);
+        Assert.Contains(own.Name, timetable, StringComparison.Ordinal);
+        Assert.DoesNotContain(other.Name, timetable, StringComparison.Ordinal);
+        Assert.DoesNotContain("+ New class", timetable, StringComparison.Ordinal);
+        Assert.Contains($"href=\"/classes/{own.Id}/attendance\"", timetable, StringComparison.Ordinal);
+        Assert.DoesNotContain(">Students<", timetable, StringComparison.Ordinal);
+
+        var roster = await t.GetStringAsync(new Uri($"/classes/{own.Id}/roster", UriKind.Relative));
+        Assert.Contains("Mine Student (demo)", roster, StringComparison.Ordinal);
+        foreach (var adminOnly in new[] { "Enrol a student", "Edit class", "Withdraw", ">Accept<" })
+        {
+            Assert.DoesNotContain(adminOnly, roster, StringComparison.Ordinal);
+        }
+
+        var sheet = await t.GetStringAsync(new Uri($"/classes/{own.Id}/attendance/2027-01-18", UriKind.Relative));
+        Assert.Contains("Mine Student (demo)", sheet, StringComparison.Ordinal);
+        Assert.Contains("aria-pressed=\"true\"", sheet, StringComparison.Ordinal); // the absence is shown pressed
+        Assert.DoesNotContain("Book make-up", sheet, StringComparison.Ordinal);
+
+        foreach (var url in new[] { $"/classes/{other.Id}/roster", $"/classes/{other.Id}/attendance/2027-01-18" })
+        {
+            var html = await t.GetStringAsync(new Uri(url, UriKind.Relative));
+            Assert.Contains("Not your class", html, StringComparison.Ordinal);
+            Assert.DoesNotContain("Theirs Student (demo)", html, StringComparison.Ordinal);
+        }
+
+        // The same pages as an admin still offer the front-desk actions.
+        var adminSheet = await k.Client.GetStringAsync(new Uri($"/classes/{own.Id}/attendance/2027-01-18", UriKind.Relative));
+        Assert.Contains("Book make-up", adminSheet, StringComparison.Ordinal);
+        var adminRoster = await k.Client.GetStringAsync(new Uri($"/classes/{own.Id}/roster", UriKind.Relative));
+        Assert.Contains("Enrol a student", adminRoster, StringComparison.Ordinal);
     }
 
     [Fact]

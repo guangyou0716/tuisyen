@@ -1,5 +1,5 @@
 @page "/classes/{Id:int}/roster"
-@attribute [Authorize(Policy = StaffClaims.AdminPolicy)]
+@attribute [Authorize(Policy = StaffClaims.StaffPolicy)]
 @rendermode InteractiveServer
 @using System.Globalization
 @inject IServiceScopeFactory Scopes
@@ -7,7 +7,11 @@
 
 <PageTitle>@(cls?.Name ?? "Class") roster &middot; tuisyen</PageTitle>
 
-@if (notFound)
+@if (notYours)
+{
+    <p class="notice bad" role="alert">Not your class: teachers see only the classes they teach. <a href="/">Back to your timetable</a></p>
+}
+else if (notFound)
 {
     <p class="notice bad" role="alert">This class does not exist (any more). <a href="/">Back to the timetable</a></p>
 }
@@ -25,7 +29,10 @@ else
         <div class="weeknav">
             <a class="btn ghost" href="@($"/?day={cls.Day}")">&larr; Timetable</a>
             <a class="btn primary" href="@($"/classes/{cls.Id}/attendance")">Attendance</a>
-            <a class="btn ghost" href="@($"/classes/{cls.Id}")">Edit class</a>
+            @if (isAdmin)
+            {
+                <a class="btn ghost" href="@($"/classes/{cls.Id}")">Edit class</a>
+            }
         </div>
     </div>
 
@@ -75,10 +82,13 @@ else
                                     <span class="meta">@p.Student.SchoolLevel &middot; @p.Student.Guardian.Name</span>
                                     <span class="deadline">Answer by @Local(p.OfferExpiresAt!.Value) (@Left(p.OfferExpiresAt!.Value))</span>
                                 </div>
-                                <div class="rowactions">
-                                    <button class="btn primary small" disabled="@busy" @onclick="() => ActAsync(p, Act.Accept)">Accept</button>
-                                    <button class="btn ghost small" disabled="@busy" @onclick="() => ActAsync(p, Act.Decline)">Decline</button>
-                                </div>
+                                @if (isAdmin)
+                                {
+                                    <div class="rowactions">
+                                        <button class="btn primary small" disabled="@busy" @onclick="() => ActAsync(p, Act.Accept)">Accept</button>
+                                        <button class="btn ghost small" disabled="@busy" @onclick="() => ActAsync(p, Act.Decline)">Decline</button>
+                                    </div>
+                                }
                             </li>
                         }
                     </ul>
@@ -101,7 +111,10 @@ else
                                     <strong>@p.Student.Name</strong>
                                     <span class="meta">@p.Student.SchoolLevel &middot; @p.Student.Guardian.Name</span>
                                 </div>
-                                <WithdrawButton Place="p" Busy="busy" Confirming="confirming" OnAsk="Ask" OnConfirm="() => ActAsync(p, Act.Withdraw)" />
+                                @if (isAdmin)
+                                {
+                                    <WithdrawButton Place="p" Busy="busy" Confirming="confirming" OnAsk="Ask" OnConfirm="() => ActAsync(p, Act.Withdraw)" />
+                                }
                             </li>
                         }
                     </ul>
@@ -125,7 +138,10 @@ else
                                     <strong>@p.Student.Name</strong>
                                     <span class="meta">@p.Student.SchoolLevel &middot; joined @Local(p.JoinedAt)</span>
                                 </div>
-                                <WithdrawButton Place="p" Busy="busy" Confirming="confirming" OnAsk="Ask" OnConfirm="() => ActAsync(p, Act.Withdraw)" Label="Remove" />
+                                @if (isAdmin)
+                                {
+                                    <WithdrawButton Place="p" Busy="busy" Confirming="confirming" OnAsk="Ask" OnConfirm="() => ActAsync(p, Act.Withdraw)" Label="Remove" />
+                                }
                             </li>
                         }
                     </ol>
@@ -133,32 +149,35 @@ else
             </section>
         </div>
 
-        <aside class="card enrolpanel" aria-labelledby="enrol-h">
-            <h2 id="enrol-h">Enrol a student</h2>
-            @if (candidates.Count == 0)
-            {
-                <p class="sub">Every student is already in this class. <a href="/students">Add a student</a></p>
-            }
-            else
-            {
-                <form class="form single" @onsubmit="EnrolAsync" @onsubmit:preventDefault>
-                    <label>Student
-                        <select @bind="pickedStudent">
-                            <option value="0">Choose&hellip;</option>
-                            @foreach (var s in candidates)
-                            {
-                                <option value="@s.Id">@s.Name (@s.SchoolLevel)</option>
-                            }
-                        </select>
-                    </label>
-                    <p class="hint">@(roster.SeatsFree > 0 && roster.Waiting.Count == 0
-                        ? $"{roster.SeatsFree} seat{(roster.SeatsFree == 1 ? "" : "s")} free: the student gets one straight away."
-                        : $"The class is full: the student joins the waiting list at position {roster.Waiting.Count + 1}.")</p>
-                    <button type="submit" class="btn primary" disabled="@(busy || pickedStudent == 0)">Enrol</button>
-                </form>
-            }
-            <p class="sub small"><a href="/students">Students and guardians &rarr;</a></p>
-        </aside>
+        @if (isAdmin)
+        {
+            <aside class="card enrolpanel" aria-labelledby="enrol-h">
+                <h2 id="enrol-h">Enrol a student</h2>
+                @if (candidates.Count == 0)
+                {
+                    <p class="sub">Every student is already in this class. <a href="/students">Add a student</a></p>
+                }
+                else
+                {
+                    <form class="form single" @onsubmit="EnrolAsync" @onsubmit:preventDefault>
+                        <label>Student
+                            <select @bind="pickedStudent">
+                                <option value="0">Choose&hellip;</option>
+                                @foreach (var s in candidates)
+                                {
+                                    <option value="@s.Id">@s.Name (@s.SchoolLevel)</option>
+                                }
+                            </select>
+                        </label>
+                        <p class="hint">@(roster.SeatsFree > 0 && roster.Waiting.Count == 0
+                            ? $"{roster.SeatsFree} seat{(roster.SeatsFree == 1 ? "" : "s")} free: the student gets one straight away."
+                            : $"The class is full: the student joins the waiting list at position {roster.Waiting.Count + 1}.")</p>
+                        <button type="submit" class="btn primary" disabled="@(busy || pickedStudent == 0)">Enrol</button>
+                    </form>
+                }
+                <p class="sub small"><a href="/students">Students and guardians &rarr;</a></p>
+            </aside>
+        }
     </div>
 }
 
@@ -177,11 +196,25 @@ else
     private string? message;
     private bool messageOk;
 
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthState { get; set; }
+
+    private bool isAdmin;
+    private bool notYours;
+
     protected override Task OnInitializedAsync() => LoadAsync();
 
     private async Task LoadAsync()
     {
         await using var scope = Scopes.CreateAsyncScope();
+        var user = (await AuthState!).User;
+        isAdmin = user.IsAdmin();
+        if (!await scope.ServiceProvider.GetRequiredService<StaffAccess>().CanSeeClassAsync(user, Id, default))
+        {
+            notYours = true; // a teacher and someone else's class (or no such class): show nothing of it
+            return;
+        }
+
         var classes = scope.ServiceProvider.GetRequiredService<ClassService>();
         var places = scope.ServiceProvider.GetRequiredService<EnrolmentService>();
         var students = scope.ServiceProvider.GetRequiredService<StudentService>();
@@ -192,6 +225,11 @@ else
         {
             notFound = true;
             return;
+        }
+
+        if (!isAdmin)
+        {
+            return; // teachers do not enrol: no student list needed
         }
 
         var inClass = roster.Enrolled.Concat(roster.Offered).Concat(roster.Waiting).Select(p => p.Student.Id).ToHashSet();
@@ -206,7 +244,7 @@ else
 
     private async Task EnrolAsync()
     {
-        if (pickedStudent == 0)
+        if (!isAdmin || pickedStudent == 0)
         {
             return;
         }
@@ -253,6 +291,11 @@ else
     /// <summary>Runs one change in a fresh scope, shows the answer, and reloads the roster (someone else may have changed it too).</summary>
     private async Task RunAsync(Func<EnrolmentService, Task<(bool Ok, string Text)>> change)
     {
+        if (!isAdmin)
+        {
+            return; // the buttons are not shown to teachers; refuse anyway
+        }
+
         busy = true;
         try
         {
