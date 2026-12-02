@@ -1,0 +1,669 @@
+using System.Globalization;
+using System.Text.Json;
+using Microsoft.JSInterop;
+using Tuisyen.Core;
+
+namespace Tuisyen.Demo.Centre;
+
+public sealed record ClassDraft(
+    string Name, string Level, int SubjectId, int TeacherId, int RoomId, DayOfWeek Day,
+    TimeOnly Start, TimeOnly End, int Capacity, DateOnly StartsOn, DateOnly? EndsOn);
+
+public sealed record ClashView(ClassRow Other, ClashKind Kind, string Teacher, string Room);
+
+public sealed record ClassCheck(IReadOnlyDictionary<string, string[]> Problems, IReadOnlyList<ClashView> Clashes)
+{
+    public bool CanSave => Problems.Count == 0 && Clashes.Count == 0;
+}
+
+public sealed record PlaceView(EnrolmentRow Place, StudentRow Student, string Guardian, int? Position);
+
+public sealed record RosterView(ClassRow Class, int Held, int SeatsFree, int GuestSeats, IReadOnlyList<PlaceView> Enrolled, IReadOnlyList<PlaceView> Offered, IReadOnlyList<PlaceView> Waiting);
+
+public enum CreditState
+{
+    Open,
+    Booked,
+    Void,
+    Expired,
+}
+
+public sealed record CreditView(CreditRow Credit, string Student, string FromClass, CreditState State, string? Booking);
+
+public sealed record SheetRow(StudentRow Student, bool IsMakeUp, AttendanceMark? Mark, CreditView? Credit);
+
+public sealed record SessionSheet(ClassRow Class, DateOnly Date, bool CanMark, DateOnly? Previous, DateOnly? Next, int SeatsFree, IReadOnlyList<SheetRow> Rows);
+
+public sealed record MakeUpOption(ClassRow Class, string Teacher, string Room, DateOnly Date, int SeatsFree);
+
+/// <summary>What an action came to: <see cref="Error"/> is null when it worked.</summary>
+public sealed record Outcome(string? Error)
+{
+    public static readonly Outcome Done = new((string?)null);
+
+    public bool Ok => Error is null;
+}
+
+/// <summary>
+/// The demo centre: the same rules as the server (<see cref="ClashChecker"/>, <see cref="SlotRules"/>,
+/// <see cref="WaitingList"/>, <see cref="MakeUp"/> from Tuisyen.Core), applied to synthetic data in
+/// this browser. One visitor, one tab at a time, so there are no locks; every change is saved to
+/// localStorage straight away. There is no server and no real security: anyone can read or edit
+/// the saved copy in their own browser.
+/// </summary>
+public sealed class DemoCentre(IJSRuntime js)
+{
+    public const int CreditDays = 60;
+    public const int OfferHours = 48;
+    private const string StoreKey = "tuisyen-demo-v1";
+    private const string SessionKey = "tuisyen-demo-user";
+    private const int NameMax = 80;
+    private const int LevelMax = 20;
+
+    private readonly IJSInProcessRuntime store = (IJSInProcessRuntime)js;
+    private CentreState? state;
+
+    public event Action? Changed;
+
+    public CentreState State => state ??= Load();
+
+    public AccountRow? User { get; private set; }
+
+    public bool IsAdmin => User?.Role == DemoRole.Admin;
+
+    public static DateOnly Today => Clock.Today;
+
+    // ---------- sign-in ----------
+
+    public void RestoreUser()
+    {
+        var name = store.Invoke<string?>("sessionStorage.getItem", SessionKey);
+        User = State.Accounts.FirstOrDefault(a => a.UserName == name && CanUse(a));
+    }
+
+    public bool SignIn(string? userName, string? password)
+    {
+        var name = SignInRules.NormalizeUserName(userName);
+        var account = State.Accounts.FirstOrDefault(a => a.UserName == name);
+        if (account is null || !CanUse(account) || password != Seed.Password)
+        {
+            return false;
+        }
+
+        User = account;
+        store.InvokeVoid("sessionStorage.setItem", SessionKey, account.UserName);
+        Changed?.Invoke();
+        return true;
+    }
+
+    public void SignOut()
+    {
+        User = null;
+        store.InvokeVoid("sessionStorage.removeItem", SessionKey);
+        Changed?.Invoke();
+    }
+
+    /// <summary>Same rule as the server: a teacher account only works while its teacher is active.</summary>
+    private bool CanUse(AccountRow a) =>
+        a.Role == DemoRole.Admin || State.Teachers.Any(t => t.Id == a.TeacherId && t.IsActive);
+
+    public void Reset()
+    {
+        state = Seed.Build(Today);
+        Save();
+        RestoreUser();
+    }
+
+    // ---------- look-ups ----------
+
+    public string SubjectName(int id) => State.Subjects.FirstOrDefault(s => s.Id == id)?.Name ?? "?";
+
+    public string TeacherName(int id) => State.Teachers.FirstOrDefault(t => t.Id == id)?.Name ?? "?";
+
+    public RoomRow? Room(int id) => State.Rooms.FirstOrDefault(r => r.Id == id);
+
+    public string RoomName(int id) => Room(id)?.Name ?? "?";
+
+    public ClassRow? Class(int id) => State.Classes.FirstOrDefault(c => c.Id == id);
+
+    public StudentRow? Student(int id) => State.Students.FirstOrDefault(s => s.Id == id);
+
+    public string GuardianName(int id) => State.Guardians.FirstOrDefault(g => g.Id == id)?.Name ?? "?";
+
+    /// <summary>Admins see every class; a teacher only their own.</summary>
+    public bool MaySee(ClassRow c) => IsAdmin || (User is { TeacherId: { } t } && c.TeacherId == t);
+
+    public IEnumerable<ClassRow> VisibleClasses() => State.Classes.Where(MaySee);
+
+    // ---------- timetable and classes ----------
+
+    public static DateOnly WeekStart(DateOnly anyDay) => anyDay.AddDays(-(((int)anyDay.DayOfWeek + 6) % 7));
+
+    public IReadOnlyList<ClassRow> ClassesOn(DateOnly date) =>
+        [.. VisibleClasses().Where(c => c.MeetsOn(date)).OrderBy(c => c.Start).ThenBy(c => c.Name, StringComparer.Ordinal)];
+
+    public ClassCheck Check(ClassDraft d, int editingId)
+    {
+        ArgumentNullException.ThrowIfNull(d);
+        var problems = new Dictionary<string, string[]>();
+        void Add(string field, string message) =>
+            problems[field] = problems.TryGetValue(field, out var existing) ? [.. existing, message] : [message];
+
+        if (d.Name.Trim().Length is 0 or > NameMax)
+        {
+            Add("name", $"Give the class a name of 1 to {NameMax} characters.");
+        }
+
+        if (d.Level.Trim().Length is 0 or > LevelMax)
+        {
+            Add("level", $"Give the level (for example \"Form 4\") in 1 to {LevelMax} characters.");
+        }
+
+        if (State.Subjects.All(s => s.Id != d.SubjectId))
+        {
+            Add("subjectId", "Pick a subject from the list.");
+        }
+
+        if (State.Teachers.FirstOrDefault(t => t.Id == d.TeacherId) is not { IsActive: true })
+        {
+            Add("teacherId", "Pick a teacher from the list.");
+        }
+
+        var room = Room(d.RoomId);
+        if (room is null)
+        {
+            Add("roomId", "Pick a room from the list.");
+        }
+
+        if (d.Capacity < 1)
+        {
+            Add("capacity", "A class needs at least 1 seat.");
+        }
+        else if (room is not null && d.Capacity > room.Seats)
+        {
+            Add("capacity", $"{room.Name} has only {room.Seats} seats.");
+        }
+        else if (editingId > 0)
+        {
+            var held = State.Enrolments.Count(e => e.ClassId == editingId && WaitingList.HoldsSeat(e.Status));
+            var guests = GuestSeats(editingId);
+            if (d.Capacity < held + guests)
+            {
+                Add("capacity", $"{held} students hold seats and {guests} make-up guests are booked into one coming session; keep at least {held + guests} seats.");
+            }
+        }
+
+        foreach (var p in SlotRules.Check(new WeeklySlot(d.Day, d.Start, d.End)))
+        {
+            Add("time", p);
+        }
+
+        foreach (var p in SlotRules.Check(new DateSpan(d.StartsOn, d.EndsOn), d.Day))
+        {
+            Add("dates", p);
+        }
+
+        IReadOnlyList<ClashView> clashes = [];
+        if (!problems.ContainsKey("time") && !problems.ContainsKey("dates"))
+        {
+            var candidate = new ScheduledClass(editingId, d.Name, d.TeacherId, d.RoomId, new WeeklySlot(d.Day, d.Start, d.End), new DateSpan(d.StartsOn, d.EndsOn));
+            clashes = [.. ClashChecker.Find(candidate, State.Classes.Select(c => c.ToScheduled()))
+                .Select(c => new ClashView(Class(c.Other.Id)!, c.Kind, TeacherName(c.Other.TeacherId), RoomName(c.Other.RoomId)))];
+        }
+
+        return new ClassCheck(problems, clashes);
+    }
+
+    /// <summary>Saves a new or edited class; refused (nothing written) while <see cref="Check"/> finds a problem or a clash.</summary>
+    public (ClassCheck Check, ClassRow? Saved) SaveClass(ClassDraft d, int editingId)
+    {
+        RequireAdmin();
+        var check = Check(d, editingId);
+        if (!check.CanSave)
+        {
+            return (check, null);
+        }
+
+        var row = editingId > 0 ? Class(editingId)! : new ClassRow { Id = State.NewId() };
+        var sessions = new DateSpan(d.StartsOn, d.EndsOn).SessionsOn(d.Day)!.Value;
+        row.Name = d.Name.Trim();
+        row.Level = d.Level.Trim();
+        row.SubjectId = d.SubjectId;
+        row.TeacherId = d.TeacherId;
+        row.RoomId = d.RoomId;
+        row.Day = d.Day;
+        row.Start = d.Start;
+        row.End = d.End;
+        row.Capacity = d.Capacity;
+        row.StartsOn = d.StartsOn;
+        row.EndsOn = d.EndsOn;
+        row.FirstSession = sessions.From;
+        row.LastSession = sessions.To;
+        if (editingId == 0)
+        {
+            State.Classes.Add(row);
+        }
+
+        SettleClass(row.Id);
+        Save();
+        return (check, row);
+    }
+
+    // ---------- students and guardians ----------
+
+    public Outcome AddStudent(string? name, string? level, int? guardianId, string? newGuardian, out StudentRow? added)
+    {
+        RequireAdmin();
+        added = null;
+        name = name?.Trim() ?? "";
+        level = level?.Trim() ?? "";
+        if (name.Length is 0 or > NameMax)
+        {
+            return new($"Give the student a name of 1 to {NameMax} characters.");
+        }
+
+        if (level.Length is 0 or > LevelMax)
+        {
+            return new("Give the school level, for example \"Form 1\".");
+        }
+
+        int gid;
+        if (guardianId is { } g && State.Guardians.Any(x => x.Id == g))
+        {
+            gid = g;
+        }
+        else if (newGuardian?.Trim() is { Length: > 0 and <= NameMax } gname)
+        {
+            gid = State.NewId();
+            State.Guardians.Add(new GuardianRow { Id = gid, Name = gname });
+        }
+        else
+        {
+            return new("Pick a guardian or type a new guardian's name.");
+        }
+
+        added = new StudentRow { Id = State.NewId(), Name = name, SchoolLevel = level, GuardianId = gid };
+        State.Students.Add(added);
+        Save();
+        return Outcome.Done;
+    }
+
+    public IReadOnlyList<(EnrolmentRow Place, ClassRow Class)> PlacesOf(int studentId) =>
+        [.. State.Enrolments.Where(e => e.StudentId == studentId && WaitingList.IsLive(e.Status))
+            .Select(e => (e, Class(e.ClassId)!)).OrderBy(x => x.Item2.Day).ThenBy(x => x.Item2.Start)];
+
+    // ---------- enrolment, waiting list, offers ----------
+
+    public RosterView? Roster(int classId)
+    {
+        if (Class(classId) is not { } cls || !MaySee(cls))
+        {
+            return null;
+        }
+
+        if (SettleClass(classId) > 0)
+        {
+            Save();
+        }
+
+        var live = State.Enrolments.Where(e => e.ClassId == classId && WaitingList.IsLive(e.Status)).ToList();
+        PlaceView View(EnrolmentRow e, int? pos)
+        {
+            var s = Student(e.StudentId)!;
+            return new PlaceView(e, s, GuardianName(s.GuardianId), pos);
+        }
+
+        var enrolled = live.Where(e => e.Status == EnrolmentStatus.Enrolled).Select(e => View(e, null)).OrderBy(p => p.Student.Name, StringComparer.Ordinal).ToList();
+        var offered = live.Where(e => e.Status == EnrolmentStatus.Offered).OrderBy(e => e.OfferExpiresAt).Select(e => View(e, null)).ToList();
+        var waiting = WaitingList.InQueueOrder(live.Where(e => e.Status == EnrolmentStatus.Waiting).Select(e => e.ToPlace()))
+            .Select((p, i) => View(live.Single(e => e.Id == p.Id), i + 1)).ToList();
+        var guests = GuestSeats(classId);
+        var held = enrolled.Count + offered.Count;
+        return new RosterView(cls, held, Math.Max(0, MakeUp.PermanentSeats(cls.Capacity, guests) - held), guests, enrolled, offered, waiting);
+    }
+
+    public Outcome Enrol(int classId, int studentId)
+    {
+        RequireAdmin();
+        if (Class(classId) is not { } cls)
+        {
+            return new("Pick a class.");
+        }
+
+        SettleClass(classId);
+        if (Student(studentId) is not { } student)
+        {
+            return new("Pick a student from the list.");
+        }
+
+        if (cls.EndsOn is { } ends && ends < Today)
+        {
+            return new($"{cls.Name} ended on {ends.ToString("d MMM yyyy", CultureInfo.InvariantCulture)}.");
+        }
+
+        var live = State.Enrolments.Where(e => e.ClassId == classId && WaitingList.IsLive(e.Status)).ToList();
+        if (live.Any(e => e.StudentId == studentId))
+        {
+            Save();
+            return new($"{student.Name} is already in {cls.Name} (or on its waiting list).");
+        }
+
+        var status = WaitingList.Join(MakeUp.PermanentSeats(cls.Capacity, GuestSeats(classId)), live.Select(e => e.ToPlace()));
+        State.Enrolments.Add(new EnrolmentRow { Id = State.NewId(), ClassId = classId, StudentId = studentId, Status = status, JoinedAt = Clock.Now });
+        Save();
+        return Outcome.Done;
+    }
+
+    public Outcome Accept(int placeId) => Move(placeId, EnrolmentStatus.Enrolled);
+
+    public Outcome Decline(int placeId) => Move(placeId, EnrolmentStatus.Declined);
+
+    public Outcome Withdraw(int placeId) => Move(placeId, EnrolmentStatus.Withdrawn);
+
+    private Outcome Move(int placeId, EnrolmentStatus to)
+    {
+        RequireAdmin();
+        if (State.Enrolments.FirstOrDefault(e => e.Id == placeId) is not { } place)
+        {
+            return new("That place no longer exists.");
+        }
+
+        SettleClass(place.ClassId);
+        if (!WaitingList.CanMove(place.Status, to))
+        {
+            Save();
+            return new(place.Status == EnrolmentStatus.Expired
+                ? "The offer ran out before it was answered; the seat has moved on."
+                : $"This place is {place.Status.ToString().ToLowerInvariant()}; that change is not allowed.");
+        }
+
+        place.Status = to;
+        place.OfferExpiresAt = null;
+        place.EndedAt = WaitingList.IsLive(to) ? null : Clock.Now;
+        SettleClass(place.ClassId); // a freed seat goes to the next in the queue
+        Save();
+        return Outcome.Done;
+    }
+
+    /// <summary>Most make-up guests booked into one coming session of the class.</summary>
+    public int GuestSeats(int classId) =>
+        MakeUp.GuestSeats(State.Credits.Where(c => c.Status == CreditStatus.Booked && c.BookedClassId == classId).Select(c => c.BookedOn!.Value), Today);
+
+    /// <summary>Expires due offers and offers free seats to the queue (the server does this under a row lock).</summary>
+    private int SettleClass(int classId)
+    {
+        var cls = Class(classId)!;
+        var live = State.Enrolments.Where(e => e.ClassId == classId && WaitingList.IsLive(e.Status)).ToList();
+        var now = Clock.Now;
+        var changes = WaitingList.Settle(MakeUp.PermanentSeats(cls.Capacity, GuestSeats(classId)), live.Select(e => e.ToPlace()), now, TimeSpan.FromHours(OfferHours));
+        foreach (var change in changes)
+        {
+            var e = live.Single(x => x.Id == change.Id);
+            e.Status = change.To;
+            e.OfferExpiresAt = change.OfferExpiresAt;
+            e.EndedAt = WaitingList.IsLive(change.To) ? null : now;
+        }
+
+        return changes.Count;
+    }
+
+    // ---------- attendance and make-up credits ----------
+
+    /// <summary>The last eight session dates up to today and the next four.</summary>
+    public static IReadOnlyList<DateOnly> SessionDates(ClassRow cls)
+    {
+        ArgumentNullException.ThrowIfNull(cls);
+        var today = Today;
+        return [.. MakeUp.SessionsBetween(cls.Day, cls.FirstSession, cls.LastSession, today.AddDays(-56), today.AddDays(28))];
+    }
+
+    public SessionSheet? Sheet(int classId, DateOnly date)
+    {
+        if (Class(classId) is not { } cls || !MaySee(cls) || !cls.MeetsOn(date))
+        {
+            return null;
+        }
+
+        if (SettleClass(classId) > 0)
+        {
+            Save();
+        }
+
+        var enrolled = State.Enrolments.Where(e => e.ClassId == classId && e.Status == EnrolmentStatus.Enrolled).Select(e => e.StudentId).ToList();
+        var guests = State.Credits.Where(c => c.Status == CreditStatus.Booked && c.BookedClassId == classId && c.BookedOn == date).Select(c => c.StudentId).ToList();
+        var marks = State.Attendance.Where(a => a.ClassId == classId && a.SessionDate == date).ToList();
+        var rows = enrolled.Concat(guests).Concat(marks.Select(m => m.StudentId)).Distinct()
+            .Select(id =>
+            {
+                var m = marks.FirstOrDefault(x => x.StudentId == id);
+                var isMakeUp = m?.IsMakeUp ?? (!enrolled.Contains(id) && guests.Contains(id));
+                var credit = m is null ? null : State.Credits.FirstOrDefault(c => c.AttendanceId == m.Id);
+                return new SheetRow(Student(id)!, isMakeUp, m?.Mark, credit is null ? null : CreditOf(credit));
+            })
+            .OrderBy(r => r.IsMakeUp).ThenBy(r => r.Student.Name, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        var held = State.Enrolments.Count(e => e.ClassId == classId && WaitingList.HoldsSeat(e.Status));
+        DateOnly? prev = cls.MeetsOn(date.AddDays(-7)) ? date.AddDays(-7) : null;
+        DateOnly? next = cls.MeetsOn(date.AddDays(7)) ? date.AddDays(7) : null;
+        return new SessionSheet(cls, date, date <= Today, prev, next, MakeUp.FreeSeats(cls.Capacity, held, guests.Count), rows);
+    }
+
+    public Outcome Mark(int classId, DateOnly date, int studentId, AttendanceMark mark)
+    {
+        if (Class(classId) is not { } cls || !MaySee(cls))
+        {
+            return new("Not your class.");
+        }
+
+        if (!cls.MeetsOn(date))
+        {
+            return new($"{cls.Name} does not meet on that date.");
+        }
+
+        if (date > Today)
+        {
+            return new("This session has not happened yet; attendance can be taken on the day.");
+        }
+
+        var row = State.Attendance.FirstOrDefault(a => a.ClassId == classId && a.SessionDate == date && a.StudentId == studentId);
+        if (row is null)
+        {
+            var enrolled = State.Enrolments.Any(e => e.ClassId == classId && e.StudentId == studentId && e.Status == EnrolmentStatus.Enrolled);
+            var guest = !enrolled && State.Credits.Any(c => c.StudentId == studentId && c.Status == CreditStatus.Booked && c.BookedClassId == classId && c.BookedOn == date);
+            if (!enrolled && !guest)
+            {
+                return new("This student is not on the list for this session.");
+            }
+
+            row = new AttendanceRow { Id = State.NewId(), ClassId = classId, StudentId = studentId, SessionDate = date, IsMakeUp = guest };
+            State.Attendance.Add(row);
+        }
+
+        var credit = State.Credits.FirstOrDefault(c => c.AttendanceId == row.Id);
+        switch (MakeUp.OnMark(mark, earnsCredits: !row.IsMakeUp, credit?.Status))
+        {
+            case CreditEffect.Refuse:
+                if (row.MarkedAt == default)
+                {
+                    State.Attendance.Remove(row);
+                }
+
+                return new($"This absence's make-up credit is booked for {BookingText(credit!)}. Cancel that booking first, then correct the mark.");
+            case CreditEffect.Earn when credit is null:
+                State.Credits.Add(new CreditRow
+                {
+                    Id = State.NewId(),
+                    StudentId = studentId,
+                    AttendanceId = row.Id,
+                    FromClassId = classId,
+                    AbsentOn = date,
+                    ExpiresOn = date.AddDays(CreditDays),
+                    Status = CreditStatus.Open,
+                });
+                break;
+            case CreditEffect.Earn:
+                credit!.Status = CreditStatus.Open;
+                credit.ExpiresOn = date.AddDays(CreditDays);
+                break;
+            case CreditEffect.Void:
+                credit!.Status = CreditStatus.Void;
+                break;
+            default:
+                break;
+        }
+
+        row.Mark = mark;
+        row.MarkedAt = Clock.Now;
+        Save();
+        return Outcome.Done;
+    }
+
+    public IReadOnlyList<CreditView> OpenCredits() =>
+        [.. State.Credits.Select(CreditOf).Where(c => c.State is CreditState.Open or CreditState.Booked).OrderBy(c => c.Credit.AbsentOn)];
+
+    /// <summary>Sessions of the same subject and level with a free seat, before the credit runs out (at most 20).</summary>
+    public IReadOnlyList<MakeUpOption> Choices(int creditId)
+    {
+        if (State.Credits.FirstOrDefault(c => c.Id == creditId) is not { } credit || CreditOf(credit).State != CreditState.Open)
+        {
+            return [];
+        }
+
+        var from = Today > credit.AbsentOn ? Today : credit.AbsentOn;
+        var missed = Class(credit.FromClassId)!;
+        var course = new Course(missed.SubjectId, missed.Level);
+        return [.. State.Classes
+            .Where(c => course.Matches(new Course(c.SubjectId, c.Level)))
+            .Where(c => !State.Enrolments.Any(e => e.ClassId == c.Id && e.StudentId == credit.StudentId && WaitingList.HoldsSeat(e.Status)))
+            .SelectMany(c => MakeUp.SessionsBetween(c.Day, c.FirstSession, c.LastSession, from, credit.ExpiresOn)
+                .Select(d => new MakeUpOption(c, TeacherName(c.TeacherId), RoomName(c.RoomId), d, SeatsFreeFor(c, d))))
+            .Where(o => o.SeatsFree > 0 && !State.Credits.Any(b => b.StudentId == credit.StudentId && b.Status == CreditStatus.Booked && b.BookedClassId == o.Class.Id && b.BookedOn == o.Date))
+            .OrderBy(o => o.Date).ThenBy(o => o.Class.Start)
+            .Take(20)];
+    }
+
+    public Outcome Book(int creditId, int classId, DateOnly date)
+    {
+        RequireAdmin();
+        if (State.Credits.FirstOrDefault(c => c.Id == creditId) is not { } credit || Class(classId) is not { } target)
+        {
+            return new("Pick a credit and a session.");
+        }
+
+        SettleClass(classId);
+        var missed = Class(credit.FromClassId)!;
+        var request = new MakeUpRequest(
+            credit.Status,
+            credit.ExpiresOn,
+            new Course(missed.SubjectId, missed.Level),
+            new Course(target.SubjectId, target.Level),
+            target.MeetsOn(date),
+            date,
+            Today,
+            HasPlaceInTarget: State.Enrolments.Any(e => e.ClassId == classId && e.StudentId == credit.StudentId && WaitingList.HoldsSeat(e.Status)),
+            AlreadyBookedThere: State.Credits.Any(c => c.StudentId == credit.StudentId && c.Status == CreditStatus.Booked && c.BookedClassId == classId && c.BookedOn == date),
+            SeatsFree: SeatsFreeFor(target, date));
+        var refusal = MakeUp.Check(request);
+        if (refusal != MakeUpRefusal.None)
+        {
+            Save();
+            return new(refusal switch
+            {
+                MakeUpRefusal.CreditNotOpen => "This credit is not open (already booked or cancelled).",
+                MakeUpRefusal.CreditExpired => "This credit has run out.",
+                MakeUpRefusal.DifferentCourse => "A make-up must be the same subject and level.",
+                MakeUpRefusal.NotASession => $"{target.Name} does not meet on that date.",
+                MakeUpRefusal.InThePast => "That session is in the past.",
+                MakeUpRefusal.AfterExpiry => "That session is after the credit runs out.",
+                MakeUpRefusal.AlreadyInClass => "The student already has a seat in that class.",
+                MakeUpRefusal.AlreadyBookedThere => "The student is already booked into that session.",
+                _ => "That session is full.",
+            });
+        }
+
+        credit.Status = CreditStatus.Booked;
+        credit.BookedClassId = classId;
+        credit.BookedOn = date;
+        Save();
+        return Outcome.Done;
+    }
+
+    public Outcome Cancel(int creditId)
+    {
+        RequireAdmin();
+        if (State.Credits.FirstOrDefault(c => c.Id == creditId) is not { Status: CreditStatus.Booked, BookedClassId: { } classId, BookedOn: { } date } credit)
+        {
+            return new("This credit is not booked into a session.");
+        }
+
+        if (date < Today || State.Attendance.Any(a => a.ClassId == classId && a.SessionDate == date && a.StudentId == credit.StudentId))
+        {
+            return new("That make-up has already been held or marked; it cannot be cancelled.");
+        }
+
+        credit.Status = CreditStatus.Open;
+        credit.BookedClassId = null;
+        credit.BookedOn = null;
+        SettleClass(classId); // the guest seat may let the next student in the queue in
+        Save();
+        return Outcome.Done;
+    }
+
+    private int SeatsFreeFor(ClassRow c, DateOnly date) =>
+        MakeUp.FreeSeats(
+            c.Capacity,
+            State.Enrolments.Count(e => e.ClassId == c.Id && WaitingList.HoldsSeat(e.Status)),
+            State.Credits.Count(b => b.Status == CreditStatus.Booked && b.BookedClassId == c.Id && b.BookedOn == date));
+
+    private CreditView CreditOf(CreditRow c) => new(
+        c,
+        Student(c.StudentId)?.Name ?? "?",
+        Class(c.FromClassId)?.Name ?? "?",
+        c.Status switch
+        {
+            CreditStatus.Booked => CreditState.Booked,
+            CreditStatus.Void => CreditState.Void,
+            _ => c.ExpiresOn < Today ? CreditState.Expired : CreditState.Open,
+        },
+        c.Status == CreditStatus.Booked ? BookingText(c) : null);
+
+    private string BookingText(CreditRow c) =>
+        $"{Class(c.BookedClassId ?? 0)?.Name} on {c.BookedOn?.ToString("ddd d MMM", CultureInfo.InvariantCulture)}";
+
+    // ---------- storage ----------
+
+    private void RequireAdmin()
+    {
+        if (!IsAdmin)
+        {
+            throw new InvalidOperationException("Front-desk work needs the admin sign-in.");
+        }
+    }
+
+    private CentreState Load()
+    {
+        try
+        {
+            var json = store.Invoke<string?>("localStorage.getItem", StoreKey);
+            if (json is not null && JsonSerializer.Deserialize(json, CentreJson.Default.CentreState) is { Version: CentreState.CurrentVersion } saved)
+            {
+                return saved;
+            }
+        }
+        catch (JsonException)
+        {
+            // A damaged or hand-edited copy: start again from the seed.
+        }
+
+        var fresh = Seed.Build(Today);
+        state = fresh;
+        Save();
+        return fresh;
+    }
+
+    private void Save()
+    {
+        store.InvokeVoid("localStorage.setItem", StoreKey, JsonSerializer.Serialize(State, CentreJson.Default.CentreState));
+        Changed?.Invoke();
+    }
+}

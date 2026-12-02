@@ -1,0 +1,11 @@
+// Browser-only demo: static files only (no Worker code, no server, no database).
+// Build:  dotnet publish src/Tuisyen.Demo -c Release -o artifacts/demo
+// Deploy: npx wrangler deploy -c src/Tuisyen.Demo/wrangler.jsonc   (needs Cloudflare credentials in the environment)
+{
+  "name": "tuisyen-demo",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "../../artifacts/demo/wwwroot",
+    "not_found_handling": "single-page-application"
+  }
+}

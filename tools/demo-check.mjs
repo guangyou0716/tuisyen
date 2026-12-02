@@ -1,0 +1,172 @@
+// Real-browser check of the browser-only demo (src/Tuisyen.Demo), local or live.
+// Usage: BASE=https://tuisyen-demo.guangyou.workers.dev node tools/demo-check.mjs   (needs the playwright package)
+// OUT=docs also writes the README screenshots. Exits 1 on any failed step or browser console error.
+import { chromium } from 'playwright';
+
+const base = (process.env.BASE ?? 'http://127.0.0.1:8787').replace(/\/$/, '');
+const out = process.env.OUT;
+const password = 'demo-tuisyen'; // public demo-only password, printed on the demo's sign-in page
+const problems = [];
+const log = (m) => console.log(`ok  ${m}`);
+const expect = async (cond, what) => { if (!(await cond)) throw new Error(`FAILED: ${what}`); log(what); };
+
+const browser = await chromium.launch();
+const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+const page = await context.newPage();
+page.on('console', (m) => { if (m.type() === 'error') problems.push(`console: ${m.text()}`); });
+page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
+page.on('requestfailed', (r) => problems.push(`requestfailed: ${r.url()} ${r.failure()?.errorText}`));
+page.on('response', (r) => { if (r.status() >= 400) problems.push(`HTTP ${r.status()}: ${r.url()}`); });
+const keep = new Set(['demo-clash']); // README screenshots; the rest only when OUT_ALL=1
+const shot = async (name) => { if (out && (keep.has(name) || process.env.OUT_ALL)) await page.screenshot({ path: `${out}/${name}.png`, fullPage: true }); };
+const heading = (name) => page.getByRole('heading', { level: 1, name });
+
+async function signIn(user) {
+  await page.getByLabel('User name').fill(user);
+  await page.getByLabel('Password').fill(password);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+}
+
+async function signOut() {
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await heading('Staff sign-in').waitFor();
+}
+
+try {
+  // A fresh device: start from the seed.
+  await page.goto(`${base}/`);
+  await heading('Staff sign-in').waitFor({ timeout: 60000 });
+  await page.getByRole('button', { name: 'Reset demo' }).click();
+  await heading('Staff sign-in').waitFor();
+  await expect(page.getByText('Browser-only demo.').isVisible(), 'banner says browser-only demo');
+  await expect(page.getByText('data stays on this device').isVisible(), 'banner says data stays on this device');
+  await shot('demo-sign-in');
+
+  await page.getByLabel('User name').fill('admin');
+  await page.getByLabel('Password').fill('wrong-password');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByText('Wrong user name or password.').isVisible(), 'wrong password refused');
+
+  await signIn('admin');
+  await heading('Timetable').waitFor();
+  log('admin signed in, timetable shown');
+  await page.goto(`${base}/?day=Monday`);
+  await page.getByRole('link', { name: /Form 4 Add Maths\b.*16:00/ }).first().waitFor();
+  await shot('demo-timetable');
+
+  // Clash check: Teacher Aina already teaches Form 4 Add Maths in Room B on Mondays 16:00-17:30.
+  await page.getByRole('link', { name: 'New class', exact: true }).click();
+  await heading('New class').waitFor();
+  await page.getByLabel('Class name').fill('Form 4 Add Maths (extra)');
+  await page.getByLabel('Level').fill('Form 4');
+  await page.getByLabel('Subject').selectOption({ label: 'Additional Mathematics' });
+  await page.getByLabel('Teacher').selectOption({ label: 'Teacher Aina (demo)' });
+  await page.getByRole('combobox', { name: /^Room/ }).selectOption({ label: 'Room B (12 seats)' });
+  await page.getByRole('spinbutton', { name: 'Seats' }).fill('10');
+  await page.getByRole('spinbutton', { name: 'Seats' }).dispatchEvent('change');
+  await page.getByLabel('Day').selectOption('Monday');
+  await page.getByLabel('Starts').fill('16:30');
+  await page.getByLabel('Ends').fill('17:30');
+  await page.getByText(/Double-booked with 1 class/).waitFor();
+  await expect(page.getByText('same teacher: Teacher Aina (demo)').isVisible(), 'clash lists same teacher');
+  await expect(page.getByText('same room: Room B').isVisible(), 'clash lists same room');
+  await expect(page.getByRole('button', { name: 'Save class' }).isDisabled(), 'save refused while it clashes');
+  await shot('demo-clash');
+  await page.getByLabel('Starts').fill('19:30');
+  await page.getByLabel('Ends').fill('20:30');
+  await page.getByText('Fits. No teacher or room is double-booked.').waitFor();
+  await page.getByRole('button', { name: 'Save class' }).click();
+  await page.getByText(/Saved Form 4 Add Maths \(extra\)/).waitFor();
+  log('clash-free class saved and shown on the timetable');
+
+  // Enrolment and waiting list: Form 1 Bahasa Melayu is full (7 enrolled + Haziq's offer), 3 waiting.
+  await page.goto(`${base}/?day=Thursday`);
+  await page.getByRole('link', { name: /Form 1 Bahasa Melayu/ }).click();
+  await page.getByRole('link', { name: /Roster/ }).click();
+  await heading('Form 1 Bahasa Melayu').waitFor();
+  await page.getByLabel('Student').selectOption({ label: 'Alya (demo) (Form 4)' });
+  await page.getByRole('button', { name: 'Add to waiting list' }).click();
+  await page.getByText('Alya (demo) joined the waiting list.').waitFor();
+  await expect(page.getByRole('heading', { name: /Waiting list\s*4/ }).isVisible(), 'full class: new student joins the waiting list (4th)');
+  await page.locator('li.offer', { hasText: 'Haziq (demo)' }).getByRole('button', { name: 'Accept' }).click();
+  await page.getByText('Haziq (demo) accepted the seat.').waitFor();
+  log('offer accepted');
+  await page.locator('li', { hasText: 'Aiman (demo)' }).getByRole('button', { name: 'Withdraw' }).click();
+  await page.locator('li.offer', { hasText: 'Ivy (demo)' }).waitFor();
+  log('withdrawal frees a seat; it is offered to the first student waiting (Ivy)');
+  await shot('demo-roster');
+
+  // Students and guardians.
+  await page.getByRole('link', { name: 'Students', exact: true }).click();
+  await heading('Students & guardians').waitFor();
+  await page.getByLabel('Name', { exact: true }).fill('Siti (demo)');
+  await page.getByLabel('School level').fill('Form 2');
+  await page.getByLabel("New guardian's name").fill('Guardian 11 (demo)');
+  await page.getByRole('button', { name: 'Add student' }).click();
+  await page.getByText('Added Siti (demo).').waitFor();
+  log('student with a new guardian added');
+  await signOut();
+
+  // Teacher: own classes only, takes attendance, no front-desk pages.
+  await signIn('aina');
+  await heading('My timetable').waitFor();
+  await page.goto(`${base}/?day=Monday`);
+  await expect(page.getByRole('link', { name: /Form 4 Physics/ }).count().then((n) => n === 0), "teacher does not see another teacher's class");
+  await page.getByRole('link', { name: /Form 4 Add Maths\b.*16:00/ }).first().click();
+  await heading('Attendance: Form 4 Add Maths').waitFor();
+  const alya = page.locator('li.markrow', { hasText: 'Alya (demo)' });
+  await alya.getByRole('button', { name: 'Absent' }).click();
+  await alya.getByText(/Make-up credit open until/).waitFor();
+  await expect(alya.getByRole('button', { name: 'Book make-up' }).count().then((n) => n === 0), 'teacher marks absent; credit earned; no booking for teachers');
+  await shot('demo-teacher-attendance');
+  await page.goto(`${base}/students`);
+  await heading('Front desk only').waitFor();
+  log('teacher kept out of the students page');
+  await signOut();
+
+  // Front desk books Marcus's open make-up credit.
+  await signIn('admin');
+  await heading('Timetable').waitFor();
+  await page.getByRole('link', { name: 'Make-ups' }).click();
+  await heading('Make-up credits').waitFor();
+  const marcus = page.locator('li.markrow', { hasText: 'Marcus (demo)' });
+  await marcus.getByRole('button', { name: 'Book make-up' }).click();
+  await marcus.locator('.optionlist li').first().waitFor();
+  await marcus.locator('.optionlist li').first().getByRole('button', { name: 'Book' }).click();
+  await marcus.getByText(/Make-up booked: Form 4 Add Maths/).waitFor();
+  log('make-up booked into a same-course session with a free seat');
+  await shot('demo-makeup');
+
+  // Reset puts the seed back.
+  await page.getByRole('button', { name: 'Reset demo' }).click();
+  await page.getByText(/Demo reset/).waitFor();
+  await page.getByRole('link', { name: 'Make-ups' }).click();
+  await marcus.getByRole('button', { name: 'Book make-up' }).waitFor();
+  await expect(page.locator('li.markrow', { hasText: 'Alya (demo)' }).count().then((n) => n === 0), 'reset: seed back (Marcus open again, Alya has no credit)');
+
+  // Phone width: banner, sign-in and attendance fit without sideways scrolling.
+  const phone = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  phone.on('console', (m) => { if (m.type() === 'error') problems.push(`phone console: ${m.text()}`); });
+  await phone.goto(`${base}/login`);
+  await phone.getByLabel('User name').fill('aina');
+  await phone.getByLabel('Password').fill(password);
+  await phone.getByRole('button', { name: 'Sign in' }).click();
+  await phone.getByRole('heading', { level: 1, name: 'My timetable' }).waitFor();
+  await phone.goto(`${base}/?day=Monday`);
+  await phone.getByRole('link', { name: /Form 4 Add Maths\b.*16:00/ }).first().click();
+  await phone.getByRole('heading', { level: 1, name: 'Attendance: Form 4 Add Maths' }).waitFor();
+  const overflow = await phone.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  if (out) await phone.screenshot({ path: `${out}/demo-attendance-phone.png`, fullPage: true });
+  await expect(overflow <= 0, `phone 390 px: no sideways scroll (overflow ${overflow} px)`);
+} catch (e) {
+  problems.push(String(e.message ?? e));
+  await page.screenshot({ path: '/tmp/tuisyen-demo-check-failure.png', fullPage: true }).catch(() => {});
+} finally {
+  await browser.close();
+}
+
+if (problems.length) {
+  console.error(problems.join('\n'));
+  process.exit(1);
+}
+console.log('demo check passed: 0 console errors');

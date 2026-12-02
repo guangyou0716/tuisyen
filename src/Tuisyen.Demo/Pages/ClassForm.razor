@@ -1,0 +1,224 @@
+@page "/classes/new"
+@page "/classes/{Id:int}"
+@inherits SignedIn
+
+<PageTitle>@(Id is null ? "New class" : "Edit class") &middot; tuisyen demo</PageTitle>
+
+@if (Centre.User is not null && !Allowed)
+{
+    <FrontDeskOnly />
+}
+else if (Allowed)
+{
+    <div class="toolbar">
+        <div>
+            <h1>@(Id is null ? "New class" : "Edit class")</h1>
+            <p class="sub">The check on the right updates as you fill in the form. Nothing is saved until you press Save.</p>
+        </div>
+        <div class="weeknav">
+            @if (Id is { } rid && !notFound)
+            {
+                <a class="btn ghost" href="@($"/classes/{rid}/roster")">Roster &amp; waiting list</a>
+                <a class="btn ghost" href="@($"/classes/{rid}/attendance")">Attendance</a>
+            }
+            <a class="btn ghost" href="/">&larr; Back to timetable</a>
+        </div>
+    </div>
+
+    @if (notFound)
+    {
+        <p class="notice bad" role="alert">This class does not exist (any more).</p>
+    }
+    else
+    {
+        <div class="formlayout">
+            <form class="card form" @onsubmit="Save">
+                <label class="wide">Class name
+                    <input @bind="name" @bind:after="Recheck" maxlength="80" placeholder="Form 4 Add Maths" />
+                    <FieldProblems For="name" Of="check" />
+                </label>
+                <label>Level
+                    <input @bind="level" @bind:after="Recheck" maxlength="20" placeholder="Form 4" />
+                    <FieldProblems For="level" Of="check" />
+                </label>
+                <label>Subject
+                    <select @bind="subjectId" @bind:after="Recheck">
+                        <option value="0">Choose&hellip;</option>
+                        @foreach (var s in Centre.State.Subjects.OrderBy(s => s.Name, StringComparer.Ordinal))
+                        {
+                            <option value="@s.Id">@s.Name</option>
+                        }
+                    </select>
+                    <FieldProblems For="subjectId" Of="check" />
+                </label>
+                <label>Teacher
+                    <select @bind="teacherId" @bind:after="Recheck">
+                        <option value="0">Choose&hellip;</option>
+                        @foreach (var t in Centre.State.Teachers.Where(t => t.IsActive).OrderBy(t => t.Name, StringComparer.Ordinal))
+                        {
+                            <option value="@t.Id">@t.Name</option>
+                        }
+                    </select>
+                    <FieldProblems For="teacherId" Of="check" />
+                </label>
+                <label>Room
+                    <select @bind="roomId" @bind:after="Recheck">
+                        <option value="0">Choose&hellip;</option>
+                        @foreach (var r in Centre.State.Rooms.OrderBy(r => r.Name, StringComparer.Ordinal))
+                        {
+                            <option value="@r.Id">@r.Name (@r.Seats seats)</option>
+                        }
+                    </select>
+                    <FieldProblems For="roomId" Of="check" />
+                </label>
+                <label>Seats
+                    <input type="number" min="1" @bind="capacity" @bind:after="Recheck" />
+                    <FieldProblems For="capacity" Of="check" />
+                </label>
+                <label>Day
+                    <select @bind="day" @bind:after="Recheck">
+                        @foreach (var d in Days)
+                        {
+                            <option value="@d">@d</option>
+                        }
+                    </select>
+                </label>
+                <div class="pair">
+                    <label>Starts <input type="time" step="300" @bind="start" @bind:after="Recheck" /></label>
+                    <label>Ends <input type="time" step="300" @bind="end" @bind:after="Recheck" /></label>
+                </div>
+                <div class="wide"><FieldProblems For="time" Of="check" /></div>
+                <div class="pair">
+                    <label>First date <input type="date" @bind="startsOn" @bind:after="Recheck" /></label>
+                    <label><span>Last date <span class="hint">(optional)</span></span>
+                        <input type="date" @bind="endsOn" @bind:after="Recheck" />
+                    </label>
+                </div>
+                <div class="wide"><FieldProblems For="dates" Of="check" /></div>
+                @if (refused)
+                {
+                    <p class="notice bad wide" role="alert">Not saved: fix the problems above first.</p>
+                }
+                <div class="actions wide">
+                    <button type="submit" class="btn primary" disabled="@(!check.CanSave)">Save class</button>
+                    <a class="btn ghost" href="/">Cancel</a>
+                </div>
+            </form>
+
+            <aside class="card checkpanel" aria-live="polite">
+                <h2>Timetable check</h2>
+                @if (check.Clashes.Count > 0)
+                {
+                    <p class="clashhead">&#9888; Double-booked with @check.Clashes.Count @(check.Clashes.Count == 1 ? "class" : "classes"):</p>
+                    <ul class="clashes">
+                        @foreach (var c in check.Clashes)
+                        {
+                            <li>
+                                <strong>@c.Other.Name</strong>
+                                <span>@c.Other.Day @Fmt.T(c.Other.Start)&ndash;@Fmt.T(c.Other.End)</span>
+                                <span class="kinds">
+                                    @if (c.Kind.HasFlag(ClashKind.Teacher))
+                                    {
+                                        <span class="kind">same teacher: @c.Teacher</span>
+                                    }
+                                    @if (c.Kind.HasFlag(ClashKind.Room))
+                                    {
+                                        <span class="kind">same room: @c.Room</span>
+                                    }
+                                </span>
+                            </li>
+                        }
+                    </ul>
+                    <p class="hint">A class clashes when the same teacher or room is booked on the same day at an overlapping time, on at least one shared date.</p>
+                }
+                else if (check.Problems.Count > 0)
+                {
+                    <p class="sub">Fill in the form; @check.Problems.Count @(check.Problems.Count == 1 ? "field needs" : "fields need") attention.</p>
+                }
+                else
+                {
+                    <p class="fits">&#10003; Fits. No teacher or room is double-booked.</p>
+                }
+            </aside>
+        </div>
+    }
+}
+
+@code {
+    [Parameter] public int? Id { get; set; }
+    [SupplyParameterFromQuery(Name = "day")] public string? DayQuery { get; set; }
+    [SupplyParameterFromQuery(Name = "room")] public int? RoomQuery { get; set; }
+
+    protected override bool AdminOnly => true;
+
+    private static readonly DayOfWeek[] Days =
+        [DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday];
+
+    private string name = "";
+    private string level = "";
+    private int subjectId;
+    private int teacherId;
+    private int roomId;
+    private int capacity = 10;
+    private DayOfWeek day = DayOfWeek.Monday;
+    private TimeOnly start = new(16, 0);
+    private TimeOnly end = new(17, 30);
+    private DateOnly startsOn = DemoCentre.Today;
+    private DateOnly? endsOn;
+    private bool notFound;
+    private bool refused;
+    private ClassCheck check = new(new Dictionary<string, string[]>(), []);
+
+    protected override void OnParametersSet()
+    {
+        if (!Allowed)
+        {
+            return;
+        }
+
+        if (Id is { } id)
+        {
+            if (Centre.Class(id) is not { } c)
+            {
+                notFound = true;
+                return;
+            }
+
+            (name, level, subjectId, teacherId, roomId, capacity, day, start, end, startsOn, endsOn) =
+                (c.Name, c.Level, c.SubjectId, c.TeacherId, c.RoomId, c.Capacity, c.Day, c.Start, c.End, c.StartsOn, c.EndsOn);
+        }
+        else
+        {
+            if (Enum.TryParse<DayOfWeek>(DayQuery, true, out var d) && Enum.IsDefined(d))
+            {
+                day = d;
+            }
+
+            if (RoomQuery is { } r && Centre.Room(r) is { } room)
+            {
+                roomId = room.Id;
+            }
+        }
+
+        Recheck();
+    }
+
+    private ClassDraft Draft() => new(name, level, subjectId, teacherId, roomId, day, start, end, capacity, startsOn, endsOn);
+
+    private void Recheck()
+    {
+        refused = false;
+        check = Centre.Check(Draft(), Id ?? 0);
+    }
+
+    private void Save()
+    {
+        var (result, saved) = Centre.SaveClass(Draft(), Id ?? 0);
+        check = result;
+        refused = saved is null;
+        if (saved is not null)
+        {
+            Nav.NavigateTo($"/?week={Fmt.Iso(DemoCentre.WeekStart(saved.FirstSession > DemoCentre.Today ? saved.FirstSession : DemoCentre.Today))}&day={saved.Day}&saved={saved.Id}");
+        }
+    }
+}

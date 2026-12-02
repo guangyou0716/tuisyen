@@ -1,0 +1,96 @@
+@page "/students"
+@inherits SignedIn
+
+<PageTitle>Students &middot; tuisyen demo</PageTitle>
+
+@if (Centre.User is not null && !Allowed)
+{
+    <FrontDeskOnly />
+}
+else if (Allowed)
+{
+    var shown = Centre.State.Students
+        .Where(s => search.Length == 0 || s.Name.Contains(search, StringComparison.OrdinalIgnoreCase) || Centre.GuardianName(s.GuardianId).Contains(search, StringComparison.OrdinalIgnoreCase))
+        .OrderBy(s => s.Name, StringComparer.Ordinal).ToList();
+    <div class="toolbar">
+        <div>
+            <h1>Students &amp; guardians</h1>
+            <p class="sub">@Centre.State.Students.Count students, @Centre.State.Guardians.Count guardians. All names are made up.</p>
+        </div>
+    </div>
+    @if (message is not null)
+    {
+        <p class="@(messageOk ? "notice ok" : "notice bad")" role="status">@message</p>
+    }
+    <div class="rosterlayout">
+        <section class="card">
+            <label class="search">Search name or guardian <input @bind="search" @bind:event="oninput" type="search" /></label>
+            <table class="list">
+                <thead><tr><th>Student</th><th>Level</th><th>Guardian</th><th>Classes</th></tr></thead>
+                <tbody>
+                    @foreach (var s in shown)
+                    {
+                        <tr class="@(s.Id == addedId ? "just-added" : null)">
+                            <td>@s.Name</td>
+                            <td>@s.SchoolLevel</td>
+                            <td>@Centre.GuardianName(s.GuardianId)</td>
+                            <td>
+                                @foreach (var (place, cls) in Centre.PlacesOf(s.Id))
+                                {
+                                    <a class="chip" href="@($"/classes/{cls.Id}/roster")">@cls.Name@(place.Status == EnrolmentStatus.Enrolled ? "" : $" ({place.Status.ToString().ToLowerInvariant()})")</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </section>
+        <aside class="card enrolpanel">
+            <h2>Add a student</h2>
+            <form class="form single" @onsubmit="Add">
+                <label>Name <input @bind="name" maxlength="80" placeholder="Siti (demo)" /></label>
+                <label>School level <input @bind="level" maxlength="20" placeholder="Form 1" /></label>
+                <label>Guardian
+                    <select @bind="guardianId">
+                        <option value="0">New guardian&hellip;</option>
+                        @foreach (var g in Centre.State.Guardians.OrderBy(g => g.Name, StringComparer.Ordinal))
+                        {
+                            <option value="@g.Id">@g.Name</option>
+                        }
+                    </select>
+                </label>
+                @if (guardianId == 0)
+                {
+                    <label>New guardian's name <input @bind="guardian" maxlength="80" placeholder="Guardian (demo)" /></label>
+                }
+                <p class="hint">Use made-up names only: this demo keeps what you type in this browser.</p>
+                <button type="submit" class="btn primary">Add student</button>
+            </form>
+        </aside>
+    </div>
+}
+
+@code {
+    protected override bool AdminOnly => true;
+
+    private string search = "";
+    private string name = "";
+    private string level = "";
+    private int guardianId;
+    private string guardian = "";
+    private int? addedId;
+    private string? message;
+    private bool messageOk;
+
+    private void Add()
+    {
+        var outcome = Centre.AddStudent(name, level, guardianId == 0 ? null : guardianId, guardian, out var added);
+        messageOk = outcome.Ok;
+        message = outcome.Error ?? $"Added {added!.Name}. Enrol them from a class roster.";
+        if (added is not null)
+        {
+            addedId = added.Id;
+            (name, level, guardian, guardianId) = ("", "", "", 0);
+        }
+    }
+}

@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+  <!--
+    Browser-only demo: the real rules from Tuisyen.Core, run in the visitor's browser against
+    synthetic data kept in localStorage. Nothing here is referenced by Tuisyen.Api, so the real
+    server build carries no demo code or demo password (tests/Tuisyen.Api.Tests/DemoIsolationTests.cs).
+  -->
+  <PropertyGroup>
+    <RootNamespace>Tuisyen.Demo</RootNamespace>
+    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+    <BlazorEnableTimeZoneSupport>false</BlazorEnableTimeZoneSupport>
+    <!-- Cloudflare compresses on the fly; the pre-compressed copies would only double the file count. -->
+    <CompressionEnabled>false</CompressionEnabled>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Tuisyen.Core\Tuisyen.Core.csproj" />
+    <!-- Same day-grid maths as the real timetable page (one source file, linked one way: demo -> api). -->
+    <Compile Include="..\Tuisyen.Api\Components\TimetableLayout.cs" Link="Ui\TimetableLayout.cs" />
+    <!-- Same stylesheet as the real app. -->
+    <Content Include="..\Tuisyen.Api\wwwroot\app.css" Link="wwwroot\app.css" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

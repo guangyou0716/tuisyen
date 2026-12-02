@@ -1,0 +1,86 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject DemoCentre Centre
+@inject NavigationManager Nav
+
+<a class="skip" href="#main">Skip to content</a>
+<div class="demobanner" role="note">
+    <span><strong>Browser-only demo.</strong> There is no real server: everything runs in this browser and the
+        made-up data stays on this device (localStorage). Sign-in here is for show, not security.</span>
+    <button type="button" class="btn ghost small" @onclick="ResetDemo">Reset demo</button>
+</div>
+@if (resetDone)
+{
+    <p class="notice ok resetnote" role="status">Demo reset: the made-up centre is back to its starting state.</p>
+}
+
+<header class="topbar">
+    <a class="brand" href="/">tuisyen</a>
+    @if (Centre.User is { } user)
+    {
+        <nav>
+            <NavLink href="/" Match="NavLinkMatch.All">@(Centre.IsAdmin ? "Timetable" : "My timetable")</NavLink>
+            @if (Centre.IsAdmin)
+            {
+                <NavLink href="/classes/new">New class</NavLink>
+                <NavLink href="/students">Students</NavLink>
+                <NavLink href="/credits">Make-ups</NavLink>
+            }
+        </nav>
+        <span class="demo-note">Demo centre &middot; synthetic data</span>
+        <span class="signout">
+            <span class="who">@user.DisplayName</span>
+            <button type="button" class="btn ghost small" @onclick="SignOut">Sign out</button>
+        </span>
+    }
+    else
+    {
+        <span class="demo-note">Demo centre &middot; synthetic data</span>
+    }
+</header>
+
+<main class="page" id="main">
+    @Body
+</main>
+
+@code {
+    private bool resetDone;
+
+    protected override void OnInitialized()
+    {
+        Centre.Changed += Redraw;
+        Nav.LocationChanged += Moved;
+    }
+
+    private void ResetDemo()
+    {
+        Centre.Reset();
+        resetDone = true;
+        Nav.NavigateTo(Centre.User is null ? "/login" : "/");
+    }
+
+    private void SignOut()
+    {
+        Centre.SignOut();
+        Nav.NavigateTo("/login");
+    }
+
+    private void Moved(object? sender, LocationChangedEventArgs e)
+    {
+        if (resetDone && !e.IsNavigationIntercepted)
+        {
+            return;
+        }
+
+        resetDone = false;
+        StateHasChanged();
+    }
+
+    private void Redraw() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Centre.Changed -= Redraw;
+        Nav.LocationChanged -= Moved;
+    }
+}

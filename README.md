@@ -7,10 +7,47 @@ Save at the same moment.
 Built with **ASP.NET Core (.NET 10 LTS) minimal APIs, EF Core 10 and PostgreSQL 17**.
 All data in this repo is synthetic (made-up "Teacher Aina (demo)" style names, no phone numbers).
 
-> **Status: increment 5b – teacher screens.** Classes, clash rules, a weekly timetable grid, a class
+> **Status: increment 6 – browser demo.** Classes, clash rules, a weekly timetable grid, a class
 > form that checks for clashes as you type, students / guardians, enrolment with a waiting list and
 > timed seat offers, attendance with make-up credits, staff sign-in with admin / teacher roles, and
-> teacher screens for their own classes. Next: staff account management. See [Roadmap](#roadmap).
+> teacher screens for their own classes; plus a browser-only demo. Next: staff account management.
+> See [Roadmap](#roadmap).
+
+## Try it: browser-only demo
+
+**<https://tuisyen-demo.guangyou.workers.dev>** – public, demo-only logins (password `demo-tuisyen` for all):
+
+| Account | Who | Can do |
+| --- | --- | --- |
+| `admin` | front desk | timetable + new / edit class with the clash check, students and guardians, enrol / waiting list / offers, attendance, book and cancel make-ups |
+| `aina` | Teacher Aina (demo) | own timetable and attendance for her own classes (Add Maths and Maths), nothing else |
+| `boon` | Teacher Boon (demo) | the same for his Physics / Chemistry classes |
+
+**What this demo is, honestly:** a Blazor WebAssembly build ([`src/Tuisyen.Demo`](src/Tuisyen.Demo)) that
+runs the **same rule code** as the server – [`Tuisyen.Core`](src/Tuisyen.Core) (`ClashChecker`,
+`SlotRules`, `WaitingList`, `MakeUp`) compiled to WebAssembly – against made-up data kept in your
+browser's `localStorage`. There is **no server, no PostgreSQL and no real security**: sign-in only
+picks a role, anyone can read or edit the saved copy, and *Reset demo* (top banner) puts the made-up
+centre back. Things the real server adds that the demo cannot show: the database constraints that
+back up the clash rule, row locks that keep the last seat and each make-up credit race-safe, hashed
+passwords with lockout, antiforgery, and the background sweep that expires offers (the demo settles
+offers whenever a roster or sheet is opened). It is static files on Cloudflare (Worker
+`tuisyen-demo`, assets only, free plan); first load is about 3 MB.
+
+The real server build never contains the demo: `Tuisyen.Api` has no reference to `Tuisyen.Demo`,
+[`DemoIsolationTests`](tests/Tuisyen.Api.Tests/DemoIsolationTests.cs) check the server's build output and
+source for demo files, code and the demo password, and CI publishes the server and searches it again.
+
+| Clash check in the demo | Teacher taking attendance (phone) |
+| --- | --- |
+| ![Demo class form: same teacher and same room clash, Save disabled](docs/demo-clash.png) | ![Demo attendance on a phone as Teacher Aina](docs/demo-attendance-phone.png) |
+
+Build and run it yourself: `dotnet publish src/Tuisyen.Demo -c Release -o artifacts/demo`, then
+serve `artifacts/demo/wwwroot` with any static server that falls back to `index.html`
+(`npx wrangler dev -c src/Tuisyen.Demo/wrangler.jsonc` does). Deploy:
+`npx wrangler deploy -c src/Tuisyen.Demo/wrangler.jsonc`. Real-browser check:
+`BASE=<url> node tools/demo-check.mjs` (sign-in, clash refusal, enrol + waiting list, teacher
+attendance, make-up booking, reset, zero console errors, phone width).
 
 | Timetable (rooms × time, one tab per day) | Class form with the live clash check |
 | --- | --- |
@@ -357,7 +394,8 @@ and all tests against PostgreSQL 17.
 ```
 src/Tuisyen.Core      rules: WeeklySlot, DateSpan, ClashChecker, SlotRules, WaitingList, MakeUp (no dependencies)
 src/Tuisyen.Api       minimal API, Blazor pages (Components/), EF Core model + migrations, demo seed
-tests/...             xUnit v3 tests for both
+src/Tuisyen.Demo      browser-only demo: Blazor WebAssembly, Tuisyen.Core rules, localStorage (never part of the server)
+tests/...             xUnit v3 tests for Core and Api (incl. DemoIsolationTests)
 ```
 
 ## Roadmap
@@ -372,6 +410,8 @@ tests/...             xUnit v3 tests for both
 5. Staff sign-in with admin / teacher roles: ✅ backend, API rules and sign-in page (5a), teacher
    screens for their own classes (5b). Next: staff account management, editing teachers and rooms,
    EN / BM / 简体中文.
+6. ✅ Browser-only demo (Blazor WebAssembly + Core rules + localStorage) on Cloudflare; a retired
+   teacher's account no longer signs in.
 
 Out of scope: fees and payments, real SMS / WhatsApp / email sending, real student data.
 

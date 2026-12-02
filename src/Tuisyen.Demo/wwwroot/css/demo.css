@@ -1,0 +1,16 @@
+/* Demo-only additions on top of the real app's stylesheet (app.css, linked from Tuisyen.Api). */
+.demobanner {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem;
+    padding: .55rem 1.5rem; background: #fff4d6; color: #5c3d00; border-bottom: 1px solid #f0d58a; font-size: .92rem;
+}
+.resetnote { margin: .75rem 1.5rem 0; }
+.skip { position: absolute; left: -999px; top: .5rem; z-index: 10; background: var(--card); padding: .5rem .75rem; border-radius: 8px; }
+.skip:focus { left: .5rem; }
+.seat.guest { background: #c9b8f5; border-color: #7a5ad1; }
+.chip { display: inline-block; margin: 0 .3rem .2rem 0; padding: .05rem .5rem; border-radius: 999px; background: #eef1f6; font-size: .85rem; text-decoration: none; }
+.creditline { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.booting { max-width: 420px; margin: 4rem auto; text-align: center; }
+.signin code { background: #eef1f6; padding: 0 .3rem; border-radius: 4px; }
+#blazor-error-ui { display: none; position: fixed; bottom: 0; left: 0; right: 0; padding: .7rem 1.25rem; background: var(--bad-bg); color: var(--bad); z-index: 20; }
+#blazor-error-ui .dismiss { float: right; background: none; border: 0; font-size: 1.2rem; cursor: pointer; }
+@media (max-width: 560px) { .demobanner { padding: .5rem 1rem; } }

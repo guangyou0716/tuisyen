@@ -8,3 +8,5 @@ TestResults/
 .env
 .env.*
 appsettings.*.local.json
+artifacts/
+.wrangler/
