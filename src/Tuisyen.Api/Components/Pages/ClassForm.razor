@@ -13,7 +13,13 @@
         <h1>@(Id is null ? "New class" : "Edit class")</h1>
         <p class="sub">The check on the right updates as you fill in the form. Nothing is saved until you press Save.</p>
     </div>
-    <a class="btn ghost" href="@BackLink">&larr; Back to timetable</a>
+    <div class="weeknav">
+        @if (Id is { } rosterId && !notFound)
+        {
+            <a class="btn ghost" href="@($"/classes/{rosterId}/roster")">Roster &amp; waiting list</a>
+        }
+        <a class="btn ghost" href="@BackLink">&larr; Back to timetable</a>
+    </div>
 </div>
 
 @if (notFound)

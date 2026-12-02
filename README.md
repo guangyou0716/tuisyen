@@ -7,10 +7,10 @@ Save at the same moment.
 Built with **ASP.NET Core (.NET 10 LTS) minimal APIs, EF Core 10 and PostgreSQL 17**.
 All data in this repo is synthetic (made-up "Teacher Aina (demo)" style names, no phone numbers).
 
-> **Status: increment 3a – enrolment and waiting lists (API).** Classes, clash rules, migrations, demo
-> data, a weekly timetable grid, a class form that checks for clashes as you type, and students /
-> guardians with enrolment, a waiting list and timed seat offers. Next: the class roster screen,
-> then attendance. See [Roadmap](#roadmap).
+> **Status: increment 3 – enrolment and waiting lists.** Classes, clash rules, migrations, demo
+> data, a weekly timetable grid, a class form that checks for clashes as you type, students /
+> guardians, and a class roster with enrolment, a waiting list and timed seat offers.
+> Next: attendance. See [Roadmap](#roadmap).
 
 | Timetable (rooms × time, one tab per day) | Class form with the live clash check |
 | --- | --- |
@@ -85,6 +85,21 @@ Three layers, each tested on its own:
    [InitialSchema migration](src/Tuisyen.Api/Data/Migrations).
 
 ## Enrolment and the waiting list
+
+| Class roster: seats, the open offer, enrolled, the queue | Students and guardians |
+| --- | --- |
+| ![Roster of a full class: 7 enrolled, 1 seat on offer with its deadline, 3 waiting in order](docs/roster.png) | ![Students list with search and an add-student form that can add a new guardian](docs/students.png) |
+
+<img src="docs/roster-phone.png" alt="Roster on a phone" width="260" align="right">
+
+- **Roster screen** (`/classes/{id}/roster`, linked from the class form): a seat bar (taken /
+  on offer / free), the open offers with their deadline in Malaysia time and **Accept / Decline**,
+  the enrolled list, and the numbered waiting list. **Enrol** picks a student and says first
+  whether they will get a seat or join the queue (and at which position). Withdrawing asks for a
+  second click. Every action reloads the roster, so a change made by someone else shows up too.
+- **Students screen** (`/students`): search, and add a student with an existing or a new
+  guardian (all fields are checked before anything is saved, so a typo does not leave a stray
+  guardian behind).
 
 - **Students and guardians** (synthetic only; a guardian's phone number is optional). Siblings can
   share a guardian.
@@ -176,6 +191,10 @@ dotnet test
   enrolment and offers with a hand-moved clock (48 h deadline to the second), the background sweep,
   races for the last seat / the same student / a seat cut, unreadable bodies, and rows corrupted
   by hand around the API.
+- [`tools/ui-check-roster.mjs`](tools/ui-check-roster.mjs): headless Chromium on the seeded full
+  class: enrol into the full class (→ position 4), accept the open offer, withdraw a student (two
+  clicks) → the seat is offered to the first in the queue with a 48-hour deadline; then add a
+  student with a new guardian (a missing name is caught first). No console errors.
 - [`tools/ui-check.mjs`](tools/ui-check.mjs): headless-Chromium walk-through of the interactive
   form against a running Development app (fill in a clashing class → 2 clashes listed and Save
   disabled → move it to a free slot → "Fits" → save → highlighted on the timetable; no console
@@ -198,8 +217,8 @@ tests/...             xUnit v3 tests for both
 2. ✅ Blazor staff UI: weekly timetable grid (rooms × time), class form with live clash check.
    Still to come here: staff sign-in, editing teachers and rooms.
 3. Students and guardians (synthetic), enrolment with capacity, **waiting list with timed offers**
-   when a seat frees up, race-safe for the last seat. ✅ API (3a); next: class roster screen (3b).
-4. Attendance on a tablet (present / absent / late), make-up classes, EN / BM / 简体中文.
+   when a seat frees up, race-safe for the last seat. ✅ API (3a) and roster / students screens (3b).
+4. Next: attendance on a tablet (present / absent / late), make-up classes, EN / BM / 简体中文.
 
 Out of scope: fees and payments, real SMS / WhatsApp / email sending, real student data.
 

@@ -26,19 +26,9 @@ public sealed partial class StudentService(TuisyenDb db)
     public async Task<AddOutcome<GuardianView>> AddGuardianAsync(GuardianInput input, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(input);
-        var problems = new Dictionary<string, string[]>();
+        var problems = CheckGuardianFields(input.Name, input.Phone);
         var name = Clean(input.Name, NameMax);
-        if (name is null)
-        {
-            problems["name"] = [$"Give the guardian's name in 1 to {NameMax} characters."];
-        }
-
         var phone = string.IsNullOrWhiteSpace(input.Phone) ? null : input.Phone.Trim();
-        if (phone is not null && !IsPhone(phone))
-        {
-            problems["phone"] = ["Write the phone number with digits only, e.g. 012-345 6789 or +60 12-345 6789 (or leave it empty)."];
-        }
-
         if (problems.Count > 0)
         {
             return new AddOutcome<GuardianView>.Invalid(problems);
@@ -67,18 +57,9 @@ public sealed partial class StudentService(TuisyenDb db)
     public async Task<AddOutcome<StudentView>> AddStudentAsync(StudentInput input, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(input);
-        var problems = new Dictionary<string, string[]>();
+        var problems = CheckStudentFields(input.Name, input.SchoolLevel);
         var name = Clean(input.Name, NameMax);
-        if (name is null)
-        {
-            problems["name"] = [$"Give the student's name in 1 to {NameMax} characters."];
-        }
-
         var level = Clean(input.SchoolLevel, SchoolLevelMax);
-        if (level is null)
-        {
-            problems["schoolLevel"] = [$"Give the school year (for example \"Form 4\") in 1 to {SchoolLevelMax} characters."];
-        }
 
         var guardian = await db.Guardians.AsNoTracking().Where(g => g.Id == input.GuardianId)
             .Select(g => new NamedRef(g.Id, g.Name)).SingleOrDefaultAsync(ct);
@@ -104,6 +85,40 @@ public sealed partial class StudentService(TuisyenDb db)
         }
 
         return new AddOutcome<StudentView>.Added(new StudentView(student.Id, student.Name, student.SchoolLevel, guardian!));
+    }
+
+    /// <summary>Guardian name and phone problems (no database needed).</summary>
+    public static Dictionary<string, string[]> CheckGuardianFields(string? name, string? phone)
+    {
+        var problems = new Dictionary<string, string[]>();
+        if (Clean(name, NameMax) is null)
+        {
+            problems["name"] = [$"Give the guardian's name in 1 to {NameMax} characters."];
+        }
+
+        if (!string.IsNullOrWhiteSpace(phone) && !IsPhone(phone.Trim()))
+        {
+            problems["phone"] = ["Write the phone number with digits only, e.g. 012-345 6789 or +60 12-345 6789 (or leave it empty)."];
+        }
+
+        return problems;
+    }
+
+    /// <summary>Name and school-year problems (no database needed).</summary>
+    public static Dictionary<string, string[]> CheckStudentFields(string? name, string? schoolLevel)
+    {
+        var problems = new Dictionary<string, string[]>();
+        if (Clean(name, NameMax) is null)
+        {
+            problems["name"] = [$"Give the student's name in 1 to {NameMax} characters."];
+        }
+
+        if (Clean(schoolLevel, SchoolLevelMax) is null)
+        {
+            problems["schoolLevel"] = [$"Give the school year (for example \"Form 4\") in 1 to {SchoolLevelMax} characters."];
+        }
+
+        return problems;
     }
 
     internal static string? Clean(string? raw, int max)
