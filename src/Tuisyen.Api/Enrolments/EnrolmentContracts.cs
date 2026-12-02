@@ -28,7 +28,10 @@ public sealed record PlaceView(
     DateTimeOffset? EndedAt,
     int? Position);
 
-/// <summary>Who holds the seats in a class and who is queueing for one.</summary>
+/// <summary>
+/// Who holds the seats in a class and who is queueing for one. <see cref="SeatsFree"/> is what a new permanent
+/// student can take; <see cref="MakeUpGuestSeats"/> seats are held by make-up guests on the busiest coming session.
+/// </summary>
 public sealed record Roster(
     int ClassId,
     string ClassName,
@@ -38,7 +41,8 @@ public sealed record Roster(
     int OfferHours,
     IReadOnlyList<PlaceView> Enrolled,
     IReadOnlyList<PlaceView> Offered,
-    IReadOnlyList<PlaceView> Waiting);
+    IReadOnlyList<PlaceView> Waiting,
+    int MakeUpGuestSeats);
 
 /// <summary>Settings under "Offers" in configuration.</summary>
 public sealed class OfferOptions

@@ -333,6 +333,7 @@ public sealed class SessionService(TuisyenDb db, EnrolmentService places, TimePr
         credit.BookedOn = null;
         credit.BookedAt = null;
         await db.SaveChangesAsync(ct);
+        await places.LockAndSettleAsync(classId, ct); // the guest's seat may let the next student in the queue in
         await tx.CommitAsync(ct);
         return new SessionOutcome<CreditView>.Done((await CreditViewsAsync(db.MakeUpCredits.Where(c => c.Id == creditId), ct)).Single());
     }

@@ -301,9 +301,14 @@ public sealed class ClassService(TuisyenDb db, EnrolmentService enrolments)
         {
             var held = await db.Enrolments.CountAsync(
                 e => e.ClassId == editingId && (e.Status == EnrolmentStatus.Enrolled || e.Status == EnrolmentStatus.Offered), ct);
+            var guests = await enrolments.GuestSeatsAsync(editingId, ct);
             if (input.Capacity < held)
             {
                 Add("capacity", $"{held} students hold seats (enrolled or offered); keep at least {held} seats or withdraw someone first.");
+            }
+            else if (input.Capacity < held + guests)
+            {
+                Add("capacity", $"{held} students hold seats and {guests} make-up guest{(guests == 1 ? " is" : "s are")} booked into one coming session; keep at least {held + guests} seats or cancel a make-up first.");
             }
         }
 

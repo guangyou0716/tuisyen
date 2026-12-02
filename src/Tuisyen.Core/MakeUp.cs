@@ -105,6 +105,20 @@ public static class MakeUp
     public static int FreeSeats(int capacity, int seatsHeld, int makeUpsBooked) =>
         Math.Max(0, capacity - Math.Max(0, seatsHeld) - Math.Max(0, makeUpsBooked));
 
+    /// <summary>
+    /// Seats that booked make-up guests take away from permanent places: the most guests booked into any one
+    /// session from <paramref name="today"/> on (past sessions no longer matter). A permanent place needs a seat
+    /// in every coming session, so it can only use what is left on the busiest one.
+    /// </summary>
+    public static int GuestSeats(IEnumerable<DateOnly> bookedSessions, DateOnly today)
+    {
+        ArgumentNullException.ThrowIfNull(bookedSessions);
+        return bookedSessions.Where(d => d >= today).GroupBy(d => d).Select(g => g.Count()).DefaultIfEmpty(0).Max();
+    }
+
+    /// <summary>Seats left for permanent places (enrolled students and open offers) once make-up guests are counted; never negative.</summary>
+    public static int PermanentSeats(int capacity, int guestSeats) => Math.Max(0, capacity - Math.Max(0, guestSeats));
+
     /// <summary>Levels match when they are the same text, ignoring case and surrounding spaces ("Form 4" = "form 4 ").</summary>
     public static bool SameLevel(string a, string b) =>
         string.Equals(a?.Trim(), b?.Trim(), StringComparison.OrdinalIgnoreCase);

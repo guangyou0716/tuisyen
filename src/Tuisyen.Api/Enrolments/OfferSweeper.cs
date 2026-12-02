@@ -36,7 +36,7 @@ public sealed partial class OfferSweeper(
         }
     }
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Moved on expired offers in {Classes} class(es)")]
+    [LoggerMessage(Level = LogLevel.Information, Message = "Settled seats (expired offers, freed seats) in {Classes} class(es)")]
     private static partial void LogSettled(ILogger logger, int classes);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Offer sweep failed; trying again next round")]
