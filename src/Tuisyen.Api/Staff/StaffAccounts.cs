@@ -44,9 +44,9 @@ public sealed class StaffAccounts(TuisyenDb db, IPasswordHasher<StaffUser> hashe
 
         // Lock the account row so two wrong passwords at once both count.
         await db.Database.ExecuteSqlAsync($"SELECT 1 FROM staff_users WHERE user_name = {name} FOR UPDATE", ct);
-        var user = await db.StaffUsers.SingleOrDefaultAsync(u => u.UserName == name, ct);
+        var user = await db.StaffUsers.Include(u => u.Teacher).SingleOrDefaultAsync(u => u.UserName == name, ct);
         var now = clock.GetUtcNow();
-        if (user is null || !user.IsActive)
+        if (user is null || !CanUse(user))
         {
             hasher.VerifyHashedPassword(Placeholder, DummyHash.Value, password);
             throttle.RecordFailure(client);
@@ -109,8 +109,15 @@ public sealed class StaffAccounts(TuisyenDb db, IPasswordHasher<StaffUser> hashe
     }
 
     /// <summary>True while the account is active and its security stamp is still the one the session was issued with.</summary>
+    /// <summary>A teacher account also needs its teacher to still be active.</summary>
     public Task<bool> IsCurrentAsync(int id, string? stamp, CancellationToken ct) =>
-        db.StaffUsers.AsNoTracking().AnyAsync(u => u.Id == id && u.IsActive && u.SecurityStamp == stamp, ct);
+        db.StaffUsers.AsNoTracking().AnyAsync(
+            u => u.Id == id && u.IsActive && u.SecurityStamp == stamp && (u.Role != StaffRole.Teacher || (u.Teacher != null && u.Teacher.IsActive)),
+            ct);
+
+    /// <summary>Account turned on, and for a teacher account, the teacher not retired.</summary>
+    private static bool CanUse(StaffUser user) =>
+        user.IsActive && (user.Role != StaffRole.Teacher || user.Teacher is { IsActive: true });
 
     public Task<StaffProfile?> MeAsync(int id, CancellationToken ct) =>
         db.StaffUsers.AsNoTracking().Where(u => u.Id == id)
