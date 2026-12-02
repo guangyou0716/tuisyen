@@ -6,6 +6,7 @@ using Tuisyen.Api.Classes;
 using Tuisyen.Api.Components;
 using Tuisyen.Api.Data;
 using Tuisyen.Api.Enrolments;
+using Tuisyen.Api.Sessions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,6 +22,11 @@ builder.Services.AddOptions<OfferOptions>()
     .Validate(o => o.Hours is >= 1 and <= 336 && o.SweepSeconds >= 0, "Offers:Hours must be 1 to 336 and Offers:SweepSeconds 0 or more.")
     .ValidateOnStart();
 builder.Services.AddHostedService<OfferSweeper>();
+builder.Services.AddScoped<SessionService>();
+builder.Services.AddOptions<MakeUpSettings>()
+    .Bind(builder.Configuration.GetSection("MakeUp"))
+    .Validate(o => o.CreditDays is >= 1 and <= 365, "MakeUp:CreditDays must be 1 to 365.")
+    .ValidateOnStart();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<BadRequestHandler>();
@@ -63,6 +69,7 @@ app.MapGet("/health", () => TypedResults.Ok(new { status = "ok" })).ExcludeFromD
 app.MapCatalogEndpoints();
 app.MapClassEndpoints();
 app.MapEnrolmentEndpoints();
+app.MapSessionEndpoints();
 
 await app.RunAsync();
 

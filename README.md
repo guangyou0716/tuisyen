@@ -130,6 +130,43 @@ has a deadline; ended places have an end time). The seat rules themselves are pl
 joins, answers, withdrawals and passing time and check: never more seats held than the class has,
 no free seat while someone waits, offers handed out strictly in joining order.
 
+## Attendance and make-up classes
+
+API now (4a); the tablet screen comes next (4b).
+
+- **Sessions**: every real meeting date of a class (its weekday, from the first to the last
+  session). `GET /api/classes/{id}/sessions` lists the last 8 and the next 4, with `latest` = the
+  last one on or before today (Malaysia time).
+- **Attendance sheet** per session date: the students enrolled now, make-up guests booked into
+  that date, and anyone already marked (history stays even after they withdraw). Staff mark
+  **Present / Absent / Late**, one student per request (a tap on a tablet). Only real sessions
+  that have happened (today or earlier) can be marked; marking again replaces the mark.
+- **An absence earns one make-up credit**, valid for **60 days** (`MakeUp:CreditDays`). Correcting
+  the mark to present or late voids the unused credit; marking absent again reopens it (still one
+  credit per absence). A make-up guest who misses the make-up earns no new credit.
+- **Booking a credit** into another session: same subject **and** level (e.g. Form 4 Add Maths on
+  Monday → Form 4 Add Maths on Saturday, not Form 4 Physics), not a class the student already has a
+  seat in, today or later and on or before the credit's last day, with a free seat on that date
+  (class capacity − seats held − make-ups already booked that date). `GET /api/credits/{id}/options`
+  lists up to 20 bookable sessions with seats free. A booking can be cancelled (the credit opens
+  again) until the session has been held or marked; while a credit is booked, its absence cannot
+  be corrected (cancel the booking first).
+
+### How a credit is never spent twice
+
+Booking runs in a transaction that first locks the make-up session's class row (the same
+`FOR UPDATE` lock enrolment uses) and then the credit's row. Two bookings for the last make-up
+seat take turns on the class lock; two bookings of the **same credit** into different sessions
+take turns on the credit lock, and the second one finds it already booked. Correcting an absence
+locks the missed class, then the same credit row, so it either voids the credit or is refused
+because it was booked a moment earlier. No path takes two class locks or locks a credit first, so
+there is no lock cycle. Tests fire 10 credits at one free seat (exactly 1 booked), one credit at 6
+sessions at once (booked once), and a booking against a correction 8 times (always one clear
+winner, the other a 409); removing either lock makes those tests fail. Backstops in PostgreSQL:
+one credit per absence (unique), one booking per student per session (partial unique), and check
+constraints (valid status and mark; a booked credit always has a class, date and time; a booking
+is never before the absence; a credit never expires before it was earned).
+
 ## API
 
 | Method | Path | Notes |
@@ -148,6 +185,12 @@ no free seat while someone waits, offers handed out strictly in joining order.
 | POST | `/api/classes/{id}/enrolments` `{ studentId }` | 201 `Enrolled` or `Waiting` (+ `position`); already in → 409 |
 | GET | `/api/enrolments/{id}` | One place |
 | POST | `/api/enrolments/{id}/accept`, `/decline`, `/withdraw` | 409 when not possible (e.g. `Offer expired`) |
+| GET | `/api/classes/{id}/sessions` | `{ latest, dates }`: last 8 and next 4 session dates |
+| GET | `/api/classes/{id}/sessions/{YYYY-MM-DD}` | Attendance sheet: `{ canMark, previous, next, seatsFree, students[] }`; not a session → 400 |
+| PUT | `/api/classes/{id}/sessions/{date}/attendance/{studentId}` `{ mark }` | `Present` / `Absent` / `Late`; future date or not on the list → 400; booked credit → 409 |
+| GET | `/api/students/{id}/credits` | Make-up credits (`Open`, `Expired`, `Booked`, `Void`) |
+| GET | `/api/credits/{id}/options` | Sessions this credit can be booked into |
+| POST | `/api/credits/{id}/book` `{ classId, date }`, `/api/credits/{id}/cancel` | 400 wrong course/date; 409 full, already booked, expired |
 | GET | `/openapi/v1.json` | OpenAPI document (Development only) |
 
 Class body: `{ "name", "level", "subjectId", "teacherId", "roomId", "day": "Monday", "start": "16:00",
@@ -183,14 +226,17 @@ dotnet test
 - `Tuisyen.Core.Tests` (no database): clash rule cases, house rules, and **randomised tests with
   fixed seeds** that compare the rule against a slow oracle walking real dates minute by minute,
   check symmetry, and add 300 random classes one by one (keeping only clash-free ones) to prove the
-  result never double-books.
+  result never double-books; the make-up rules (each refusal on its own, the last day, the
+  mark → credit table) and session dates against a day-by-day oracle.
 - `Tuisyen.Api.Tests`: the real app on a fresh PostgreSQL database per test class (migrations
   applied): HTTP behaviour, validation, edits and versions, the timetable, the demo seed, the
   12-way race for one slot, the exclusion constraints hit directly with EF Core, and the Blazor
   pages as served HTML (grid placement, empty days, highlight after save, form prefill, edit form),
   enrolment and offers with a hand-moved clock (48 h deadline to the second), the background sweep,
   races for the last seat / the same student / a seat cut, unreadable bodies, and rows corrupted
-  by hand around the API.
+  by hand around the API; attendance and make-up credits (earn, void, reopen, book, cancel,
+  expire on the last day), races for the last make-up seat / one credit into six sessions / a
+  booking against a correction, unknown marks (`"Sick"`, `7`, null) and impossible dates.
 - [`tools/ui-check-roster.mjs`](tools/ui-check-roster.mjs): headless Chromium on the seeded full
   class: enrol into the full class (→ position 4), accept the open offer, withdraw a student (two
   clicks) → the seat is offered to the first in the queue with a 48-hour deadline; then add a
@@ -206,7 +252,7 @@ and all tests against PostgreSQL 17.
 ## Project layout
 
 ```
-src/Tuisyen.Core      rules: WeeklySlot, DateSpan, ClashChecker, SlotRules, WaitingList (no dependencies)
+src/Tuisyen.Core      rules: WeeklySlot, DateSpan, ClashChecker, SlotRules, WaitingList, MakeUp (no dependencies)
 src/Tuisyen.Api       minimal API, Blazor pages (Components/), EF Core model + migrations, demo seed
 tests/...             xUnit v3 tests for both
 ```
@@ -218,7 +264,8 @@ tests/...             xUnit v3 tests for both
    Still to come here: staff sign-in, editing teachers and rooms.
 3. Students and guardians (synthetic), enrolment with capacity, **waiting list with timed offers**
    when a seat frees up, race-safe for the last seat. ✅ API (3a) and roster / students screens (3b).
-4. Next: attendance on a tablet (present / absent / late), make-up classes, EN / BM / 简体中文.
+4. Attendance per session (present / absent / late) and make-up class credits, race-safe:
+   ✅ API (4a). Next: the tablet attendance screen and booking make-ups (4b), then EN / BM / 简体中文.
 
 Out of scope: fees and payments, real SMS / WhatsApp / email sending, real student data.
 

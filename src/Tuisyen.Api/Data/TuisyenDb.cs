@@ -15,6 +15,14 @@ public sealed class TuisyenDb(DbContextOptions<TuisyenDb> options) : DbContext(o
     public DbSet<Guardian> Guardians => Set<Guardian>();
     public DbSet<Student> Students => Set<Student>();
     public DbSet<Enrolment> Enrolments => Set<Enrolment>();
+    public DbSet<Attendance> Attendance => Set<Attendance>();
+    public DbSet<MakeUpCredit> MakeUpCredits => Set<MakeUpCredit>();
+
+    /// <summary>Unique index: one mark per student per session of a class.</summary>
+    public const string OneMarkIndex = "ux_attendance_one_mark";
+
+    /// <summary>Partial unique index: a student is booked into one session at most once.</summary>
+    public const string OneBookingPerSessionIndex = "ux_makeup_credits_one_booking_per_session";
 
     /// <summary>Partial unique index: a student has at most one live (waiting, offered or enrolled) place per class.</summary>
     public const string OneLivePlaceIndex = "ux_enrolments_one_live_place";
@@ -93,6 +101,40 @@ public sealed class TuisyenDb(DbContextOptions<TuisyenDb> options) : DbContext(o
                 .HasDatabaseName(OneLivePlaceIndex);
             e.HasIndex(x => new { x.ClassId, x.Status });
             e.HasIndex(x => x.OfferExpiresAt).HasFilter("status = 'Offered'");
+        });
+
+        modelBuilder.Entity<Attendance>(e =>
+        {
+            e.ToTable("attendance", t => t.HasCheckConstraint("ck_attendance_mark", "mark IN ('Present', 'Absent', 'Late')"));
+            e.Property(x => x.Mark).HasConversion<string>().HasMaxLength(8);
+            e.HasOne(x => x.Class).WithMany().OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Student).WithMany().OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x => new { x.ClassId, x.SessionDate, x.StudentId }).IsUnique().HasDatabaseName(OneMarkIndex);
+            e.HasIndex(x => x.StudentId);
+        });
+
+        modelBuilder.Entity<MakeUpCredit>(e =>
+        {
+            e.ToTable("makeup_credits", t =>
+            {
+                t.HasCheckConstraint("ck_makeup_credits_status", "status IN ('Open', 'Booked', 'Void')");
+                t.HasCheckConstraint("ck_makeup_credits_booked", "(status = 'Booked') = (booked_class_id IS NOT NULL)");
+                t.HasCheckConstraint("ck_makeup_credits_booking_parts", "(booked_class_id IS NULL) = (booked_on IS NULL) AND (booked_on IS NULL) = (booked_at IS NULL)");
+                t.HasCheckConstraint("ck_makeup_credits_expiry", "expires_on >= absent_on");
+                t.HasCheckConstraint("ck_makeup_credits_booked_after_absence", "booked_on IS NULL OR booked_on >= absent_on");
+            });
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(8);
+            e.HasOne(x => x.Student).WithMany().OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Attendance).WithOne().HasForeignKey<MakeUpCredit>(x => x.AttendanceId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.FromClass).WithMany().HasForeignKey(x => x.FromClassId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.BookedClass).WithMany().HasForeignKey(x => x.BookedClassId).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x => x.AttendanceId).IsUnique();
+            e.HasIndex(x => new { x.StudentId, x.Status });
+            e.HasIndex(x => new { x.BookedClassId, x.BookedOn }).HasFilter("status = 'Booked'");
+            e.HasIndex(x => new { x.StudentId, x.BookedClassId, x.BookedOn })
+                .IsUnique()
+                .HasFilter("status = 'Booked'")
+                .HasDatabaseName(OneBookingPerSessionIndex);
         });
     }
 }
