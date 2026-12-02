@@ -23,6 +23,7 @@ else
         </div>
         <div class="weeknav">
             <a class="btn ghost" href="@($"/?day={cls.Day}")">&larr; Timetable</a>
+            <a class="btn primary" href="@($"/classes/{cls.Id}/attendance")">Attendance</a>
             <a class="btn ghost" href="@($"/classes/{cls.Id}")">Edit class</a>
         </div>
     </div>

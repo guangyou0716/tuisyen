@@ -132,7 +132,20 @@ no free seat while someone waits, offers handed out strictly in joining order.
 
 ## Attendance and make-up classes
 
-API now (4a); the tablet screen comes next (4b).
+| Attendance on a tablet: one tap per student | Booking a make-up for an absence |
+| --- | --- |
+| ![Attendance sheet of Form 4 Add Maths: present, late and absent buttons per student, an open make-up credit and a booked make-up](docs/attendance.png) | ![Make-up sessions of the same subject and level with free seats, each with a Book button](docs/attendance-makeup.png) |
+
+<img src="docs/attendance-phone.png" alt="Attendance on a phone: the three buttons fill the width" width="260" align="right">
+
+- **Attendance screen** (`/classes/{id}/attendance`, from the roster's **Attendance** button):
+  opens the latest session; arrows and a date list move between sessions. Big **Present / Late /
+  Absent** buttons save on every tap (a row is locked while its tap is saving, so two quick taps
+  can never be saved in the wrong order). **Mark the rest present** finishes a sheet in one tap.
+  A coming session shows who is expected (enrolled + make-up guests) with the buttons off.
+- An absent student's row shows the credit: **Book make-up** lists the sessions of the same subject
+  and level with a free seat before the credit runs out; one tap books it. A booked make-up can be
+  cancelled (two taps) until it has been held.
 
 - **Sessions**: every real meeting date of a class (its weekday, from the first to the last
   session). `GET /api/classes/{id}/sessions` lists the last 8 and the next 4, with `latest` = the
@@ -213,7 +226,8 @@ curl http://localhost:5080/api/timetable
 There is **no staff sign-in yet**, so run it only on your own machine (not on the internet).
 
 In Development the app applies migrations and adds the synthetic demo centre (4 rooms, 5 teachers,
-14 classes, 16 students, one full class with an open offer and a waiting list) to an **empty** database. Elsewhere both are off (`Database:MigrateOnStartup`,
+14 classes, 16 students, one full class with an open offer and a waiting list, last Monday's Form 4 Add Maths
+marked with two absences: one open make-up credit, one booked into the weekend class) to an **empty** database. Elsewhere both are off (`Database:MigrateOnStartup`,
 `Seed:Demo`) and the connection string comes from `ConnectionStrings__Tuisyen`.
 
 ## Tests
@@ -231,12 +245,18 @@ dotnet test
 - `Tuisyen.Api.Tests`: the real app on a fresh PostgreSQL database per test class (migrations
   applied): HTTP behaviour, validation, edits and versions, the timetable, the demo seed, the
   12-way race for one slot, the exclusion constraints hit directly with EF Core, and the Blazor
-  pages as served HTML (grid placement, empty days, highlight after save, form prefill, edit form),
+  pages as served HTML (grid placement, empty days, highlight after save, form prefill, edit form,
+  the attendance sheet: marks pressed, credit shown, latest session, future and impossible dates),
   enrolment and offers with a hand-moved clock (48 h deadline to the second), the background sweep,
   races for the last seat / the same student / a seat cut, unreadable bodies, and rows corrupted
   by hand around the API; attendance and make-up credits (earn, void, reopen, book, cancel,
   expire on the last day), races for the last make-up seat / one credit into six sessions / a
   booking against a correction, unknown marks (`"Sick"`, `7`, null) and impossible dates.
+- [`tools/ui-check-attendance.mjs`](tools/ui-check-attendance.mjs): headless Chromium on a tablet
+  viewport against the seed: the latest session opens with its marks, book Marcus's open credit
+  into the first offered session, two quick taps on one row (the last one wins: present, credit
+  voided), "Mark the rest present" on the previous session, a coming session (all buttons off), a
+  date the class does not meet. No console errors.
 - [`tools/ui-check-roster.mjs`](tools/ui-check-roster.mjs): headless Chromium on the seeded full
   class: enrol into the full class (→ position 4), accept the open offer, withdraw a student (two
   clicks) → the seat is offered to the first in the queue with a 48-hour deadline; then add a
@@ -265,7 +285,8 @@ tests/...             xUnit v3 tests for both
 3. Students and guardians (synthetic), enrolment with capacity, **waiting list with timed offers**
    when a seat frees up, race-safe for the last seat. ✅ API (3a) and roster / students screens (3b).
 4. Attendance per session (present / absent / late) and make-up class credits, race-safe:
-   ✅ API (4a). Next: the tablet attendance screen and booking make-ups (4b), then EN / BM / 简体中文.
+   ✅ API (4a) and the tablet attendance screen with make-up booking (4b).
+5. Next: staff sign-in, editing teachers and rooms, EN / BM / 简体中文.
 
 Out of scope: fees and payments, real SMS / WhatsApp / email sending, real student data.
 
