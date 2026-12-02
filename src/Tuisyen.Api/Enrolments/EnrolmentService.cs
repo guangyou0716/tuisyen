@@ -7,8 +7,15 @@ using Tuisyen.Core;
 
 namespace Tuisyen.Api.Enrolments;
 
-/// <summary>The class facts the seat rules need, read while the class row is locked.</summary>
-public sealed record ClassSeats(int Id, string Name, int Capacity, DateOnly? EndsOn);
+/// <summary>
+/// The class facts the seat rules need, read while the class row is locked. <see cref="GuestSeats"/> is the
+/// most make-up guests booked into one coming session; permanent places only get what is left of the capacity
+/// on that session (<see cref="PermanentSeats"/>), so a new student never pushes a booked date over capacity.
+/// </summary>
+public sealed record ClassSeats(int Id, string Name, int Capacity, DateOnly? EndsOn, int GuestSeats)
+{
+    public int PermanentSeats => MakeUp.PermanentSeats(Capacity, GuestSeats);
+}
 
 /// <summary>
 /// Enrolment, the waiting list and timed offers. Every change to the places in a class runs in a
@@ -38,7 +45,7 @@ public sealed class EnrolmentService(TuisyenDb db, TimeProvider clock, IOptions<
         var offered = places.Where(p => p.Status == EnrolmentStatus.Offered).OrderBy(p => p.OfferExpiresAt).ThenBy(p => p.Id).ToList();
         var waiting = places.Where(p => p.Status == EnrolmentStatus.Waiting).ToList();
         var held = enrolled.Count + offered.Count;
-        return new Roster(cls.Id, cls.Name, cls.Capacity, held, Math.Max(0, cls.Capacity - held), OfferHours, enrolled, offered, waiting);
+        return new Roster(cls.Id, cls.Name, cls.Capacity, held, Math.Max(0, cls.PermanentSeats - held), OfferHours, enrolled, offered, waiting, cls.GuestSeats);
     }
 
     public async Task<PlaceView?> GetAsync(int id, CancellationToken ct)
@@ -91,7 +98,7 @@ public sealed class EnrolmentService(TuisyenDb db, TimeProvider clock, IOptions<
         {
             ClassId = classId,
             StudentId = input.StudentId,
-            Status = WaitingList.Join(cls.Capacity, live.Select(ToPlace)),
+            Status = WaitingList.Join(cls.PermanentSeats, live.Select(ToPlace)),
             JoinedAt = clock.GetUtcNow(),
         };
         db.Enrolments.Add(place);
@@ -116,29 +123,51 @@ public sealed class EnrolmentService(TuisyenDb db, TimeProvider clock, IOptions<
 
     public Task<PlaceOutcome> WithdrawAsync(int id, CancellationToken ct) => MoveAsync(id, EnrolmentStatus.Withdrawn, ct);
 
-    /// <summary>Moves on every offer that is due, class by class. Returns how many classes were settled.</summary>
+    /// <summary>
+    /// Brings every class that may need it up to date, class by class: classes with an offer that is due, and
+    /// classes with a waiting list (a seat held by a make-up guest comes back once that session has passed).
+    /// Returns how many classes had something change.
+    /// </summary>
     public async Task<int> SettleDueOffersAsync(CancellationToken ct)
     {
         var now = clock.GetUtcNow();
         var classIds = await db.Enrolments.AsNoTracking()
-            .Where(e => e.Status == EnrolmentStatus.Offered && e.OfferExpiresAt <= now)
+            .Where(e => (e.Status == EnrolmentStatus.Offered && e.OfferExpiresAt <= now) || e.Status == EnrolmentStatus.Waiting)
             .Select(e => e.ClassId).Distinct().OrderBy(id => id).ToListAsync(ct);
+        var changed = 0;
         foreach (var classId in classIds)
         {
             await using var tx = await db.Database.BeginTransactionAsync(ct);
-            await LockAndSettleAsync(classId, ct);
+            if ((await SettleLockedAsync(classId, ct)).Changes > 0)
+            {
+                changed++;
+            }
+
             await tx.CommitAsync(ct);
             db.ChangeTracker.Clear();
         }
 
-        return classIds.Count;
+        return changed;
+    }
+
+    /// <summary>The most make-up guests booked into any one coming session of the class (0 when none).</summary>
+    public async Task<int> GuestSeatsAsync(int classId, CancellationToken ct)
+    {
+        var today = CentreClock.Today(clock);
+        var dates = await db.MakeUpCredits.AsNoTracking()
+            .Where(c => c.Status == CreditStatus.Booked && c.BookedClassId == classId && c.BookedOn >= today)
+            .Select(c => c.BookedOn!.Value).ToListAsync(ct);
+        return MakeUp.GuestSeats(dates, today);
     }
 
     /// <summary>
     /// Locks the class row for the rest of the open transaction and brings its places up to date:
     /// due offers expire and free seats are offered to the queue. Null when there is no such class.
     /// </summary>
-    public async Task<ClassSeats?> LockAndSettleAsync(int classId, CancellationToken ct)
+    public async Task<ClassSeats?> LockAndSettleAsync(int classId, CancellationToken ct) =>
+        (await SettleLockedAsync(classId, ct)).Class;
+
+    private async Task<(ClassSeats? Class, int Changes)> SettleLockedAsync(int classId, CancellationToken ct)
     {
         if (db.Database.CurrentTransaction is null)
         {
@@ -146,16 +175,18 @@ public sealed class EnrolmentService(TuisyenDb db, TimeProvider clock, IOptions<
         }
 
         await db.Database.ExecuteSqlAsync($"SELECT 1 FROM classes WHERE id = {classId} FOR UPDATE", ct);
-        var cls = await db.Classes.AsNoTracking().Where(c => c.Id == classId)
-            .Select(c => new ClassSeats(c.Id, c.Name, c.Capacity, c.EndsOn)).SingleOrDefaultAsync(ct);
-        if (cls is null)
+        var found = await db.Classes.AsNoTracking().Where(c => c.Id == classId)
+            .Select(c => new { c.Id, c.Name, c.Capacity, c.EndsOn }).SingleOrDefaultAsync(ct);
+        if (found is null)
         {
-            return null;
+            return (null, 0);
         }
 
+        // Make-up bookings into this class also lock this row first, so the guest count cannot change under us.
+        var cls = new ClassSeats(found.Id, found.Name, found.Capacity, found.EndsOn, await GuestSeatsAsync(classId, ct));
         var live = await LivePlacesAsync(classId, ct);
         var now = clock.GetUtcNow();
-        var changes = WaitingList.Settle(cls.Capacity, live.Select(ToPlace), now, OfferFor);
+        var changes = WaitingList.Settle(cls.PermanentSeats, live.Select(ToPlace), now, OfferFor);
         if (changes.Count > 0)
         {
             var byId = live.ToDictionary(e => e.Id);
@@ -170,7 +201,7 @@ public sealed class EnrolmentService(TuisyenDb db, TimeProvider clock, IOptions<
             await db.SaveChangesAsync(ct);
         }
 
-        return cls;
+        return (cls, changes.Count);
     }
 
     private async Task<PlaceOutcome> MoveAsync(int id, EnrolmentStatus to, CancellationToken ct)

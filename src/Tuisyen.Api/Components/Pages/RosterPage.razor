@@ -44,6 +44,10 @@ else
             &middot; <strong>@roster.SeatsFree</strong> free of @roster.Capacity
             &middot; <strong>@roster.Waiting.Count</strong> waiting
         </p>
+        @if (roster.MakeUpGuestSeats > 0)
+        {
+            <p class="sub small guestnote">@roster.MakeUpGuestSeats seat@(roster.MakeUpGuestSeats == 1 ? " is" : "s are") kept for make-up guests on a coming session; new students get it once that session has passed.</p>
+        }
     </section>
 
     @if (message is not null)

@@ -113,6 +113,13 @@ Three layers, each tested on its own:
   every read or change of a class does it too, so the roster is never out of date.
 - Nobody jumps the queue: while anyone is waiting, a new student joins the end even if a seat is
   on offer. A class's seats cannot be cut below the number of students holding one.
+- **Make-up guests keep their seat.** A permanent place needs a seat in every coming session, so a
+  new student (or an offer from the queue) only gets a seat that is still free on the busiest
+  coming session once booked make-up guests are counted; otherwise they queue. The seat comes back
+  when that session has passed (the sweep picks it up) or the make-up is cancelled (offered at
+  once). Seats cannot be cut below students + guests on any coming session either.
+
+<img src="docs/roster-guest.png" alt="Roster of the weekend Add Maths class: one seat kept for a make-up guest on a coming Saturday" width="640">
 - Places are never deleted (withdrawn / declined / expired stay as history), and a student can
   hold only one live place per class.
 
@@ -194,7 +201,7 @@ is never before the absence; a credit never expires before it was earned).
 | GET | `/api/timetable?weekOf=YYYY-MM-DD` | `{ weekStart, rooms, days[7] }` |
 | GET / POST | `/api/guardians` `{ name, phone? }` | |
 | GET / POST | `/api/students?q=` `{ name, schoolLevel, guardianId }` | Same name under one guardian → 409 |
-| GET | `/api/classes/{id}/roster` | `{ capacity, seatsHeld, seatsFree, enrolled, offered, waiting }` |
+| GET | `/api/classes/{id}/roster` | `{ capacity, seatsHeld, seatsFree, enrolled, offered, waiting, makeUpGuestSeats }` (`seatsFree` = seats a new student can take) |
 | POST | `/api/classes/{id}/enrolments` `{ studentId }` | 201 `Enrolled` or `Waiting` (+ `position`); already in → 409 |
 | GET | `/api/enrolments/{id}` | One place |
 | POST | `/api/enrolments/{id}/accept`, `/decline`, `/withdraw` | 409 when not possible (e.g. `Offer expired`) |
@@ -257,6 +264,9 @@ dotnet test
   into the first offered session, two quick taps on one row (the last one wins: present, credit
   voided), "Mark the rest present" on the previous session, a coming session (all buttons off), a
   date the class does not meet. No console errors.
+- [`tools/ui-check-guest-seats.mjs`](tools/ui-check-guest-seats.mjs): the seeded weekend class
+  with a make-up guest booked on the coming Saturday: the roster says one seat is kept for the
+  guest. No console errors.
 - [`tools/ui-check-roster.mjs`](tools/ui-check-roster.mjs): headless Chromium on the seeded full
   class: enrol into the full class (→ position 4), accept the open offer, withdraw a student (two
   clicks) → the seat is offered to the first in the queue with a 48-hour deadline; then add a
