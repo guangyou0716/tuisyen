@@ -275,6 +275,39 @@ public sealed partial class StaffAuthTests(ApiFixture app) : IClassFixture<ApiFi
     }
 
     [Fact]
+    public async Task Retiring_a_teacher_shuts_their_account_out_and_ends_their_sessions()
+    {
+        int teacherId;
+        await using (var db = app.NewDb())
+        {
+            var teacher = new Teacher { Name = NewName("Cikgu Retired") };
+            db.Teachers.Add(teacher);
+            await db.SaveChangesAsync();
+            teacherId = teacher.Id;
+        }
+
+        var name = NewName("retired");
+        var password = NewPassword();
+        await ApiFixture.CreateAccountAsync(app.Factory, name, password, StaffRole.Teacher, teacherId);
+        using var open = await ApiFixture.SignedInClientAsync(app.Factory, name, password);
+        Assert.Equal(HttpStatusCode.OK, (await open.GetAsync(new Uri("/api/auth/me", UriKind.Relative))).StatusCode);
+
+        await using (var db = app.NewDb())
+        {
+            var teacher = await db.Teachers.SingleAsync(t => t.Id == teacherId);
+            teacher.IsActive = false; // the account row itself stays turned on
+            await db.SaveChangesAsync();
+        }
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await open.GetAsync(new Uri("/api/auth/me", UriKind.Relative))).StatusCode);
+        using var c = Anonymous();
+        await ApiFixture.UseCsrfAsync(c);
+        using var res = await SignInAsync(c, name, password);
+        Assert.Equal(HttpStatusCode.Unauthorized, res.StatusCode);
+        Assert.Equal(AuthEndpoints.WrongDetail, await DetailAsync(res));
+    }
+
+    [Fact]
     public async Task Signing_out_ends_the_session_and_an_unused_session_expires()
     {
         var clock = new MovableClock(Start);
