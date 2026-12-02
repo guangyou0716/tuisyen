@@ -96,3 +96,46 @@ public sealed class Enrolment
     /// <summary>When the place ended (withdrawn, declined or expired).</summary>
     public DateTimeOffset? EndedAt { get; set; }
 }
+
+/// <summary>
+/// One student's mark for one session (date) of a class. <see cref="IsMakeUp"/> is true when the
+/// student came as a make-up guest (they hold a booked credit for this session, not a seat).
+/// </summary>
+public sealed class Attendance
+{
+    public int Id { get; set; }
+    public int ClassId { get; set; }
+    public TuitionClass Class { get; set; } = null!;
+    public int StudentId { get; set; }
+    public Student Student { get; set; } = null!;
+    public DateOnly SessionDate { get; set; }
+    public AttendanceMark Mark { get; set; }
+    public bool IsMakeUp { get; set; }
+    public DateTimeOffset MarkedAt { get; set; }
+}
+
+/// <summary>
+/// A make-up class credit, earned by one absence (<see cref="AttendanceId"/>, at most one credit per
+/// absence) and spent by booking it into one session of a class with the same subject and level. Never deleted.
+/// </summary>
+public sealed class MakeUpCredit
+{
+    public int Id { get; set; }
+    public int StudentId { get; set; }
+    public Student Student { get; set; } = null!;
+    public int AttendanceId { get; set; }
+    public Attendance Attendance { get; set; } = null!;
+
+    /// <summary>The class that was missed.</summary>
+    public int FromClassId { get; set; }
+    public TuitionClass FromClass { get; set; } = null!;
+    public DateOnly AbsentOn { get; set; }
+
+    /// <summary>Last day a make-up session can be on (inclusive).</summary>
+    public DateOnly ExpiresOn { get; set; }
+    public CreditStatus Status { get; set; }
+    public int? BookedClassId { get; set; }
+    public TuitionClass? BookedClass { get; set; }
+    public DateOnly? BookedOn { get; set; }
+    public DateTimeOffset? BookedAt { get; set; }
+}

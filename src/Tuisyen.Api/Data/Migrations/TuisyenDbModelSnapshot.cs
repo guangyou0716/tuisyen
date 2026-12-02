@@ -23,6 +23,57 @@ namespace Tuisyen.Api.Data.Migrations
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "btree_gist");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Tuisyen.Api.Data.Attendance", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ClassId")
+                        .HasColumnType("integer")
+                        .HasColumnName("class_id");
+
+                    b.Property<bool>("IsMakeUp")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_make_up");
+
+                    b.Property<string>("Mark")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("mark");
+
+                    b.Property<DateTimeOffset>("MarkedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("marked_at");
+
+                    b.Property<DateOnly>("SessionDate")
+                        .HasColumnType("date")
+                        .HasColumnName("session_date");
+
+                    b.Property<int>("StudentId")
+                        .HasColumnType("integer")
+                        .HasColumnName("student_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_attendance");
+
+                    b.HasIndex("StudentId")
+                        .HasDatabaseName("ix_attendance_student_id");
+
+                    b.HasIndex("ClassId", "SessionDate", "StudentId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_attendance_one_mark");
+
+                    b.ToTable("attendance", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_attendance_mark", "mark IN ('Present', 'Absent', 'Late')");
+                        });
+                });
+
             modelBuilder.Entity("Tuisyen.Api.Data.Enrolment", b =>
                 {
                     b.Property<int>("Id")
@@ -110,6 +161,89 @@ namespace Tuisyen.Api.Data.Migrations
                         .HasName("pk_guardians");
 
                     b.ToTable("guardians", (string)null);
+                });
+
+            modelBuilder.Entity("Tuisyen.Api.Data.MakeUpCredit", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateOnly>("AbsentOn")
+                        .HasColumnType("date")
+                        .HasColumnName("absent_on");
+
+                    b.Property<int>("AttendanceId")
+                        .HasColumnType("integer")
+                        .HasColumnName("attendance_id");
+
+                    b.Property<DateTimeOffset?>("BookedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("booked_at");
+
+                    b.Property<int?>("BookedClassId")
+                        .HasColumnType("integer")
+                        .HasColumnName("booked_class_id");
+
+                    b.Property<DateOnly?>("BookedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("booked_on");
+
+                    b.Property<DateOnly>("ExpiresOn")
+                        .HasColumnType("date")
+                        .HasColumnName("expires_on");
+
+                    b.Property<int>("FromClassId")
+                        .HasColumnType("integer")
+                        .HasColumnName("from_class_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("status");
+
+                    b.Property<int>("StudentId")
+                        .HasColumnType("integer")
+                        .HasColumnName("student_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_makeup_credits");
+
+                    b.HasIndex("AttendanceId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_makeup_credits_attendance_id");
+
+                    b.HasIndex("FromClassId")
+                        .HasDatabaseName("ix_makeup_credits_from_class_id");
+
+                    b.HasIndex("BookedClassId", "BookedOn")
+                        .HasDatabaseName("ix_makeup_credits_booked_class_id_booked_on")
+                        .HasFilter("status = 'Booked'");
+
+                    b.HasIndex("StudentId", "Status")
+                        .HasDatabaseName("ix_makeup_credits_student_id_status");
+
+                    b.HasIndex("StudentId", "BookedClassId", "BookedOn")
+                        .IsUnique()
+                        .HasDatabaseName("ux_makeup_credits_one_booking_per_session")
+                        .HasFilter("status = 'Booked'");
+
+                    b.ToTable("makeup_credits", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_makeup_credits_booked", "(status = 'Booked') = (booked_class_id IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_makeup_credits_booked_after_absence", "booked_on IS NULL OR booked_on >= absent_on");
+
+                            t.HasCheckConstraint("ck_makeup_credits_booking_parts", "(booked_class_id IS NULL) = (booked_on IS NULL) AND (booked_on IS NULL) = (booked_at IS NULL)");
+
+                            t.HasCheckConstraint("ck_makeup_credits_expiry", "expires_on >= absent_on");
+
+                            t.HasCheckConstraint("ck_makeup_credits_status", "status IN ('Open', 'Booked', 'Void')");
+                        });
                 });
 
             modelBuilder.Entity("Tuisyen.Api.Data.Room", b =>
@@ -342,6 +476,27 @@ namespace Tuisyen.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Tuisyen.Api.Data.Attendance", b =>
+                {
+                    b.HasOne("Tuisyen.Api.Data.TuitionClass", "Class")
+                        .WithMany()
+                        .HasForeignKey("ClassId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_attendance_classes_class_id");
+
+                    b.HasOne("Tuisyen.Api.Data.Student", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_attendance_students_student_id");
+
+                    b.Navigation("Class");
+
+                    b.Navigation("Student");
+                });
+
             modelBuilder.Entity("Tuisyen.Api.Data.Enrolment", b =>
                 {
                     b.HasOne("Tuisyen.Api.Data.TuitionClass", "Class")
@@ -359,6 +514,44 @@ namespace Tuisyen.Api.Data.Migrations
                         .HasConstraintName("fk_enrolments_students_student_id");
 
                     b.Navigation("Class");
+
+                    b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("Tuisyen.Api.Data.MakeUpCredit", b =>
+                {
+                    b.HasOne("Tuisyen.Api.Data.Attendance", "Attendance")
+                        .WithOne()
+                        .HasForeignKey("Tuisyen.Api.Data.MakeUpCredit", "AttendanceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_makeup_credits_attendance_attendance_id");
+
+                    b.HasOne("Tuisyen.Api.Data.TuitionClass", "BookedClass")
+                        .WithMany()
+                        .HasForeignKey("BookedClassId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_makeup_credits_classes_booked_class_id");
+
+                    b.HasOne("Tuisyen.Api.Data.TuitionClass", "FromClass")
+                        .WithMany()
+                        .HasForeignKey("FromClassId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_makeup_credits_classes_from_class_id");
+
+                    b.HasOne("Tuisyen.Api.Data.Student", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_makeup_credits_students_student_id");
+
+                    b.Navigation("Attendance");
+
+                    b.Navigation("BookedClass");
+
+                    b.Navigation("FromClass");
 
                     b.Navigation("Student");
                 });
