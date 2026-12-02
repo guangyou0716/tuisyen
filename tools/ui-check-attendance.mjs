@@ -4,17 +4,18 @@
 // The seed marked "Form 4 Add Maths" at its last session: Marcus absent with an open make-up credit,
 // Owen absent with his credit booked into the weekend class.
 import { chromium } from 'playwright';
+import { newSignedInPage } from './sign-in.mjs';
 const base = process.env.BASE ?? 'http://127.0.0.1:5081';
 const out = process.env.OUT ?? 'docs';
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: 1 }); // tablet, landscape
+const page = await newSignedInPage(browser, base, { viewport: { width: 1180, height: 820 }, deviceScaleFactor: 1 }); // tablet, landscape
 const errors = [];
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', e => errors.push(String(e)));
 const text = async sel => (await page.locator(sel).first().innerText()).replace(/\s+/g, ' ').trim();
 const circuit = async () => { await page.waitForFunction(() => window.Blazor !== undefined); await page.waitForTimeout(1500); };
 const row = name => page.locator('li.markrow').filter({ hasText: name });
-const api = async path => (await fetch(`${base}${path}`)).json();
+const api = async path => (await page.request.get(`${base}${path}`)).json();
 
 const classes = await api('/api/classes');
 const am = classes.find(c => c.name === 'Form 4 Add Maths');
@@ -63,7 +64,7 @@ await page.goto(`${base}/classes/${am.id}/attendance/2026-12-01`);
 console.log('not a session:', await text('.notice.bad'));
 
 // Phone width
-const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+const phone = await newSignedInPage(browser, base, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
 phone.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 await phone.goto(`${base}/classes/${am.id}/attendance/${sessions.latest}`);
 await phone.waitForTimeout(1500);

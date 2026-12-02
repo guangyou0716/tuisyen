@@ -18,7 +18,7 @@ public sealed class EnrolmentApiTests(ApiFixture app) : IClassFixture<ApiFixture
     {
         var clock = new MovableClock(Start);
         var factory = EnrolmentKit.WithClock(app, clock);
-        var client = factory.CreateClient();
+        var client = await app.AdminClientAsync(factory);
         var setup = await app.NewSetupAsync(seats: 20);
         return (new EnrolmentKit(client, setup), clock, factory);
     }
@@ -139,7 +139,7 @@ public sealed class EnrolmentApiTests(ApiFixture app) : IClassFixture<ApiFixture
     {
         var clock = new MovableClock(Start);
         using var factory = EnrolmentKit.WithClock(app, clock);
-        var kit = new EnrolmentKit(factory.CreateClient(), await app.NewSetupAsync(seats: 20));
+        var kit = new EnrolmentKit(await app.AdminClientAsync(factory), await app.NewSetupAsync(seats: 20));
         var cls = await kit.NewClassAsync(capacity: 1);
         var seated = await kit.EnrolAsync(cls.Id, (await kit.NewStudentAsync()).Id);
         var a = await kit.EnrolAsync(cls.Id, (await kit.NewStudentAsync()).Id);

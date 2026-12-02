@@ -2,12 +2,21 @@
 
 <header class="topbar">
     <a class="brand" href="/">tuisyen</a>
-    <nav>
-        <NavLink href="/" Match="NavLinkMatch.All">Timetable</NavLink>
-        <NavLink href="/classes/new">New class</NavLink>
-        <NavLink href="/students">Students</NavLink>
-    </nav>
+    <AuthorizeView Policy="@StaffClaims.AdminPolicy">
+        <nav>
+            <NavLink href="/" Match="NavLinkMatch.All">Timetable</NavLink>
+            <NavLink href="/classes/new">New class</NavLink>
+            <NavLink href="/students">Students</NavLink>
+        </nav>
+    </AuthorizeView>
     <span class="demo-note">Demo centre &middot; synthetic data</span>
+    <AuthorizeView>
+        <form class="signout" method="post" action="/account/sign-out">
+            <AntiforgeryToken />
+            <span class="who">@context.User.FindFirst(StaffClaims.DisplayName)?.Value</span>
+            <button type="submit" class="btn ghost small">Sign out</button>
+        </form>
+    </AuthorizeView>
 </header>
 
 <main class="page">

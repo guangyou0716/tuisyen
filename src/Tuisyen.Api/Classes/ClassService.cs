@@ -53,7 +53,8 @@ public sealed class ClassService(TuisyenDb db, EnrolmentService enrolments)
     }
 
     /// <summary>Monday to Sunday of the week containing <paramref name="anyDay"/>, with the classes that meet on each date.</summary>
-    public async Task<Timetable> TimetableAsync(DateOnly anyDay, CancellationToken ct)
+    /// <remarks><paramref name="onlyTeacherId"/> keeps only that teacher's classes (a teacher's own view).</remarks>
+    public async Task<Timetable> TimetableAsync(DateOnly anyDay, CancellationToken ct, int? onlyTeacherId = null)
     {
         var monday = anyDay.AddDays(-(((int)anyDay.DayOfWeek + 6) % 7));
         var sunday = monday.AddDays(6);
@@ -61,6 +62,7 @@ public sealed class ClassService(TuisyenDb db, EnrolmentService enrolments)
         var rooms = await db.Rooms.AsNoTracking().Where(r => r.IsActive).OrderBy(r => r.Name)
             .Select(r => new RoomRef(r.Id, r.Name, r.Seats)).ToListAsync(ct);
         var week = await Views(db.Classes.Where(c => c.StartsOn <= sunday && (c.EndsOn == null || c.EndsOn >= monday))
+                .Where(c => onlyTeacherId == null || c.TeacherId == onlyTeacherId)
                 .OrderBy(c => c.StartTime).ThenBy(c => c.Room.Name))
             .ToListAsync(ct);
 

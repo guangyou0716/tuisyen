@@ -1,4 +1,5 @@
 @page "/classes/{Id:int}/roster"
+@attribute [Authorize(Policy = StaffClaims.AdminPolicy)]
 @rendermode InteractiveServer
 @using System.Globalization
 @inject IServiceScopeFactory Scopes

@@ -17,6 +17,7 @@ public sealed class TuisyenDb(DbContextOptions<TuisyenDb> options) : DbContext(o
     public DbSet<Enrolment> Enrolments => Set<Enrolment>();
     public DbSet<Attendance> Attendance => Set<Attendance>();
     public DbSet<MakeUpCredit> MakeUpCredits => Set<MakeUpCredit>();
+    public DbSet<StaffUser> StaffUsers => Set<StaffUser>();
 
     /// <summary>Unique index: one mark per student per session of a class.</summary>
     public const string OneMarkIndex = "ux_attendance_one_mark";
@@ -135,6 +136,25 @@ public sealed class TuisyenDb(DbContextOptions<TuisyenDb> options) : DbContext(o
                 .IsUnique()
                 .HasFilter("status = 'Booked'")
                 .HasDatabaseName(OneBookingPerSessionIndex);
+        });
+
+        modelBuilder.Entity<StaffUser>(e =>
+        {
+            e.ToTable("staff_users", t =>
+            {
+                t.HasCheckConstraint("ck_staff_users_role", "role IN ('Admin', 'Teacher')");
+                t.HasCheckConstraint("ck_staff_users_teacher", "(role = 'Teacher') = (teacher_id IS NOT NULL)");
+                t.HasCheckConstraint("ck_staff_users_user_name", "user_name = lower(btrim(user_name)) AND length(user_name) BETWEEN 3 AND 40");
+                t.HasCheckConstraint("ck_staff_users_failed", "failed_sign_ins >= 0");
+            });
+            e.Property(x => x.UserName).HasMaxLength(40);
+            e.Property(x => x.DisplayName).HasMaxLength(80);
+            e.Property(x => x.PasswordHash).HasMaxLength(200);
+            e.Property(x => x.SecurityStamp).HasMaxLength(64);
+            e.Property(x => x.Role).HasConversion<string>().HasMaxLength(8);
+            e.HasOne(x => x.Teacher).WithMany().OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x => x.UserName).IsUnique();
+            e.HasIndex(x => x.TeacherId).IsUnique().HasFilter("teacher_id IS NOT NULL");
         });
     }
 }

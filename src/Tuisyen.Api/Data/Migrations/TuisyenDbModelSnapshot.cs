@@ -282,6 +282,89 @@ namespace Tuisyen.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Tuisyen.Api.Data.StaffUser", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("display_name");
+
+                    b.Property<int>("FailedSignIns")
+                        .HasColumnType("integer")
+                        .HasColumnName("failed_sign_ins");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<DateTimeOffset?>("LockedUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("locked_until");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("password_hash");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("role");
+
+                    b.Property<string>("SecurityStamp")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("security_stamp");
+
+                    b.Property<int?>("TeacherId")
+                        .HasColumnType("integer")
+                        .HasColumnName("teacher_id");
+
+                    b.Property<string>("UserName")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("user_name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_staff_users");
+
+                    b.HasIndex("TeacherId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_staff_users_teacher_id")
+                        .HasFilter("teacher_id IS NOT NULL");
+
+                    b.HasIndex("UserName")
+                        .IsUnique()
+                        .HasDatabaseName("ix_staff_users_user_name");
+
+                    b.ToTable("staff_users", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_staff_users_failed", "failed_sign_ins >= 0");
+
+                            t.HasCheckConstraint("ck_staff_users_role", "role IN ('Admin', 'Teacher')");
+
+                            t.HasCheckConstraint("ck_staff_users_teacher", "(role = 'Teacher') = (teacher_id IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_staff_users_user_name", "user_name = lower(btrim(user_name)) AND length(user_name) BETWEEN 3 AND 40");
+                        });
+                });
+
             modelBuilder.Entity("Tuisyen.Api.Data.Student", b =>
                 {
                     b.Property<int>("Id")
@@ -554,6 +637,17 @@ namespace Tuisyen.Api.Data.Migrations
                     b.Navigation("FromClass");
 
                     b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("Tuisyen.Api.Data.StaffUser", b =>
+                {
+                    b.HasOne("Tuisyen.Api.Data.Teacher", "Teacher")
+                        .WithMany()
+                        .HasForeignKey("TeacherId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_staff_users_teachers_teacher_id");
+
+                    b.Navigation("Teacher");
                 });
 
             modelBuilder.Entity("Tuisyen.Api.Data.Student", b =>

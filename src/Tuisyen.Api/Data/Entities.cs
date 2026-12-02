@@ -139,3 +139,36 @@ public sealed class MakeUpCredit
     public DateOnly? BookedOn { get; set; }
     public DateTimeOffset? BookedAt { get; set; }
 }
+
+/// <summary>What a staff account may do.</summary>
+public enum StaffRole
+{
+    /// <summary>Front desk / owner: everything.</summary>
+    Admin,
+
+    /// <summary>Sees and marks only the classes they teach.</summary>
+    Teacher,
+}
+
+/// <summary>A staff sign-in. Passwords are stored only as ASP.NET Core Identity hashes (PBKDF2).</summary>
+public sealed class StaffUser
+{
+    public int Id { get; set; }
+
+    /// <summary>Lower-case, trimmed (see <c>SignInRules.NormalizeUserName</c>).</summary>
+    public required string UserName { get; set; }
+    public required string DisplayName { get; set; }
+    public required string PasswordHash { get; set; }
+    public StaffRole Role { get; set; }
+
+    /// <summary>The teacher this account belongs to; required for <see cref="StaffRole.Teacher"/>, empty for admins.</summary>
+    public int? TeacherId { get; set; }
+    public Teacher? Teacher { get; set; }
+    public bool IsActive { get; set; } = true;
+
+    /// <summary>Changes when the password or role changes or the account is turned off, which ends existing sessions.</summary>
+    public required string SecurityStamp { get; set; }
+    public int FailedSignIns { get; set; }
+    public DateTimeOffset? LockedUntil { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+}

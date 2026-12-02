@@ -1,4 +1,6 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Tuisyen.Api.Staff;
 
 namespace Tuisyen.Api.Classes;
 
@@ -8,24 +10,31 @@ public static class ClassEndpoints
     {
         var classes = app.MapGroup("/api/classes").WithTags("Classes");
 
-        classes.MapGet("/", async (ClassService svc, DayOfWeek? day, int? teacherId, int? roomId, DateOnly? on, CancellationToken ct) =>
-            TypedResults.Ok(await svc.ListAsync(day, teacherId, roomId, on, ct)));
+        // A teacher only ever sees the classes they teach, whatever filter they ask for.
+        classes.MapGet("/", async (ClassService svc, ClaimsPrincipal user, DayOfWeek? day, int? teacherId, int? roomId, DateOnly? on, CancellationToken ct) =>
+            TypedResults.Ok(user.TeacherIdOf() is { } own
+                ? (teacherId is null || teacherId == own ? await svc.ListAsync(day, own, roomId, on, ct) : [])
+                : await svc.ListAsync(day, teacherId, roomId, on, ct)));
 
         classes.MapGet("/{id:int}", async Task<Results<Ok<ClassView>, NotFound>> (int id, ClassService svc, CancellationToken ct) =>
-            await svc.GetAsync(id, ct) is { } c ? TypedResults.Ok(c) : TypedResults.NotFound());
+            await svc.GetAsync(id, ct) is { } c ? TypedResults.Ok(c) : TypedResults.NotFound())
+            .AddEndpointFilter(StaffAccess.OwnClassOnly);
 
         classes.MapPost("/", async (ClassInput input, ClassService svc, CancellationToken ct) =>
-            ToResult(await svc.CreateAsync(input, ct), created: true));
+            ToResult(await svc.CreateAsync(input, ct), created: true))
+            .RequireAuthorization(StaffClaims.AdminPolicy);
 
         classes.MapPut("/{id:int}", async (int id, ClassInput input, ClassService svc, CancellationToken ct) =>
-            ToResult(await svc.UpdateAsync(id, input, ct), created: false));
+            ToResult(await svc.UpdateAsync(id, input, ct), created: false))
+            .RequireAuthorization(StaffClaims.AdminPolicy);
 
         // Dry run for the form: "would this fit?" without saving. editingId skips the class being edited.
         classes.MapPost("/check", async (ClassInput input, int? editingId, ClassService svc, CancellationToken ct) =>
-            TypedResults.Ok(await svc.CheckAsync(input, editingId, ct)));
+            TypedResults.Ok(await svc.CheckAsync(input, editingId, ct)))
+            .RequireAuthorization(StaffClaims.AdminPolicy);
 
-        app.MapGet("/api/timetable", async (DateOnly? weekOf, ClassService svc, TimeProvider clock, CancellationToken ct) =>
-            TypedResults.Ok(await svc.TimetableAsync(weekOf ?? CentreClock.Today(clock), ct)))
+        app.MapGet("/api/timetable", async (DateOnly? weekOf, ClaimsPrincipal user, ClassService svc, TimeProvider clock, CancellationToken ct) =>
+            TypedResults.Ok(await svc.TimetableAsync(weekOf ?? CentreClock.Today(clock), ct, onlyTeacherId: user.TeacherIdOf())))
             .WithTags("Timetable");
 
         return app;

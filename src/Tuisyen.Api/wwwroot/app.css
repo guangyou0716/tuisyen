@@ -235,3 +235,14 @@ h1:focus { outline: none; } /* Blazor moves focus to the page heading after navi
     .sessionnav .btn.big { min-width: 48px; padding: .3rem; }
     .datepick select { font-size: .95rem; padding: .4rem .3rem; }
 }
+
+/* Sign-in */
+.signin { max-width: 380px; margin: 3rem auto; display: grid; gap: .75rem; }
+.signin form { display: grid; gap: .75rem; }
+.signin label { display: grid; gap: .25rem; font-weight: 600; }
+.signin input { font: inherit; padding: .55rem .65rem; border: 1px solid #cbd5e1; border-radius: 8px; }
+.topbar .signout { display: flex; align-items: center; gap: .5rem; margin-left: .75rem; }
+.demo-note + .signout { margin-left: .75rem; }
+@media (max-width: 860px) { .topbar .signout { margin-left: auto; } }
+@media (max-width: 560px) { .topbar { flex-wrap: wrap; } .topbar nav { order: 3; width: 100%; } .topbar .signout { margin-left: auto; } .topbar .signout .who { display: none; } }
+.topbar .signout .who { font-size: .85rem; color: #475569; }
