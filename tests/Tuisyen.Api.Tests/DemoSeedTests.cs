@@ -36,5 +36,24 @@ public sealed class DemoSeedTests(ApiFixture app) : IClassFixture<ApiFixture>
         Assert.All(classes, c => Assert.Equal(new DateOnly(2026, 11, 2), c.StartsOn));
         var week = await app.Client.GetFromJsonAsync<Timetable>("/api/timetable?weekOf=2026-12-02", ApiFixture.Json);
         Assert.Equal(14, week!.Days.Sum(d => d.Classes.Count));
+
+        // Students and guardians: made up, no phone numbers.
+        Assert.Equal(16, await db.Students.CountAsync());
+        Assert.All(await db.Students.Select(s => s.Name).ToListAsync(), n => Assert.EndsWith("(demo)", n, StringComparison.Ordinal));
+        Assert.All(await db.Guardians.ToListAsync(), g => Assert.True(g.Name.EndsWith("(demo)", StringComparison.Ordinal) && g.Phone is null));
+
+        // Every class is in a settled state (the seed obeys the seat rules) until the open offer runs out.
+        var places = await db.Enrolments.AsNoTracking().ToListAsync();
+        var lastSecondOfOffer = places.Single(p => p.Status == EnrolmentStatus.Offered).OfferExpiresAt!.Value.AddSeconds(-1);
+        Assert.Equal(new DateTimeOffset(2026, 12, 3, 21, 0, 0, TimeSpan.FromHours(8)), lastSecondOfOffer.AddSeconds(1));
+        foreach (var c in classes)
+        {
+            var mine = places.Where(p => p.ClassId == c.Id).Select(p => new Place(p.Id, p.Status, p.JoinedAt, p.OfferExpiresAt)).ToList();
+            Assert.Empty(WaitingList.Settle(c.Capacity, mine, lastSecondOfOffer, TimeSpan.FromHours(48)));
+        }
+
+        var full = classes.Single(c => c.Name == "Form 1 Bahasa Melayu");
+        var counts = places.Where(p => p.ClassId == full.Id).GroupBy(p => p.Status).ToDictionary(g => g.Key, g => g.Count());
+        Assert.Equal((7, 1, 3), (counts[EnrolmentStatus.Enrolled], counts[EnrolmentStatus.Offered], counts[EnrolmentStatus.Waiting]));
     }
 }

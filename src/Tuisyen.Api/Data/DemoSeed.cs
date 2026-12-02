@@ -4,7 +4,7 @@ using Tuisyen.Core;
 namespace Tuisyen.Api.Data;
 
 /// <summary>
-/// Synthetic demo data: made-up teacher names, no phone numbers, no real people.
+/// Synthetic demo data: made-up teacher, student and guardian names, no phone numbers, no real people.
 /// Only runs on an empty database, so it never touches real data.
 /// </summary>
 public static class DemoSeed
@@ -33,6 +33,25 @@ public static class DemoSeed
         ("Form 4 Add Maths (weekend)", "Form 4", "Additional Mathematics", 0, "Room B", DayOfWeek.Saturday, "10:45", "12:15", 12),
         ("Form 3 English", "Form 3", "English", 3, "Room A", DayOfWeek.Saturday, "10:45", "12:15", 16),
         ("Form 5 Biology", "Form 5", "Biology", 2, "Science Lab", DayOfWeek.Saturday, "14:00", "15:30", 18),
+    ];
+
+    /// <summary>Students (all made up) with their guardian; siblings share one.</summary>
+    private static readonly (string Name, string Level, int Guardian)[] StudentList =
+    [
+        ("Aiman (demo)", "Form 1", 0), ("Alya (demo)", "Form 4", 0), ("Bryan (demo)", "Form 1", 1), ("Chloe (demo)", "Form 1", 2),
+        ("Darsh (demo)", "Form 1", 3), ("Elena (demo)", "Form 1", 4), ("Farid (demo)", "Form 1", 5), ("Grace (demo)", "Form 1", 6),
+        ("Haziq (demo)", "Form 1", 7), ("Ivy (demo)", "Form 1", 8), ("Jun Hao (demo)", "Form 1", 9), ("Kavin (demo)", "Form 1", 9),
+        ("Lina (demo)", "Form 4", 1), ("Marcus (demo)", "Form 4", 3), ("Nur (demo)", "Form 4", 5), ("Owen (demo)", "Form 4", 7),
+    ];
+
+    /// <summary>
+    /// Form 1 Bahasa Melayu (8 seats) is full: 7 enrolled, one seat on offer to the first in the queue,
+    /// three waiting. Form 4 Add Maths has 5 of 12 seats taken. Index = position in <see cref="StudentList"/>.
+    /// </summary>
+    private static readonly (string Class, int[] Enrolled, int? Offered, int[] Waiting)[] PlaceList =
+    [
+        ("Form 1 Bahasa Melayu", [0, 2, 3, 4, 5, 6, 7], 8, [9, 10, 11]),
+        ("Form 4 Add Maths", [1, 12, 13, 14, 15], null, []),
     ];
 
     /// <summary>Adds the demo centre if the database has no subjects yet. Classes run from four weeks before <paramref name="today"/>, open-ended.</summary>
@@ -70,6 +89,35 @@ public static class DemoSeed
                 StartsOn = startsOn,
                 FirstSession = sessions.From,
             });
+        }
+
+        var guardians = Enumerable.Range(1, 10).Select(i => new Guardian { Name = $"Guardian {i} (demo)" }).ToArray();
+        var students = StudentList.Select(x => new Student { Name = x.Name, SchoolLevel = x.Level, Guardian = guardians[x.Guardian] }).ToArray();
+        db.Guardians.AddRange(guardians);
+        db.Students.AddRange(students);
+
+        // Joined over the last two weeks, in list order; the open offer runs until tomorrow 21:00 Malaysia time.
+        var midnight = new DateTimeOffset(today.ToDateTime(TimeOnly.MinValue), CentreClock.Offset).ToUniversalTime();
+        var offerEnds = midnight.AddDays(1).AddHours(21);
+        var joined = midnight.AddDays(-14).AddHours(10);
+        var classes = db.Classes.Local.ToDictionary(c => c.Name);
+        foreach (var (className, enrolled, offered, waiting) in PlaceList)
+        {
+            var order = enrolled.Select(i => (i, EnrolmentStatus.Enrolled))
+                .Concat(offered is { } o ? [(o, EnrolmentStatus.Offered)] : [])
+                .Concat(waiting.Select(i => (i, EnrolmentStatus.Waiting)));
+            foreach (var (i, status) in order)
+            {
+                joined = joined.AddHours(5);
+                db.Enrolments.Add(new Enrolment
+                {
+                    Class = classes[className],
+                    Student = students[i],
+                    Status = status,
+                    JoinedAt = joined,
+                    OfferExpiresAt = status == EnrolmentStatus.Offered ? offerEnds : null,
+                });
+            }
         }
 
         await db.SaveChangesAsync(ct);

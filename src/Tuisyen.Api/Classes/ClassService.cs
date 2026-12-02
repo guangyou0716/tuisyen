@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Tuisyen.Api.Data;
+using Tuisyen.Api.Enrolments;
 using Tuisyen.Core;
 
 namespace Tuisyen.Api.Classes;
@@ -14,7 +15,7 @@ public abstract record SaveOutcome
     public sealed record Stale : SaveOutcome;
 }
 
-public sealed class ClassService(TuisyenDb db)
+public sealed class ClassService(TuisyenDb db, EnrolmentService enrolments)
 {
     public const int NameMax = 120;
 
@@ -82,7 +83,7 @@ public sealed class ClassService(TuisyenDb db)
     /// <summary>Validates and finds clashes without saving anything.</summary>
     public async Task<CheckResult> CheckAsync(ClassInput input, int? editingId, CancellationToken ct)
     {
-        var problems = await ValidateAsync(input, ct);
+        var problems = await ValidateAsync(input, editingId ?? 0, ct);
         var clashes = problems.Count == 0 ? await FindClashesAsync(input, editingId ?? 0, ct) : [];
         return new CheckResult(problems.Count == 0 && clashes.Count == 0, problems, clashes);
     }
@@ -101,7 +102,17 @@ public sealed class ClassService(TuisyenDb db)
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         var oldDay = await db.Classes.Where(c => c.Id == id).Select(c => (DayOfWeek?)c.Day).SingleOrDefaultAsync(ct);
         await LockDaysAsync(oldDay is { } d ? [d, input.Day] : [input.Day], ct);
+
+        // Lock the class row too (after the weekday locks; enrolment only ever takes this one), so a
+        // student cannot take a seat between the capacity check below and the save.
+        await enrolments.LockAndSettleAsync(id, ct);
         var outcome = await UpdateLockedAsync(id, input, ct);
+        if (outcome is SaveOutcome.Saved)
+        {
+            // More seats: offer them to the waiting list straight away.
+            await enrolments.LockAndSettleAsync(id, ct);
+        }
+
         await CommitIfOpenAsync(ct);
         return outcome;
     }
@@ -132,7 +143,7 @@ public sealed class ClassService(TuisyenDb db)
 
     private async Task<SaveOutcome> CreateLockedAsync(ClassInput input, CancellationToken ct)
     {
-        var problems = await ValidateAsync(input, ct);
+        var problems = await ValidateAsync(input, 0, ct);
         if (problems.Count > 0)
         {
             return new SaveOutcome.Invalid(problems);
@@ -158,7 +169,7 @@ public sealed class ClassService(TuisyenDb db)
             return new SaveOutcome.NotFound();
         }
 
-        var problems = await ValidateAsync(input, ct);
+        var problems = await ValidateAsync(input, id, ct);
         if (input.Version is null)
         {
             problems["version"] = ["Send the version you loaded, so edits by someone else are not overwritten."];
@@ -235,7 +246,7 @@ public sealed class ClassService(TuisyenDb db)
         entity.LastSession = sessions.To;
     }
 
-    private async Task<Dictionary<string, string[]>> ValidateAsync(ClassInput input, CancellationToken ct)
+    private async Task<Dictionary<string, string[]>> ValidateAsync(ClassInput input, int editingId, CancellationToken ct)
     {
         var problems = new Dictionary<string, string[]>();
         void Add(string field, string message) =>
@@ -285,6 +296,15 @@ public sealed class ClassService(TuisyenDb db)
         else if (room is not null && input.Capacity > room.Seats)
         {
             Add("capacity", $"{room.Name} has only {room.Seats} seats.");
+        }
+        else if (editingId > 0)
+        {
+            var held = await db.Enrolments.CountAsync(
+                e => e.ClassId == editingId && (e.Status == EnrolmentStatus.Enrolled || e.Status == EnrolmentStatus.Offered), ct);
+            if (input.Capacity < held)
+            {
+                Add("capacity", $"{held} students hold seats (enrolled or offered); keep at least {held} seats or withdraw someone first.");
+            }
         }
 
         foreach (var p in SlotRules.Check(new WeeklySlot(input.Day, input.Start, input.End)))

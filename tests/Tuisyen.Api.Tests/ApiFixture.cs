@@ -57,6 +57,7 @@ public sealed class ApiFixture : IAsyncLifetime
             b.UseSetting("ConnectionStrings:Tuisyen", ConnectionString);
             b.UseSetting("Database:MigrateOnStartup", "true");
             b.UseSetting("Seed:Demo", "false");
+            b.UseSetting("Offers:SweepSeconds", "0"); // tests move offers on explicitly
         });
         Client = _factory.CreateClient();
     }
