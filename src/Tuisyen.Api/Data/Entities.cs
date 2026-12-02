@@ -1,3 +1,5 @@
+using Tuisyen.Core;
+
 namespace Tuisyen.Api.Data;
 
 public sealed class Subject
@@ -52,4 +54,45 @@ public sealed class TuitionClass
 
     /// <summary>PostgreSQL xmin, used for optimistic concurrency on edits.</summary>
     public uint Version { get; set; }
+}
+
+/// <summary>A parent or guardian. Synthetic data only in this repo; the phone number is optional.</summary>
+public sealed class Guardian
+{
+    public int Id { get; set; }
+    public required string Name { get; set; }
+    public string? Phone { get; set; }
+}
+
+public sealed class Student
+{
+    public int Id { get; set; }
+    public required string Name { get; set; }
+
+    /// <summary>School year, e.g. "Form 4" or "Standard 6".</summary>
+    public required string SchoolLevel { get; set; }
+    public int GuardianId { get; set; }
+    public Guardian Guardian { get; set; } = null!;
+    public bool IsActive { get; set; } = true;
+}
+
+/// <summary>
+/// A student's place in one class: waiting, offered (seat held until <see cref="OfferExpiresAt"/>),
+/// enrolled, or ended (withdrawn / declined / expired). Rows are never deleted, so the history stays.
+/// </summary>
+public sealed class Enrolment
+{
+    public int Id { get; set; }
+    public int ClassId { get; set; }
+    public TuitionClass Class { get; set; } = null!;
+    public int StudentId { get; set; }
+    public Student Student { get; set; } = null!;
+    public EnrolmentStatus Status { get; set; }
+
+    /// <summary>When the student asked for a place; the waiting list is in this order.</summary>
+    public DateTimeOffset JoinedAt { get; set; }
+    public DateTimeOffset? OfferExpiresAt { get; set; }
+
+    /// <summary>When the place ended (withdrawn, declined or expired).</summary>
+    public DateTimeOffset? EndedAt { get; set; }
 }

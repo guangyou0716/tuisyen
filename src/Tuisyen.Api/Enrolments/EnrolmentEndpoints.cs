@@ -1,0 +1,63 @@
+namespace Tuisyen.Api.Enrolments;
+
+public static class EnrolmentEndpoints
+{
+    public static IEndpointRouteBuilder MapEnrolmentEndpoints(this IEndpointRouteBuilder app)
+    {
+        var people = app.MapGroup("/api").WithTags("Students");
+
+        people.MapGet("/guardians", async (StudentService svc, CancellationToken ct) => TypedResults.Ok(await svc.GuardiansAsync(ct)));
+
+        people.MapPost("/guardians", async (GuardianInput input, StudentService svc, CancellationToken ct) =>
+            ToResult(await svc.AddGuardianAsync(input, ct), g => $"/api/guardians/{g.Id}"));
+
+        people.MapGet("/students", async (string? q, StudentService svc, CancellationToken ct) => TypedResults.Ok(await svc.StudentsAsync(q, ct)));
+
+        people.MapPost("/students", async (StudentInput input, StudentService svc, CancellationToken ct) =>
+            ToResult(await svc.AddStudentAsync(input, ct), s => $"/api/students/{s.Id}"));
+
+        var places = app.MapGroup("/api").WithTags("Enrolment");
+
+        places.MapGet("/classes/{id:int}/roster", async (int id, EnrolmentService svc, CancellationToken ct) =>
+            await svc.RosterAsync(id, ct) is { } roster ? Results.Ok(roster) : Results.NotFound());
+
+        places.MapPost("/classes/{id:int}/enrolments", async (int id, EnrolInput input, EnrolmentService svc, CancellationToken ct) =>
+            ToResult(await svc.EnrolAsync(id, input, ct), created: true));
+
+        places.MapGet("/enrolments/{id:int}", async (int id, EnrolmentService svc, CancellationToken ct) =>
+            await svc.GetAsync(id, ct) is { } place ? Results.Ok(place) : Results.NotFound());
+
+        places.MapPost("/enrolments/{id:int}/accept", async (int id, EnrolmentService svc, CancellationToken ct) =>
+            ToResult(await svc.AcceptAsync(id, ct), created: false));
+
+        places.MapPost("/enrolments/{id:int}/decline", async (int id, EnrolmentService svc, CancellationToken ct) =>
+            ToResult(await svc.DeclineAsync(id, ct), created: false));
+
+        places.MapPost("/enrolments/{id:int}/withdraw", async (int id, EnrolmentService svc, CancellationToken ct) =>
+            ToResult(await svc.WithdrawAsync(id, ct), created: false));
+
+        return app;
+    }
+
+    private static IResult ToResult<T>(AddOutcome<T> outcome, Func<T, string> location) => outcome switch
+    {
+        AddOutcome<T>.Added a => TypedResults.Created(location(a.Item), a.Item),
+        AddOutcome<T>.Invalid i => TypedResults.ValidationProblem(i.Problems),
+        AddOutcome<T>.Duplicate d => TypedResults.Problem(title: "Already exists", detail: d.Detail, statusCode: StatusCodes.Status409Conflict),
+        _ => throw new InvalidOperationException($"Unhandled outcome {outcome}"),
+    };
+
+    private static IResult ToResult(PlaceOutcome outcome, bool created) => outcome switch
+    {
+        PlaceOutcome.Done d when created => TypedResults.Created($"/api/enrolments/{d.Place.Id}", d.Place),
+        PlaceOutcome.Done d => TypedResults.Ok(d.Place),
+        PlaceOutcome.Invalid i => TypedResults.ValidationProblem(i.Problems),
+        PlaceOutcome.NotFound => TypedResults.NotFound(),
+        PlaceOutcome.Conflict c => TypedResults.Problem(
+            title: c.Title,
+            detail: c.Detail,
+            statusCode: StatusCodes.Status409Conflict,
+            extensions: new Dictionary<string, object?> { ["place"] = c.Current }),
+        _ => throw new InvalidOperationException($"Unhandled outcome {outcome}"),
+    };
+}

@@ -5,6 +5,7 @@ using Tuisyen.Api.Catalog;
 using Tuisyen.Api.Classes;
 using Tuisyen.Api.Components;
 using Tuisyen.Api.Data;
+using Tuisyen.Api.Enrolments;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,6 +14,13 @@ var connectionString = builder.Configuration.GetConnectionString("Tuisyen")
 
 builder.Services.AddDbContext<TuisyenDb>(o => o.UseNpgsql(connectionString).UseSnakeCaseNamingConvention());
 builder.Services.AddScoped<ClassService>();
+builder.Services.AddScoped<StudentService>();
+builder.Services.AddScoped<EnrolmentService>();
+builder.Services.AddOptions<OfferOptions>()
+    .Bind(builder.Configuration.GetSection("Offers"))
+    .Validate(o => o.Hours is >= 1 and <= 336 && o.SweepSeconds >= 0, "Offers:Hours must be 1 to 336 and Offers:SweepSeconds 0 or more.")
+    .ValidateOnStart();
+builder.Services.AddHostedService<OfferSweeper>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<BadRequestHandler>();
@@ -54,6 +62,7 @@ app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 app.MapGet("/health", () => TypedResults.Ok(new { status = "ok" })).ExcludeFromDescription();
 app.MapCatalogEndpoints();
 app.MapClassEndpoints();
+app.MapEnrolmentEndpoints();
 
 await app.RunAsync();
 

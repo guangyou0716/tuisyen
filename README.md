@@ -7,9 +7,10 @@ Save at the same moment.
 Built with **ASP.NET Core (.NET 10 LTS) minimal APIs, EF Core 10 and PostgreSQL 17**.
 All data in this repo is synthetic (made-up "Teacher Aina (demo)" style names, no phone numbers).
 
-> **Status: increment 2 – backend + Blazor staff screens.** Classes, clash rules, migrations, demo
-> data, a weekly timetable grid and a class form that checks for clashes as you type.
-> Next: enrolment with waiting lists, then attendance. See [Roadmap](#roadmap).
+> **Status: increment 3a – enrolment and waiting lists (API).** Classes, clash rules, migrations, demo
+> data, a weekly timetable grid, a class form that checks for clashes as you type, and students /
+> guardians with enrolment, a waiting list and timed seat offers. Next: the class roster screen,
+> then attendance. See [Roadmap](#roadmap).
 
 | Timetable (rooms × time, one tab per day) | Class form with the live clash check |
 | --- | --- |
@@ -83,6 +84,37 @@ Three layers, each tested on its own:
    one written around the API. See the
    [InitialSchema migration](src/Tuisyen.Api/Data/Migrations).
 
+## Enrolment and the waiting list
+
+- **Students and guardians** (synthetic only; a guardian's phone number is optional). Siblings can
+  share a guardian.
+- **Enrol** a student into a class: if a seat is free they get it; if the class is full they join
+  the **waiting list** at the end (the answer says their position).
+- When a seat frees up (someone withdraws, declines, or staff add seats), the **first student in
+  the queue gets an offer** that holds the seat for **48 hours** (`Offers:Hours`). Staff record the
+  answer: **accept** → enrolled; **decline** → the offer goes to the next student.
+- An offer nobody answers **expires** at its deadline and the seat moves on, with a fresh 48 hours
+  for the next student. A background sweep does this every minute (`Offers:SweepSeconds`), and
+  every read or change of a class does it too, so the roster is never out of date.
+- Nobody jumps the queue: while anyone is waiting, a new student joins the end even if a seat is
+  on offer. A class's seats cannot be cut below the number of students holding one.
+- Places are never deleted (withdrawn / declined / expired stay as history), and a student can
+  hold only one live place per class.
+
+### How the last seat stays race-safe
+
+Every enrolment change runs in a transaction that first locks the class's row
+(`SELECT … FOR UPDATE`), so two staff pressing **Enrol** for the last seat at the same moment take
+turns: one gets the seat, the other is put in the queue. A test fires 12 enrolments at once for one
+free seat and checks that exactly one is enrolled and 11 are queued at positions 1–11; with the
+lock removed that test fails. Editing a class's seats takes the same lock, so a seat cannot be
+taken between the "enough seats?" check and the save. Backstops in PostgreSQL: a partial unique
+index (one live place per student per class) and check constraints (valid status; an offer always
+has a deadline; ended places have an end time). The seat rules themselves are plain C# in
+[`WaitingList`](src/Tuisyen.Core/WaitingList.cs), with randomised tests (fixed seeds) that run
+joins, answers, withdrawals and passing time and check: never more seats held than the class has,
+no free seat while someone waits, offers handed out strictly in joining order.
+
 ## API
 
 | Method | Path | Notes |
@@ -95,6 +127,12 @@ Three layers, each tested on its own:
 | PUT | `/api/classes/{id}` | Same body plus `version`; 409 when stale or clashing |
 | POST | `/api/classes/check?editingId=` | `{ ok, problems, clashes }`, saves nothing |
 | GET | `/api/timetable?weekOf=YYYY-MM-DD` | `{ weekStart, rooms, days[7] }` |
+| GET / POST | `/api/guardians` `{ name, phone? }` | |
+| GET / POST | `/api/students?q=` `{ name, schoolLevel, guardianId }` | Same name under one guardian → 409 |
+| GET | `/api/classes/{id}/roster` | `{ capacity, seatsHeld, seatsFree, enrolled, offered, waiting }` |
+| POST | `/api/classes/{id}/enrolments` `{ studentId }` | 201 `Enrolled` or `Waiting` (+ `position`); already in → 409 |
+| GET | `/api/enrolments/{id}` | One place |
+| POST | `/api/enrolments/{id}/accept`, `/decline`, `/withdraw` | 409 when not possible (e.g. `Offer expired`) |
 | GET | `/openapi/v1.json` | OpenAPI document (Development only) |
 
 Class body: `{ "name", "level", "subjectId", "teacherId", "roomId", "day": "Monday", "start": "16:00",
@@ -117,7 +155,7 @@ curl http://localhost:5080/api/timetable
 There is **no staff sign-in yet**, so run it only on your own machine (not on the internet).
 
 In Development the app applies migrations and adds the synthetic demo centre (4 rooms, 5 teachers,
-14 classes) to an **empty** database. Elsewhere both are off (`Database:MigrateOnStartup`,
+14 classes, 16 students, one full class with an open offer and a waiting list) to an **empty** database. Elsewhere both are off (`Database:MigrateOnStartup`,
 `Seed:Demo`) and the connection string comes from `ConnectionStrings__Tuisyen`.
 
 ## Tests
@@ -134,7 +172,10 @@ dotnet test
 - `Tuisyen.Api.Tests`: the real app on a fresh PostgreSQL database per test class (migrations
   applied): HTTP behaviour, validation, edits and versions, the timetable, the demo seed, the
   12-way race for one slot, the exclusion constraints hit directly with EF Core, and the Blazor
-  pages as served HTML (grid placement, empty days, highlight after save, form prefill, edit form).
+  pages as served HTML (grid placement, empty days, highlight after save, form prefill, edit form),
+  enrolment and offers with a hand-moved clock (48 h deadline to the second), the background sweep,
+  races for the last seat / the same student / a seat cut, unreadable bodies, and rows corrupted
+  by hand around the API.
 - [`tools/ui-check.mjs`](tools/ui-check.mjs): headless-Chromium walk-through of the interactive
   form against a running Development app (fill in a clashing class → 2 clashes listed and Save
   disabled → move it to a free slot → "Fits" → save → highlighted on the timetable; no console
@@ -146,7 +187,7 @@ and all tests against PostgreSQL 17.
 ## Project layout
 
 ```
-src/Tuisyen.Core      rules: WeeklySlot, DateSpan, ClashChecker, SlotRules (no dependencies)
+src/Tuisyen.Core      rules: WeeklySlot, DateSpan, ClashChecker, SlotRules, WaitingList (no dependencies)
 src/Tuisyen.Api       minimal API, Blazor pages (Components/), EF Core model + migrations, demo seed
 tests/...             xUnit v3 tests for both
 ```
@@ -157,7 +198,7 @@ tests/...             xUnit v3 tests for both
 2. ✅ Blazor staff UI: weekly timetable grid (rooms × time), class form with live clash check.
    Still to come here: staff sign-in, editing teachers and rooms.
 3. Students and guardians (synthetic), enrolment with capacity, **waiting list with timed offers**
-   when a seat frees up, race-safe for the last seat.
+   when a seat frees up, race-safe for the last seat. ✅ API (3a); next: class roster screen (3b).
 4. Attendance on a tablet (present / absent / late), make-up classes, EN / BM / 简体中文.
 
 Out of scope: fees and payments, real SMS / WhatsApp / email sending, real student data.

@@ -23,6 +23,95 @@ namespace Tuisyen.Api.Data.Migrations
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "btree_gist");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Tuisyen.Api.Data.Enrolment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ClassId")
+                        .HasColumnType("integer")
+                        .HasColumnName("class_id");
+
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ended_at");
+
+                    b.Property<DateTimeOffset>("JoinedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("joined_at");
+
+                    b.Property<DateTimeOffset?>("OfferExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("offer_expires_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("character varying(12)")
+                        .HasColumnName("status");
+
+                    b.Property<int>("StudentId")
+                        .HasColumnType("integer")
+                        .HasColumnName("student_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_enrolments");
+
+                    b.HasIndex("OfferExpiresAt")
+                        .HasDatabaseName("ix_enrolments_offer_expires_at")
+                        .HasFilter("status = 'Offered'");
+
+                    b.HasIndex("StudentId")
+                        .HasDatabaseName("ix_enrolments_student_id");
+
+                    b.HasIndex("ClassId", "Status")
+                        .HasDatabaseName("ix_enrolments_class_id_status");
+
+                    b.HasIndex("ClassId", "StudentId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_enrolments_one_live_place")
+                        .HasFilter("status IN ('Waiting', 'Offered', 'Enrolled')");
+
+                    b.ToTable("enrolments", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_enrolments_ended", "(status IN ('Withdrawn', 'Declined', 'Expired')) = (ended_at IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_enrolments_offer_expiry", "(status = 'Offered') = (offer_expires_at IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_enrolments_status", "status IN ('Waiting', 'Offered', 'Enrolled', 'Withdrawn', 'Declined', 'Expired')");
+                        });
+                });
+
+            modelBuilder.Entity("Tuisyen.Api.Data.Guardian", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("phone");
+
+                    b.HasKey("Id")
+                        .HasName("pk_guardians");
+
+                    b.ToTable("guardians", (string)null);
+                });
+
             modelBuilder.Entity("Tuisyen.Api.Data.Room", b =>
                 {
                     b.Property<int>("Id")
@@ -57,6 +146,45 @@ namespace Tuisyen.Api.Data.Migrations
                         {
                             t.HasCheckConstraint("ck_rooms_seats", "seats BETWEEN 1 AND 500");
                         });
+                });
+
+            modelBuilder.Entity("Tuisyen.Api.Data.Student", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("GuardianId")
+                        .HasColumnType("integer")
+                        .HasColumnName("guardian_id");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("SchoolLevel")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("school_level");
+
+                    b.HasKey("Id")
+                        .HasName("pk_students");
+
+                    b.HasIndex("GuardianId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_students_guardian_id_name");
+
+                    b.ToTable("students", (string)null);
                 });
 
             modelBuilder.Entity("Tuisyen.Api.Data.Subject", b =>
@@ -212,6 +340,39 @@ namespace Tuisyen.Api.Data.Migrations
 
                             t.HasCheckConstraint("ck_classes_times", "end_time > start_time");
                         });
+                });
+
+            modelBuilder.Entity("Tuisyen.Api.Data.Enrolment", b =>
+                {
+                    b.HasOne("Tuisyen.Api.Data.TuitionClass", "Class")
+                        .WithMany()
+                        .HasForeignKey("ClassId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_enrolments_classes_class_id");
+
+                    b.HasOne("Tuisyen.Api.Data.Student", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_enrolments_students_student_id");
+
+                    b.Navigation("Class");
+
+                    b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("Tuisyen.Api.Data.Student", b =>
+                {
+                    b.HasOne("Tuisyen.Api.Data.Guardian", "Guardian")
+                        .WithMany()
+                        .HasForeignKey("GuardianId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_students_guardians_guardian_id");
+
+                    b.Navigation("Guardian");
                 });
 
             modelBuilder.Entity("Tuisyen.Api.Data.TuitionClass", b =>
