@@ -1,0 +1,170 @@
+@page "/students"
+@rendermode InteractiveServer
+@inject IServiceScopeFactory Scopes
+
+<PageTitle>Students &middot; tuisyen</PageTitle>
+
+<div class="toolbar">
+    <div>
+        <h1>Students</h1>
+        <p class="sub">@students.Count students &middot; @guardians.Count guardians. Use made-up names only in this demo.</p>
+    </div>
+</div>
+
+@if (message is not null)
+{
+    <p class="@($"notice {(messageOk ? "ok" : "bad")}")" role="@(messageOk ? "status" : "alert")">@message</p>
+}
+
+<div class="rosterlayout">
+    <section class="card" aria-labelledby="list-h">
+        <h2 id="list-h">All students</h2>
+        <label class="search">Search
+            <input type="search" @bind="search" @bind:event="oninput" @bind:after="LoadAsync" placeholder="Name" />
+        </label>
+        @if (students.Count == 0)
+        {
+            <p class="sub">@(string.IsNullOrWhiteSpace(search) ? "No students yet. Add one on the right." : "No student matches.")</p>
+        }
+        else
+        {
+            <table class="list">
+                <thead><tr><th scope="col">Name</th><th scope="col">School year</th><th scope="col">Guardian</th></tr></thead>
+                <tbody>
+                    @foreach (var s in students)
+                    {
+                        <tr class="@(s.Id == justAdded ? "just-added" : null)"><td>@s.Name</td><td>@s.SchoolLevel</td><td>@s.Guardian.Name</td></tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </section>
+
+    <aside class="card enrolpanel" aria-labelledby="add-h">
+        <h2 id="add-h">Add a student</h2>
+        <form class="form single" @onsubmit="AddAsync" @onsubmit:preventDefault>
+            <label>Student name
+                <input @bind="name" maxlength="@StudentService.NameMax" placeholder="e.g. Aiman (demo)" />
+                <Errors For="name" Of="problems" />
+            </label>
+            <label>School year
+                <input @bind="level" maxlength="@StudentService.SchoolLevelMax" placeholder="Form 4" />
+                <Errors For="schoolLevel" Of="problems" />
+            </label>
+            <label>Guardian
+                <select @bind="guardianId">
+                    <option value="0">New guardian&hellip;</option>
+                    @foreach (var g in guardians)
+                    {
+                        <option value="@g.Id">@g.Name</option>
+                    }
+                </select>
+                <Errors For="guardianId" Of="problems" />
+            </label>
+            @if (guardianId == 0)
+            {
+                <label>New guardian's name
+                    <input @bind="guardianName" maxlength="@StudentService.NameMax" placeholder="e.g. Guardian Lim (demo)" />
+                    <Errors For="guardian.name" Of="problems" />
+                </label>
+                <label><span>Phone <span class="hint">(optional)</span></span>
+                    <input @bind="guardianPhone" inputmode="tel" maxlength="20" />
+                    <Errors For="guardian.phone" Of="problems" />
+                </label>
+            }
+            <button type="submit" class="btn primary" disabled="@busy">Add student</button>
+        </form>
+    </aside>
+</div>
+
+@code {
+    private List<StudentView> students = [];
+    private List<GuardianView> guardians = [];
+    private string? search;
+    private string? name;
+    private string? level;
+    private int guardianId;
+    private string? guardianName;
+    private string? guardianPhone;
+    private IDictionary<string, string[]>? problems;
+    private string? message;
+    private bool messageOk;
+    private bool busy;
+    private int? justAdded;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private int loadSequence;
+
+    private async Task LoadAsync()
+    {
+        // Search runs on every keystroke and answers can overtake each other; only the newest is shown.
+        var mine = ++loadSequence;
+        await using var scope = Scopes.CreateAsyncScope();
+        var svc = scope.ServiceProvider.GetRequiredService<StudentService>();
+        var foundStudents = await svc.StudentsAsync(search, default);
+        var foundGuardians = await svc.GuardiansAsync(default);
+        if (mine == loadSequence)
+        {
+            (students, guardians) = ([.. foundStudents], [.. foundGuardians]);
+        }
+    }
+
+    private async Task AddAsync()
+    {
+        busy = true;
+        problems = null;
+        message = null;
+        try
+        {
+            await using var scope = Scopes.CreateAsyncScope();
+            var svc = scope.ServiceProvider.GetRequiredService<StudentService>();
+            var forGuardian = guardianId;
+            if (forGuardian == 0)
+            {
+                // Check everything before creating the guardian, so a typo in the student does not leave a stray guardian.
+                var all = StudentService.CheckStudentFields(name, level);
+                foreach (var (k, v) in StudentService.CheckGuardianFields(guardianName, guardianPhone))
+                {
+                    all[$"guardian.{k}"] = v;
+                }
+
+                if (all.Count > 0)
+                {
+                    problems = all;
+                    return;
+                }
+
+                if (await svc.AddGuardianAsync(new GuardianInput(guardianName, guardianPhone), default) is not AddOutcome<GuardianView>.Added { Item: var g })
+                {
+                    (messageOk, message) = (false, "The guardian could not be added. Check the fields and try again.");
+                    return;
+                }
+
+                forGuardian = g.Id;
+            }
+
+            switch (await svc.AddStudentAsync(new StudentInput(name, level, forGuardian), default))
+            {
+                case AddOutcome<StudentView>.Added { Item: var s }:
+                    (messageOk, message, justAdded) = (true, $"Added {s.Name} ({s.SchoolLevel}), guardian {s.Guardian.Name}.", s.Id);
+                    (name, level, guardianId, guardianName, guardianPhone, search) = (null, null, 0, null, null, null);
+                    break;
+                case AddOutcome<StudentView>.Invalid i:
+                    problems = i.Problems;
+                    guardianId = forGuardian;
+                    break;
+                case AddOutcome<StudentView>.Duplicate d:
+                    (messageOk, message) = (false, d.Detail);
+                    guardianId = forGuardian;
+                    break;
+            }
+
+            await LoadAsync();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

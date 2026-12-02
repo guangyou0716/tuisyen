@@ -1,0 +1,294 @@
+@page "/classes/{Id:int}/roster"
+@rendermode InteractiveServer
+@using System.Globalization
+@inject IServiceScopeFactory Scopes
+@inject TimeProvider Clock
+
+<PageTitle>@(cls?.Name ?? "Class") roster &middot; tuisyen</PageTitle>
+
+@if (notFound)
+{
+    <p class="notice bad" role="alert">This class does not exist (any more). <a href="/">Back to the timetable</a></p>
+}
+else if (cls is null || roster is null)
+{
+    <p class="sub">Loading&hellip;</p>
+}
+else
+{
+    <div class="toolbar">
+        <div>
+            <h1>@cls.Name</h1>
+            <p class="sub">@cls.Day @T(cls.Start)&ndash;@T(cls.End) &middot; @cls.Room.Name &middot; @cls.Teacher.Name &middot; @cls.Level</p>
+        </div>
+        <div class="weeknav">
+            <a class="btn ghost" href="@($"/?day={cls.Day}")">&larr; Timetable</a>
+            <a class="btn ghost" href="@($"/classes/{cls.Id}")">Edit class</a>
+        </div>
+    </div>
+
+    <section class="seats card" aria-label="Seats">
+        <div class="seatbar" role="img" aria-label="@($"{roster.SeatsHeld} of {roster.Capacity} seats held")">
+            @for (var i = 0; i < Math.Max(roster.Capacity, roster.SeatsHeld); i++)
+            {
+                <span class="@SeatClass(i)"></span>
+            }
+        </div>
+        <p class="seatsum">
+            <strong>@roster.Enrolled.Count</strong> enrolled
+            @if (roster.Offered.Count > 0)
+            {
+                <span> &middot; <strong>@roster.Offered.Count</strong> seat@(roster.Offered.Count == 1 ? "" : "s") on offer</span>
+            }
+            &middot; <strong>@roster.SeatsFree</strong> free of @roster.Capacity
+            &middot; <strong>@roster.Waiting.Count</strong> waiting
+        </p>
+    </section>
+
+    @if (message is not null)
+    {
+        <p class="@($"notice {(messageOk ? "ok" : "bad")}")" role="@(messageOk ? "status" : "alert")">@message</p>
+    }
+
+    <div class="rosterlayout">
+        <div class="rostercols">
+            <section class="card" aria-labelledby="offers-h">
+                <h2 id="offers-h">Seat offers <span class="countpill">@roster.Offered.Count</span></h2>
+                @if (roster.Offered.Count == 0)
+                {
+                    <p class="sub">No open offers. When a seat frees up, the first student in the queue gets one for @roster.OfferHours hours.</p>
+                }
+                else
+                {
+                    <ul class="people">
+                        @foreach (var p in roster.Offered)
+                        {
+                            <li class="offer">
+                                <div class="who">
+                                    <strong>@p.Student.Name</strong>
+                                    <span class="meta">@p.Student.SchoolLevel &middot; @p.Student.Guardian.Name</span>
+                                    <span class="deadline">Answer by @Local(p.OfferExpiresAt!.Value) (@Left(p.OfferExpiresAt!.Value))</span>
+                                </div>
+                                <div class="rowactions">
+                                    <button class="btn primary small" disabled="@busy" @onclick="() => ActAsync(p, Act.Accept)">Accept</button>
+                                    <button class="btn ghost small" disabled="@busy" @onclick="() => ActAsync(p, Act.Decline)">Decline</button>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+
+            <section class="card" aria-labelledby="enrolled-h">
+                <h2 id="enrolled-h">Enrolled <span class="countpill">@roster.Enrolled.Count</span></h2>
+                @if (roster.Enrolled.Count == 0)
+                {
+                    <p class="sub">Nobody yet.</p>
+                }
+                else
+                {
+                    <ul class="people">
+                        @foreach (var p in roster.Enrolled)
+                        {
+                            <li>
+                                <div class="who">
+                                    <strong>@p.Student.Name</strong>
+                                    <span class="meta">@p.Student.SchoolLevel &middot; @p.Student.Guardian.Name</span>
+                                </div>
+                                <WithdrawButton Place="p" Busy="busy" Confirming="confirming" OnAsk="Ask" OnConfirm="() => ActAsync(p, Act.Withdraw)" />
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+
+            <section class="card" aria-labelledby="waiting-h">
+                <h2 id="waiting-h">Waiting list <span class="countpill">@roster.Waiting.Count</span></h2>
+                @if (roster.Waiting.Count == 0)
+                {
+                    <p class="sub">Nobody is waiting.</p>
+                }
+                else
+                {
+                    <ol class="people queue">
+                        @foreach (var p in roster.Waiting)
+                        {
+                            <li>
+                                <span class="pos" aria-label="@($"Position {p.Position}")">@p.Position</span>
+                                <div class="who">
+                                    <strong>@p.Student.Name</strong>
+                                    <span class="meta">@p.Student.SchoolLevel &middot; joined @Local(p.JoinedAt)</span>
+                                </div>
+                                <WithdrawButton Place="p" Busy="busy" Confirming="confirming" OnAsk="Ask" OnConfirm="() => ActAsync(p, Act.Withdraw)" Label="Remove" />
+                            </li>
+                        }
+                    </ol>
+                }
+            </section>
+        </div>
+
+        <aside class="card enrolpanel" aria-labelledby="enrol-h">
+            <h2 id="enrol-h">Enrol a student</h2>
+            @if (candidates.Count == 0)
+            {
+                <p class="sub">Every student is already in this class. <a href="/students">Add a student</a></p>
+            }
+            else
+            {
+                <form class="form single" @onsubmit="EnrolAsync" @onsubmit:preventDefault>
+                    <label>Student
+                        <select @bind="pickedStudent">
+                            <option value="0">Choose&hellip;</option>
+                            @foreach (var s in candidates)
+                            {
+                                <option value="@s.Id">@s.Name (@s.SchoolLevel)</option>
+                            }
+                        </select>
+                    </label>
+                    <p class="hint">@(roster.SeatsFree > 0 && roster.Waiting.Count == 0
+                        ? $"{roster.SeatsFree} seat{(roster.SeatsFree == 1 ? "" : "s")} free: the student gets one straight away."
+                        : $"The class is full: the student joins the waiting list at position {roster.Waiting.Count + 1}.")</p>
+                    <button type="submit" class="btn primary" disabled="@(busy || pickedStudent == 0)">Enrol</button>
+                </form>
+            }
+            <p class="sub small"><a href="/students">Students and guardians &rarr;</a></p>
+        </aside>
+    </div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private enum Act { Accept, Decline, Withdraw }
+
+    private ClassView? cls;
+    private Roster? roster;
+    private List<StudentView> candidates = [];
+    private bool notFound;
+    private bool busy;
+    private int pickedStudent;
+    private int? confirming;
+    private string? message;
+    private bool messageOk;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        await using var scope = Scopes.CreateAsyncScope();
+        var classes = scope.ServiceProvider.GetRequiredService<ClassService>();
+        var places = scope.ServiceProvider.GetRequiredService<EnrolmentService>();
+        var students = scope.ServiceProvider.GetRequiredService<StudentService>();
+
+        cls = await classes.GetAsync(Id, default);
+        roster = cls is null ? null : await places.RosterAsync(Id, default);
+        if (cls is null || roster is null)
+        {
+            notFound = true;
+            return;
+        }
+
+        var inClass = roster.Enrolled.Concat(roster.Offered).Concat(roster.Waiting).Select(p => p.Student.Id).ToHashSet();
+        candidates = [.. (await students.StudentsAsync(null, default)).Where(s => !inClass.Contains(s.Id))];
+        if (!candidates.Any(s => s.Id == pickedStudent))
+        {
+            pickedStudent = 0;
+        }
+    }
+
+    private void Ask(int placeId) => confirming = placeId;
+
+    private async Task EnrolAsync()
+    {
+        if (pickedStudent == 0)
+        {
+            return;
+        }
+
+        await RunAsync(async svc =>
+        {
+            var outcome = await svc.EnrolAsync(Id, new EnrolInput(pickedStudent), default);
+            if (outcome is PlaceOutcome.Done { Place: var p })
+            {
+                pickedStudent = 0;
+                return (true, p.Status == EnrolmentStatus.Enrolled
+                    ? $"{p.Student.Name} is enrolled."
+                    : $"The class is full: {p.Student.Name} joined the waiting list at position {p.Position}.");
+            }
+
+            return Explain(outcome);
+        });
+    }
+
+    private async Task ActAsync(PlaceView place, Act act)
+    {
+        confirming = null;
+        await RunAsync(async svc =>
+        {
+            var outcome = act switch
+            {
+                Act.Accept => await svc.AcceptAsync(place.Id, default),
+                Act.Decline => await svc.DeclineAsync(place.Id, default),
+                _ => await svc.WithdrawAsync(place.Id, default),
+            };
+            return outcome is PlaceOutcome.Done
+                ? (true, act switch
+                {
+                    Act.Accept => $"{place.Student.Name} accepted the seat and is enrolled.",
+                    Act.Decline => $"{place.Student.Name} declined; the seat goes to the next in the queue.",
+                    _ => place.Status == EnrolmentStatus.Waiting
+                        ? $"{place.Student.Name} was taken off the waiting list."
+                        : $"{place.Student.Name} withdrew; the seat goes to the next in the queue.",
+                })
+                : Explain(outcome);
+        });
+    }
+
+    /// <summary>Runs one change in a fresh scope, shows the answer, and reloads the roster (someone else may have changed it too).</summary>
+    private async Task RunAsync(Func<EnrolmentService, Task<(bool Ok, string Text)>> change)
+    {
+        busy = true;
+        try
+        {
+            await using (var scope = Scopes.CreateAsyncScope())
+            {
+                (messageOk, message) = await change(scope.ServiceProvider.GetRequiredService<EnrolmentService>());
+            }
+
+            await LoadAsync();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private static (bool, string) Explain(PlaceOutcome outcome) => outcome switch
+    {
+        PlaceOutcome.Conflict c => (false, $"{c.Title}. {c.Detail}"),
+        PlaceOutcome.Invalid i => (false, string.Join(" ", i.Problems.Values.SelectMany(v => v))),
+        PlaceOutcome.NotFound => (false, "That place or class no longer exists. The list below is up to date."),
+        _ => (false, "Something went wrong. The list below is up to date."),
+    };
+
+    private string SeatClass(int i)
+    {
+        var enrolled = roster!.Enrolled.Count;
+        var offered = roster.Offered.Count;
+        var kind = i < enrolled ? "taken" : i < enrolled + offered ? "offered" : "free";
+        return i >= roster.Capacity ? $"seat {kind} over" : $"seat {kind}";
+    }
+
+    private static string T(TimeOnly t) => t.ToString("HH:mm", CultureInfo.InvariantCulture);
+
+    private static string Local(DateTimeOffset at) =>
+        at.ToOffset(CentreClock.Offset).ToString("ddd d MMM, HH:mm", CultureInfo.InvariantCulture);
+
+    private string Left(DateTimeOffset until)
+    {
+        var left = until - Clock.GetUtcNow();
+        return left <= TimeSpan.Zero ? "due now"
+            : left < TimeSpan.FromHours(1) ? $"{Math.Max(1, (int)left.TotalMinutes)} min left"
+            : $"{(int)left.TotalHours} h left";
+    }
+}

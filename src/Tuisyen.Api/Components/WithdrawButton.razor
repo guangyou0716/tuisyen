@@ -1,0 +1,23 @@
+@* Two-step "Withdraw": the first click asks, the second confirms. Only one row asks at a time. *@
+@if (Confirming == Place.Id)
+{
+    <div class="rowactions">
+        <button class="btn danger small" disabled="@Busy" @onclick="OnConfirm">Yes, @Label.ToLowerInvariant() @Place.Student.Name</button>
+        <button class="btn ghost small" disabled="@Busy" @onclick="() => OnAsk.InvokeAsync(0)">Keep</button>
+    </div>
+}
+else
+{
+    <div class="rowactions">
+        <button class="btn ghost small" disabled="@Busy" @onclick="() => OnAsk.InvokeAsync(Place.Id)">@Label</button>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public PlaceView Place { get; set; } = null!;
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public int? Confirming { get; set; }
+    [Parameter] public string Label { get; set; } = "Withdraw";
+    [Parameter] public EventCallback<int> OnAsk { get; set; }
+    [Parameter] public EventCallback OnConfirm { get; set; }
+}

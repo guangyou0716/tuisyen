@@ -1,0 +1,13 @@
+@* Field messages from a problems dictionary, e.g. <Errors For="name" Of="problems" /> *@
+@if (Of is { } all && all.TryGetValue(For, out var messages))
+{
+    @foreach (var message in messages)
+    {
+        <span class="fielderror">@message</span>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public string For { get; set; } = "";
+    [Parameter] public IDictionary<string, string[]>? Of { get; set; }
+}

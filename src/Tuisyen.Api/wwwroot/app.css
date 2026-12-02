@@ -31,7 +31,7 @@ h1:focus { outline: none; } /* Blazor moves focus to the page heading after navi
 }
 .brand { font-weight: 800; font-size: 1.2rem; color: var(--ink); text-decoration: none; letter-spacing: -.02em; }
 .topbar nav { display: flex; gap: .25rem; }
-.topbar nav a { padding: .4rem .75rem; border-radius: 8px; color: var(--muted); text-decoration: none; font-weight: 600; }
+.topbar nav a { white-space: nowrap; padding: .4rem .75rem; border-radius: 8px; color: var(--muted); text-decoration: none; font-weight: 600; }
 .topbar nav a.active { background: #eaf0ff; color: var(--brand); }
 .demo-note { margin-left: auto; color: var(--muted); font-size: .85rem; }
 
@@ -134,9 +134,54 @@ h1:focus { outline: none; } /* Blazor moves focus to the page heading after navi
     .demo-note { display: none; }
 }
 @media (max-width: 560px) {
+    .topbar { gap: .5rem; padding: .6rem 1rem; }
+    .topbar nav a { padding: .4rem .5rem; }
     .form, .pair { grid-template-columns: 1fr; }
     .daytabs { grid-template-columns: repeat(4, 1fr); }
     .tab { grid-template-columns: 1fr auto; padding: .45rem .55rem; }
     .tab .ddate { font-size: .75rem; }
     .page { padding: 1rem; }
 }
+
+/* Roster */
+.btn.small { min-height: 34px; padding: .3rem .7rem; font-size: .88rem; }
+.btn.danger { background: var(--bad); border-color: var(--bad); color: white; }
+.seats { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin-bottom: 1rem; padding: .9rem 1.25rem; }
+.seatbar { display: flex; flex-wrap: wrap; gap: 4px; }
+.seat { width: 18px; height: 18px; border-radius: 5px; border: 1px solid #c5cddb; background: white; }
+.seat.taken { background: var(--brand); border-color: var(--brand); }
+.seat.offered { background: repeating-linear-gradient(45deg, #f2b84b 0 4px, #fde7b8 4px 8px); border-color: #c98a0d; }
+.seat.over { outline: 2px solid var(--bad); outline-offset: 1px; }
+.seatsum { margin: 0; color: var(--muted); }
+.seatsum strong { color: var(--ink); }
+.rosterlayout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 1rem; align-items: start; }
+.rostercols { display: grid; gap: 1rem; }
+.countpill { display: inline-block; min-width: 1.6rem; text-align: center; margin-left: .35rem; padding: .05rem .45rem; border-radius: 999px; background: #eef1f6; font-size: .85rem; }
+.people { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.people li { display: flex; align-items: center; gap: .75rem; padding: .55rem .75rem; border: 1px solid var(--line); border-radius: 8px; }
+.people li.offer { border-color: #e9c46a; background: #fffaf0; }
+.who { display: grid; gap: .1rem; flex: 1; min-width: 0; }
+.who .meta { color: var(--muted); font-size: .85rem; }
+.deadline { font-size: .85rem; color: #8a5a00; font-weight: 600; }
+.rowactions { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: flex-end; }
+.pos { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: #eef1f6; font-weight: 700; flex: none; }
+.enrolpanel { position: sticky; top: 1rem; }
+.form.single { grid-template-columns: 1fr; }
+.hint { color: var(--muted); font-size: .88rem; margin: 0; }
+.small { font-size: .88rem; }
+@media (max-width: 860px) {
+    .rosterlayout { grid-template-columns: 1fr; }
+    .enrolpanel { position: static; order: -1; }
+}
+@media (max-width: 560px) {
+    .people li { flex-wrap: wrap; }
+    .rowactions { width: 100%; justify-content: flex-start; }
+}
+
+/* Students */
+.search { display: flex; flex-direction: column; gap: .35rem; font-weight: 600; font-size: .9rem; margin-bottom: .75rem; max-width: 320px; }
+.search input { font: inherit; font-weight: 400; min-height: 40px; padding: .45rem .6rem; border: 1px solid #cfd6e2; border-radius: 8px; }
+.list { width: 100%; border-collapse: collapse; }
+.list th, .list td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--line); }
+.list th { color: var(--muted); font-size: .82rem; text-transform: uppercase; letter-spacing: .03em; }
+.list tr.just-added td { background: var(--ok-bg); }
