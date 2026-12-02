@@ -7,6 +7,7 @@ using Tuisyen.Api.Components;
 using Tuisyen.Api.Data;
 using Tuisyen.Api.Enrolments;
 using Tuisyen.Api.Sessions;
+using Tuisyen.Api.Staff;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -28,6 +29,7 @@ builder.Services.AddOptions<MakeUpSettings>()
     .Validate(o => o.CreditDays is >= 1 and <= 365, "MakeUp:CreditDays must be 1 to 365.")
     .ValidateOnStart();
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddStaffAuth(builder.Configuration);
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<BadRequestHandler>();
 // Throw on unreadable bodies in every environment, so BadRequestHandler can say what was wrong.
@@ -50,10 +52,13 @@ if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<TuisyenDb>();
     await db.Database.MigrateAsync();
-    if (app.Configuration.GetValue<bool>("Seed:Demo"))
+    var demo = app.Configuration.GetValue<bool>("Seed:Demo");
+    if (demo)
     {
         await DemoSeed.RunAsync(db, CentreClock.Today(app.Services.GetRequiredService<TimeProvider>()));
     }
+
+    await StaffSeed.RunAsync(scope.ServiceProvider, app.Configuration, demo, app.Logger);
 }
 
 if (app.Environment.IsDevelopment())
@@ -61,11 +66,15 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseApiAntiforgery();
 app.UseAntiforgery();
-app.MapStaticAssets();
+app.MapStaticAssets().AllowAnonymous();
 app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 
-app.MapGet("/health", () => TypedResults.Ok(new { status = "ok" })).ExcludeFromDescription();
+app.MapGet("/health", () => TypedResults.Ok(new { status = "ok" })).ExcludeFromDescription().AllowAnonymous();
+app.MapAuthEndpoints();
 app.MapCatalogEndpoints();
 app.MapClassEndpoints();
 app.MapEnrolmentEndpoints();

@@ -3,10 +3,11 @@
 //        BASE=http://localhost:5080 OUT=docs node tools/ui-check.mjs
 // The demo seed is relative to today, so "this week" always has the seeded classes.
 import { chromium } from 'playwright';
+import { newSignedInPage } from './sign-in.mjs';
 const base = process.env.BASE ?? 'http://127.0.0.1:5081';
 const out = process.env.OUT ?? 'docs';
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1280, height: 860 }, deviceScaleFactor: 1 });
+const page = await newSignedInPage(browser, base, { viewport: { width: 1280, height: 860 }, deviceScaleFactor: 1 });
 const errors = [];
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', e => errors.push(String(e)));
@@ -17,7 +18,7 @@ await page.screenshot({ path: `${out}/timetable.png`, fullPage: false });
 console.log('blocks on Monday:', await page.locator('.block').count());
 
 // Phone width
-const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+const phone = await newSignedInPage(browser, base, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
 await phone.goto(`${base}/?day=Saturday`);
 await phone.screenshot({ path: `${out}/timetable-phone.png` });
 

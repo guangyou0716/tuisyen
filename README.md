@@ -7,10 +7,10 @@ Save at the same moment.
 Built with **ASP.NET Core (.NET 10 LTS) minimal APIs, EF Core 10 and PostgreSQL 17**.
 All data in this repo is synthetic (made-up "Teacher Aina (demo)" style names, no phone numbers).
 
-> **Status: increment 3 – enrolment and waiting lists.** Classes, clash rules, migrations, demo
-> data, a weekly timetable grid, a class form that checks for clashes as you type, students /
-> guardians, and a class roster with enrolment, a waiting list and timed seat offers.
-> Next: attendance. See [Roadmap](#roadmap).
+> **Status: increment 5a – staff sign-in.** Classes, clash rules, a weekly timetable grid, a class
+> form that checks for clashes as you type, students / guardians, enrolment with a waiting list and
+> timed seat offers, attendance with make-up credits, and now staff sign-in with admin / teacher
+> roles. Next: teacher screens for their own classes. See [Roadmap](#roadmap).
 
 | Timetable (rooms × time, one tab per day) | Class form with the live clash check |
 | --- | --- |
@@ -31,6 +31,39 @@ All data in this repo is synthetic (made-up "Teacher Aina (demo)" style names, n
 - Server-rendered timetable (fast, works without JavaScript); the form is interactive Blazor Server.
   The pages call the same `ClassService` as the API, so the screens and the API cannot disagree.
 - Works on a phone (390 px): day tabs wrap, the grid scrolls sideways.
+
+## Staff sign-in
+
+| Sign-in (wrong password) | Signed in: name and Sign out in the header |
+| --- | --- |
+| ![Staff sign-in form with the wrong-password message](docs/sign-in.png) | ![Timetable header with the signed-in name and a Sign out button](docs/signed-in-header.png) |
+
+- **Every page and every `/api` route needs a signed-in staff account** (cookie, HttpOnly,
+  SameSite=Strict, Secure behind HTTPS, 10 hours sliding). Only `/login`, `/health`, the stylesheet
+  / scripts and `GET /api/auth/csrf` are open. Anonymous visitors to a page go to `/login`; the API
+  answers 401.
+- **Passwords are stored only as ASP.NET Core Identity hashes** (PBKDF2), never in the repo.
+  At least 10 characters, not the user name.
+- **Roles.** *Admin* (front desk) can do everything. *Teacher* accounts belong to one teacher and
+  **see and mark only the classes they teach**: `GET /api/classes` and the timetable list only their
+  classes; a class, its roster and its sessions of another teacher answer 403, and so does marking
+  there. Everything else (classes, rooms, students, enrolment, booking make-ups) is admin only.
+  The Blazor screens are admin only for now; a teacher who signs in sees a "not for this account"
+  page (teacher screens are the next step).
+- **Guessing limits.** 5 wrong passwords in a row lock an account for 15 minutes (the row is locked
+  while counting, so wrong passwords sent at once all count); while locked even the right password
+  is refused. One client address gets 20 wrong sign-ins per 15 minutes (`SignIn:FailuresPerClient`,
+  `SignIn:WindowMinutes`), then 429 with `Retry-After`. Wrong name, wrong password, turned-off and
+  locked accounts all get the same answer.
+- **Antiforgery.** Every state-changing `/api` call needs the token from `GET /api/auth/csrf` in the
+  `X-CSRF-TOKEN` header (the token belongs to the signed-in user: fetch a new one after signing in;
+  `POST /api/auth/sign-in` returns it). The sign-in and sign-out forms carry the usual hidden field.
+- **Sessions end** when an account is turned off or its security stamp changes (checked on every
+  request, and every minute for an open interactive page).
+- **Accounts at start-up** (only when there are none): `Bootstrap__AdminUserName` +
+  `Bootstrap__AdminPassword` create the first admin. With the demo seed, made-up accounts `admin`
+  and one per demo teacher (`aina`, `boon`, `chandra`, `dewi`, `ezra`) share `Seed__DemoPassword`;
+  if it is not set, a random one is generated and written to the log once.
 
 ## What it does today
 
@@ -191,6 +224,10 @@ is never before the absence; a credit never expires before it was earned).
 
 | Method | Path | Notes |
 | --- | --- | --- |
+| GET | `/api/auth/csrf` | `{ token, headerName }` (open) |
+| POST | `/api/auth/sign-in` `{ userName, password }` | 200 `{ user, csrf }` + cookie; 401 (one answer for every failure); 429 + `Retry-After` |
+| POST | `/api/auth/sign-out` | 204 |
+| GET | `/api/auth/me` | `{ id, userName, displayName, role, teacherId }` |
 | GET | `/api/subjects`, `/api/teachers`, `/api/rooms` | Lists (active only) |
 | POST | `/api/subjects`, `/api/teachers` `{ name }`, `/api/rooms` `{ name, seats }` | 201; duplicate name → 409 |
 | GET | `/api/classes?day=&teacherId=&roomId=&on=YYYY-MM-DD` | Filters are optional |
@@ -226,11 +263,18 @@ Needs the [.NET 10 SDK](https://dotnet.microsoft.com/download) and PostgreSQL 17
 docker run -d --name tuisyen-db -p 5432:5432 \
   -e POSTGRES_USER=tuisyen -e POSTGRES_PASSWORD=tuisyen-local-dev -e POSTGRES_DB=tuisyen postgres:17
 
-dotnet run --project src/Tuisyen.Api      # open http://localhost:5080
-curl http://localhost:5080/api/timetable
+Seed__DemoPassword='pick-a-demo-password' dotnet run --project src/Tuisyen.Api   # open http://localhost:5080
 ```
 
-There is **no staff sign-in yet**, so run it only on your own machine (not on the internet).
+Sign in as `admin` (front desk) or a teacher (`aina`, `boon`, ...) with that password. Without
+`Seed__DemoPassword` the app makes a random one and prints it in the log. With curl:
+
+```bash
+TOKEN=$(curl -s -c jar http://localhost:5080/api/auth/csrf | jq -r .token)
+CSRF=$(curl -s -b jar -c jar -H "X-CSRF-TOKEN: $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"userName":"admin","password":"pick-a-demo-password"}' http://localhost:5080/api/auth/sign-in | jq -r .csrf.token)
+curl -s -b jar http://localhost:5080/api/timetable
+```
 
 In Development the app applies migrations and adds the synthetic demo centre (4 rooms, 5 teachers,
 14 classes, 16 students, one full class with an open offer and a waiting list, last Monday's Form 4 Add Maths
@@ -259,6 +303,21 @@ dotnet test
   by hand around the API; attendance and make-up credits (earn, void, reopen, book, cancel,
   expire on the last day), races for the last make-up seat / one credit into six sessions / a
   booking against a correction, unknown marks (`"Sick"`, `7`, null) and impossible dates.
+- Sign-in tests: every protected route answers 401 when signed out (a valid antiforgery token is
+  not a sign-in) and pages redirect to `/login`; hashes not passwords in the table; the same answer
+  for wrong name / wrong password; lockout after 5 and its end after 15 minutes (moved clock); 8
+  wrong passwords at once all counted (row lock); the per-client limit with `Retry-After`; writes
+  refused without the header or with the token from before sign-in; a stamp change or a turned-off
+  account ends existing sessions; sign-out and session expiry; a teacher sees / marks only their
+  own classes and gets 403 for another teacher's class (nothing written) and for every front-desk
+  write; front-desk pages send a teacher to "not for this account"; the sign-in form returns only
+  to local pages (`//evil.example`, `/\evil.example` and absolute URLs go to `/`); the sign-out form
+  needs its antiforgery field; bootstrap admin + demo accounts on a fresh database.
+- The `tools/ui-check*.mjs` scripts sign in through the real form first ([`tools/sign-in.mjs`](tools/sign-in.mjs));
+  run the app with `Seed__DemoPassword` and pass the same value as `DEMO_PASSWORD`.
+- [`tools/ui-check-sign-in.mjs`](tools/ui-check-sign-in.mjs): a staff page while signed out → the
+  sign-in form, wrong password message, admin header with Sign out, signing out, the teacher `aina`
+  kept out of front-desk pages and seeing only her 5 classes in the API. No console errors.
 - [`tools/ui-check-attendance.mjs`](tools/ui-check-attendance.mjs): headless Chromium on a tablet
   viewport against the seed: the latest session opens with its marks, book Marcus's open credit
   into the first offered session, two quick taps on one row (the last one wins: present, credit
@@ -291,12 +350,14 @@ tests/...             xUnit v3 tests for both
 
 1. ✅ Backend: classes, clash rules, timetable, migrations, demo data.
 2. ✅ Blazor staff UI: weekly timetable grid (rooms × time), class form with live clash check.
-   Still to come here: staff sign-in, editing teachers and rooms.
+   Still to come here: editing teachers and rooms.
 3. Students and guardians (synthetic), enrolment with capacity, **waiting list with timed offers**
    when a seat frees up, race-safe for the last seat. ✅ API (3a) and roster / students screens (3b).
 4. Attendance per session (present / absent / late) and make-up class credits, race-safe:
    ✅ API (4a) and the tablet attendance screen with make-up booking (4b).
-5. Next: staff sign-in, editing teachers and rooms, EN / BM / 简体中文.
+5. Staff sign-in with admin / teacher roles: ✅ backend, API rules and sign-in page (5a).
+   Next (5b): teacher screens for their own classes (timetable, roster, attendance); then staff
+   accounts management, editing teachers and rooms, EN / BM / 简体中文.
 
 Out of scope: fees and payments, real SMS / WhatsApp / email sending, real student data.
 

@@ -1,0 +1,88 @@
+@page "/login"
+@attribute [AllowAnonymous]
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Authentication.Cookies
+@inject StaffAccounts Accounts
+@inject NavigationManager Nav
+
+<PageTitle>Sign in &middot; tuisyen</PageTitle>
+
+<section class="card signin">
+    <h1>Staff sign-in</h1>
+    @if (SignedOut == 1)
+    {
+        <p class="notice ok" role="status">Signed out.</p>
+    }
+    @if (error is not null)
+    {
+        <p class="notice bad" role="alert">@error</p>
+    }
+    <EditForm Model="Input" method="post" OnSubmit="SignInAsync" FormName="sign-in">
+        <label>User name
+            <InputText @bind-Value="Input!.UserName" autocomplete="username" maxlength="40" required />
+        </label>
+        <label>Password
+            <InputText @bind-Value="Input!.Password" type="password" autocomplete="current-password" maxlength="128" required />
+        </label>
+        <button type="submit" class="btn primary">Sign in</button>
+    </EditForm>
+    <p class="sub small">Demo accounts are made up (admin, aina, boon, ...); the password is set when the demo starts.</p>
+</section>
+
+@code {
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm]
+    private SignInForm? Input { get; set; }
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    [SupplyParameterFromQuery]
+    private int? SignedOut { get; set; }
+
+    private string? error;
+
+    protected override void OnInitialized() => Input ??= new SignInForm();
+
+    private async Task SignInAsync()
+    {
+        switch (await Accounts.SignInAsync(Input!.UserName, Input.Password, StaffAuthSetup.ClientOf(HttpContext), HttpContext.RequestAborted))
+        {
+            case SignInOutcome.Ok ok:
+                await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,
+                    StaffClaims.Principal(ok.User, CookieAuthenticationDefaults.AuthenticationScheme));
+                Nav.NavigateTo(SafeReturn(ReturnUrl, ok.User.Role), forceLoad: true);
+                break;
+            case SignInOutcome.Throttled:
+                error = "Too many wrong sign-ins from this device; wait a few minutes and try again.";
+                break;
+            default:
+                error = AuthEndpoints.WrongDetail;
+                break;
+        }
+
+        Input!.Password = null;
+    }
+
+    /// <summary>Only a local path (no "//host", backslashes or control characters such as "/\t/host"); otherwise the start page.</summary>
+    internal static string SafeReturn(string? returnUrl, Tuisyen.Api.Data.StaffRole role)
+    {
+        var home = role == Tuisyen.Api.Data.StaffRole.Admin ? "/" : "/denied";
+        if (string.IsNullOrEmpty(returnUrl) || returnUrl[0] != '/' || returnUrl.StartsWith("//", StringComparison.Ordinal)
+            || returnUrl.Contains('\\', StringComparison.Ordinal) || returnUrl.Any(char.IsControl)
+            || returnUrl.StartsWith("/login", StringComparison.OrdinalIgnoreCase))
+        {
+            return home;
+        }
+
+        return returnUrl;
+    }
+
+    private sealed class SignInForm
+    {
+        public string? UserName { get; set; }
+        public string? Password { get; set; }
+    }
+}

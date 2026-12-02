@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Tuisyen.Api.Classes;
 using Tuisyen.Api.Data;
+using Tuisyen.Api.Staff;
 
 namespace Tuisyen.Api.Catalog;
 
@@ -30,7 +31,7 @@ public static class CatalogEndpoints
             db.Subjects.Add(subject);
             return await SaveUniqueAsync(db, $"There is already a subject called {name}.", ct)
                 ?? TypedResults.Created($"/api/subjects/{subject.Id}", new NamedRef(subject.Id, subject.Name));
-        }).WithTags("Catalog");
+        }).WithTags("Catalog").RequireAuthorization(StaffClaims.AdminPolicy);
 
         app.MapGet("/api/teachers", async (TuisyenDb db, CancellationToken ct) =>
             TypedResults.Ok(await db.Teachers.AsNoTracking().Where(t => t.IsActive).OrderBy(t => t.Name)
@@ -48,7 +49,7 @@ public static class CatalogEndpoints
             db.Teachers.Add(teacher);
             return await SaveUniqueAsync(db, $"There is already a teacher called {name}.", ct)
                 ?? TypedResults.Created($"/api/teachers/{teacher.Id}", new NamedRef(teacher.Id, teacher.Name));
-        }).WithTags("Catalog");
+        }).WithTags("Catalog").RequireAuthorization(StaffClaims.AdminPolicy);
 
         app.MapGet("/api/rooms", async (TuisyenDb db, CancellationToken ct) =>
             TypedResults.Ok(await db.Rooms.AsNoTracking().Where(r => r.IsActive).OrderBy(r => r.Name)
@@ -78,7 +79,7 @@ public static class CatalogEndpoints
             db.Rooms.Add(room);
             return await SaveUniqueAsync(db, $"There is already a room called {name}.", ct)
                 ?? TypedResults.Created($"/api/rooms/{room.Id}", new RoomRef(room.Id, room.Name, room.Seats));
-        }).WithTags("Catalog");
+        }).WithTags("Catalog").RequireAuthorization(StaffClaims.AdminPolicy);
 
         return app;
     }

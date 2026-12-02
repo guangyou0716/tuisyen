@@ -1,10 +1,12 @@
+using Tuisyen.Api.Staff;
+
 namespace Tuisyen.Api.Enrolments;
 
 public static class EnrolmentEndpoints
 {
     public static IEndpointRouteBuilder MapEnrolmentEndpoints(this IEndpointRouteBuilder app)
     {
-        var people = app.MapGroup("/api").WithTags("Students");
+        var people = app.MapGroup("/api").WithTags("Students").RequireAuthorization(StaffClaims.AdminPolicy);
 
         people.MapGet("/guardians", async (StudentService svc, CancellationToken ct) => TypedResults.Ok(await svc.GuardiansAsync(ct)));
 
@@ -16,10 +18,13 @@ public static class EnrolmentEndpoints
         people.MapPost("/students", async (StudentInput input, StudentService svc, CancellationToken ct) =>
             ToResult(await svc.AddStudentAsync(input, ct), s => $"/api/students/{s.Id}"));
 
-        var places = app.MapGroup("/api").WithTags("Enrolment");
+        // A teacher may look at the roster of a class they teach; every change is front-desk (admin) work.
+        app.MapGet("/api/classes/{id:int}/roster", async (int id, EnrolmentService svc, CancellationToken ct) =>
+            await svc.RosterAsync(id, ct) is { } roster ? Results.Ok(roster) : Results.NotFound())
+            .WithTags("Enrolment")
+            .AddEndpointFilter(StaffAccess.OwnClassOnly);
 
-        places.MapGet("/classes/{id:int}/roster", async (int id, EnrolmentService svc, CancellationToken ct) =>
-            await svc.RosterAsync(id, ct) is { } roster ? Results.Ok(roster) : Results.NotFound());
+        var places = app.MapGroup("/api").WithTags("Enrolment").RequireAuthorization(StaffClaims.AdminPolicy);
 
         places.MapPost("/classes/{id:int}/enrolments", async (int id, EnrolInput input, EnrolmentService svc, CancellationToken ct) =>
             ToResult(await svc.EnrolAsync(id, input, ct), created: true));

@@ -1,10 +1,13 @@
+using Tuisyen.Api.Staff;
+
 namespace Tuisyen.Api.Sessions;
 
 public static class SessionEndpoints
 {
     public static IEndpointRouteBuilder MapSessionEndpoints(this IEndpointRouteBuilder app)
     {
-        var sessions = app.MapGroup("/api").WithTags("Attendance");
+        // Teachers see and mark the sessions of the classes they teach (every route here has the class {id}).
+        var sessions = app.MapGroup("/api").WithTags("Attendance").AddEndpointFilter(StaffAccess.OwnClassOnly);
 
         sessions.MapGet("/classes/{id:int}/sessions", async (int id, SessionService svc, CancellationToken ct) =>
             await svc.DatesAsync(id, ct) is { } dates ? Results.Ok(dates) : Results.NotFound());
@@ -15,7 +18,8 @@ public static class SessionEndpoints
         sessions.MapPut("/classes/{id:int}/sessions/{date}/attendance/{studentId:int}", async (int id, DateOnly date, int studentId, MarkInput input, SessionService svc, CancellationToken ct) =>
             ToResult(await svc.MarkAsync(id, date, studentId, input, ct)));
 
-        var credits = app.MapGroup("/api").WithTags("Make-up credits");
+        // Booking make-ups is front-desk (admin) work.
+        var credits = app.MapGroup("/api").WithTags("Make-up credits").RequireAuthorization(StaffClaims.AdminPolicy);
 
         credits.MapGet("/students/{id:int}/credits", async (int id, SessionService svc, CancellationToken ct) =>
             await svc.CreditsAsync(id, ct) is { } list ? Results.Ok(list) : Results.NotFound());

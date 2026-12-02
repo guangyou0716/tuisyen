@@ -21,7 +21,7 @@ public sealed class TimetableDefaultWeekTests(ApiFixture app) : IClassFixture<Ap
     {
         using var factory = app.Factory.WithWebHostBuilder(b => b.ConfigureTestServices(services =>
             services.AddSingleton<TimeProvider>(new FixedClock(DateTimeOffset.Parse(utcNow, null)))));
-        using var client = factory.CreateClient();
+        using var client = await app.AdminClientAsync(factory);
 
         var week = await client.GetFromJsonAsync<Timetable>("/api/timetable", ApiFixture.Json);
 

@@ -1,0 +1,13 @@
+@page "/denied"
+@attribute [Authorize(Policy = StaffClaims.StaffPolicy)]
+
+<PageTitle>Not for this account &middot; tuisyen</PageTitle>
+
+<section class="card">
+    <h1>Not for this account</h1>
+    <AuthorizeView>
+        <p class="sub">Signed in as <strong>@context.User.FindFirst(StaffClaims.DisplayName)?.Value</strong>.
+            The screens here are for the front desk (admin accounts). Teacher screens for your own classes are coming next;
+            until then teachers use the API (<code>/api/classes</code>, attendance) for their own classes.</p>
+    </AuthorizeView>
+</section>

@@ -4,11 +4,13 @@ using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Tuisyen.Api;
 using Tuisyen.Api.Catalog;
 using Tuisyen.Api.Classes;
 using Tuisyen.Api.Data;
+using Tuisyen.Api.Staff;
 
 namespace Tuisyen.Api.Tests;
 
@@ -40,7 +42,13 @@ public sealed class ApiFixture : IAsyncLifetime
 
     public WebApplicationFactory<Program> Factory => _factory ?? throw new InvalidOperationException("Not started");
 
+    /// <summary>Signed in as the fixture's admin, with the antiforgery header set.</summary>
     public HttpClient Client { get; private set; } = null!;
+
+    public const string AdminUserName = "test.admin";
+
+    /// <summary>Made up per run; never stored anywhere but this test database.</summary>
+    public string AdminPassword { get; } = $"pw-{Guid.NewGuid():N}";
 
     public async ValueTask InitializeAsync()
     {
@@ -58,8 +66,48 @@ public sealed class ApiFixture : IAsyncLifetime
             b.UseSetting("Database:MigrateOnStartup", "true");
             b.UseSetting("Seed:Demo", "false");
             b.UseSetting("Offers:SweepSeconds", "0"); // tests move offers on explicitly
+            b.UseSetting("SignIn:SessionHours", "9600"); // test clocks jump weeks ahead; expiry has its own test
         });
-        Client = _factory.CreateClient();
+        await CreateAccountAsync(_factory, AdminUserName, AdminPassword, StaffRole.Admin, null);
+        Client = await SignedInClientAsync(_factory, AdminUserName, AdminPassword);
+    }
+
+    /// <summary>A client of <paramref name="factory"/> (e.g. one with a test clock) signed in as the fixture's admin.</summary>
+    public Task<HttpClient> AdminClientAsync(WebApplicationFactory<Program> factory) =>
+        SignedInClientAsync(factory, AdminUserName, AdminPassword);
+
+    public static async Task<StaffUser> CreateAccountAsync(WebApplicationFactory<Program> factory, string userName, string password, StaffRole role, int? teacherId)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        await using var scope = factory.Services.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<StaffAccounts>().CreateAsync(userName, userName, password, role, teacherId, default);
+    }
+
+    /// <summary>A new client that fetched an antiforgery token, signed in through the API and carries the signed-in token.</summary>
+    public static async Task<HttpClient> SignedInClientAsync(WebApplicationFactory<Program> factory, string userName, string password)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        var client = factory.CreateClient();
+        await UseCsrfAsync(client);
+        using var res = await client.PostAsJsonAsync("/api/auth/sign-in", new SignInInput(userName, password), Json);
+        if (!res.IsSuccessStatusCode)
+        {
+            throw new HttpRequestException($"sign-in {userName} -> {(int)res.StatusCode}: {await res.Content.ReadAsStringAsync()}");
+        }
+
+        var signedIn = (await res.Content.ReadFromJsonAsync<SignedIn>(Json))!;
+        client.DefaultRequestHeaders.Remove(StaffAuthSetup.CsrfHeader);
+        client.DefaultRequestHeaders.Add(StaffAuthSetup.CsrfHeader, signedIn.Csrf.Token);
+        return client;
+    }
+
+    /// <summary>Fetches an antiforgery token for whoever the client is now and sends it from then on.</summary>
+    public static async Task UseCsrfAsync(HttpClient client)
+    {
+        ArgumentNullException.ThrowIfNull(client);
+        var token = (await client.GetFromJsonAsync<CsrfToken>("/api/auth/csrf", Json))!;
+        client.DefaultRequestHeaders.Remove(StaffAuthSetup.CsrfHeader);
+        client.DefaultRequestHeaders.Add(StaffAuthSetup.CsrfHeader, token.Token);
     }
 
     public async ValueTask DisposeAsync()

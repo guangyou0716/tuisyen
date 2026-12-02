@@ -20,6 +20,8 @@ public sealed class SessionKit : IDisposable
     public static readonly DateOnly Jan27 = new(2027, 1, 27);
 
     private readonly WebApplicationFactory<Program> _factory;
+
+    public WebApplicationFactory<Program> Factory => _factory;
     private int _slot = -1;
 
     private SessionKit(WebApplicationFactory<Program> factory, MovableClock clock, EnrolmentKit kit)
@@ -43,7 +45,7 @@ public sealed class SessionKit : IDisposable
         var clock = new MovableClock(Start);
         var factory = EnrolmentKit.WithClock(app, clock);
         var setup = await app.NewSetupAsync(seats: 40);
-        return new SessionKit(factory, clock, new EnrolmentKit(factory.CreateClient(), setup));
+        return new SessionKit(factory, clock, new EnrolmentKit(await app.AdminClientAsync(factory), setup));
     }
 
     /// <summary>A class with its own half hour, in the second room with the second teacher, at the kit's level unless told.</summary>
