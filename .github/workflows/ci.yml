@@ -51,3 +51,15 @@ jobs:
         run: dotnet ef migrations has-pending-model-changes -p src/Tuisyen.Api --no-build --configuration Release
       - name: Test
         run: dotnet test Tuisyen.slnx --no-build -c Release --logger "console;verbosity=normal"
+      - name: Server publish carries no browser-demo code or password
+        run: |
+          dotnet publish src/Tuisyen.Api -c Release --no-restore -o artifacts/api
+          if grep -rlaE 'demo-tuisyen|Tuisyen\.Demo|DemoCentre' artifacts/api; then
+            echo "::error::the server publish contains browser-demo files or text"; exit 1
+          fi
+          test -f artifacts/api/Tuisyen.Api.dll
+      - name: Browser demo publishes
+        run: |
+          dotnet publish src/Tuisyen.Demo -c Release --no-restore -o artifacts/demo
+          test -f artifacts/demo/wwwroot/index.html
+          ls artifacts/demo/wwwroot/_framework/Tuisyen.Demo.*.wasm artifacts/demo/wwwroot/_framework/Tuisyen.Core.*.wasm

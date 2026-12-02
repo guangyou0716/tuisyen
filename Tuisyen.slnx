@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/Tuisyen.Api/Tuisyen.Api.csproj" />
     <Project Path="src/Tuisyen.Core/Tuisyen.Core.csproj" />
+    <Project Path="src/Tuisyen.Demo/Tuisyen.Demo.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Tuisyen.Api.Tests/Tuisyen.Api.Tests.csproj" />

@@ -1,0 +1,71 @@
+@* One make-up credit: its state, and for the front desk, booking into a session or cancelling the booking. *@
+@inject DemoCentre Centre
+
+<div class="creditline">
+    <span class="@($"credit {Credit.State.ToString().ToLowerInvariant()}")">
+        @switch (Credit.State)
+        {
+            case CreditState.Open:
+                <text>Make-up credit open until @Fmt.D(Credit.Credit.ExpiresOn, "d MMM")</text>
+                break;
+            case CreditState.Booked:
+                <text>Make-up booked: @Credit.Booking</text>
+                break;
+            case CreditState.Void:
+                <text>Credit cancelled (absence corrected)</text>
+                break;
+            default:
+                <text>Credit ran out on @Fmt.D(Credit.Credit.ExpiresOn, "d MMM")</text>
+                break;
+        }
+    </span>
+    @if (Centre.IsAdmin && Credit.State == CreditState.Open)
+    {
+        <button type="button" class="btn ghost small" aria-expanded="@open" @onclick="() => open = !open">@(open ? "Close" : "Book make-up")</button>
+    }
+    @if (Centre.IsAdmin && Credit.State == CreditState.Booked)
+    {
+        <button type="button" class="btn ghost small" @onclick="Cancel">Cancel make-up</button>
+    }
+</div>
+@if (error is not null)
+{
+    <p class="notice bad" role="alert">@error</p>
+}
+@if (open && Credit.State == CreditState.Open)
+{
+    var options = Centre.Choices(Credit.Credit.Id);
+    <div class="choices">
+        <p class="sub">Same subject and level, a free seat, before the credit runs out:</p>
+        @if (options.Count == 0)
+        {
+            <p class="hint">No session has a free seat before the credit runs out.</p>
+        }
+        <ul class="optionlist">
+            @foreach (var o in options)
+            {
+                <li>
+                    <span><strong>@o.Class.Name</strong> &middot; @Fmt.D(o.Date, "ddd d MMM") @Fmt.T(o.Class.Start)&ndash;@Fmt.T(o.Class.End)
+                        <span class="hint">@o.Teacher &middot; @o.Room &middot; @o.SeatsFree free</span></span>
+                    <button type="button" class="btn primary small" @onclick="() => Book(o)">Book</button>
+                </li>
+            }
+        </ul>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public CreditView Credit { get; set; } = null!;
+
+    private bool open;
+    private string? error;
+
+    private void Book(MakeUpOption o)
+    {
+        var outcome = Centre.Book(Credit.Credit.Id, o.Class.Id, o.Date);
+        error = outcome.Error;
+        open = !outcome.Ok;
+    }
+
+    private void Cancel() => error = Centre.Cancel(Credit.Credit.Id).Error;
+}

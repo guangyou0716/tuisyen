@@ -1,0 +1,12 @@
+@if (Of.Problems.TryGetValue(For, out var list))
+{
+    @foreach (var p in list)
+    {
+        <span class="fielderror">@p</span>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public string For { get; set; } = "";
+    [Parameter, EditorRequired] public ClassCheck Of { get; set; } = null!;
+}

@@ -1,0 +1,138 @@
+@page "/classes/{Id:int}/attendance"
+@page "/classes/{Id:int}/attendance/{Date}"
+@inherits SignedIn
+
+<PageTitle>Attendance &middot; tuisyen demo</PageTitle>
+
+@if (Allowed)
+{
+    var cls = Centre.Class(Id);
+    if (cls is null || !Centre.MaySee(cls))
+    {
+        <h1>Not your class</h1>
+        <p class="sub">This class does not exist, or it is another teacher's. <a href="/">Back to the timetable</a>.</p>
+    }
+    else
+    {
+        var dates = DemoCentre.SessionDates(cls);
+        var date = Fmt.ParseIso(Date) ?? dates.LastOrDefault(d => d <= DemoCentre.Today, dates.FirstOrDefault(cls.FirstSession));
+        var sheet = Centre.Sheet(cls.Id, date);
+        <div class="toolbar">
+            <div>
+                <h1>Attendance: @cls.Name</h1>
+                <p class="sub">@cls.Day @Fmt.T(cls.Start)&ndash;@Fmt.T(cls.End) &middot; @Centre.TeacherName(cls.TeacherId) &middot; @Centre.RoomName(cls.RoomId)</p>
+            </div>
+            <div class="weeknav">
+                <a class="btn ghost" href="@($"/classes/{cls.Id}/roster")">Roster</a>
+                <a class="btn ghost" href="/">&larr; Timetable</a>
+            </div>
+        </div>
+        if (sheet is null)
+        {
+            <p class="notice bad" role="alert">@cls.Name does not meet on @Fmt.D(date); it meets on @(cls.Day)s.</p>
+        }
+        else
+        {
+            <div class="sessionnav">
+                @if (sheet.Previous is { } p)
+                {
+                    <a class="btn ghost big" href="@Link(cls.Id, p)" aria-label="Previous session">&lsaquo;</a>
+                }
+                else
+                {
+                    <span class="btn ghost big" aria-hidden="true">&lsaquo;</span>
+                }
+                <label class="datepick"><span class="visually-hidden">Session date</span>
+                    <select value="@Fmt.Iso(date)" @onchange="e => Nav.NavigateTo(Link(cls.Id, Fmt.ParseIso(e.Value?.ToString()) ?? date))">
+                        @foreach (var d in dates)
+                        {
+                            <option value="@Fmt.Iso(d)">@Fmt.D(d)@(d == DemoCentre.Today ? " (today)" : d > DemoCentre.Today ? " (coming)" : "")</option>
+                        }
+                    </select>
+                </label>
+                @if (sheet.Next is { } n)
+                {
+                    <a class="btn ghost big" href="@Link(cls.Id, n)" aria-label="Next session">&rsaquo;</a>
+                }
+                else
+                {
+                    <span class="btn ghost big" aria-hidden="true">&rsaquo;</span>
+                }
+            </div>
+            @if (!sheet.CanMark)
+            {
+                <p class="notice info">This session is still to come: attendance can be taken on the day.</p>
+            }
+            @if (error is not null)
+            {
+                <p class="notice bad" role="alert">@error</p>
+            }
+            <div class="marksum card">
+                <span class="tally present"><strong>@sheet.Rows.Count(r => r.Mark == AttendanceMark.Present)</strong> present</span>
+                <span class="tally late"><strong>@sheet.Rows.Count(r => r.Mark == AttendanceMark.Late)</strong> late</span>
+                <span class="tally absent"><strong>@sheet.Rows.Count(r => r.Mark == AttendanceMark.Absent)</strong> absent</span>
+                <span class="tally muted"><strong>@sheet.Rows.Count(r => r.Mark is null)</strong> not marked</span>
+                @if (sheet.CanMark && sheet.Rows.Any(r => r.Mark is null))
+                {
+                    <button type="button" class="btn ghost" @onclick="() => RestPresent(sheet)">Mark the rest present</button>
+                }
+            </div>
+            @if (sheet.Rows.Count == 0)
+            {
+                <p class="empty">Nobody is enrolled in this class yet.</p>
+            }
+            <ul class="marklist">
+                @foreach (var r in sheet.Rows)
+                {
+                    <li class="@($"markrow {r.Mark?.ToString().ToLowerInvariant()}")">
+                        <span class="who">
+                            <strong>@r.Student.Name</strong>
+                            @if (r.IsMakeUp)
+                            {
+                                <span class="badge">Make-up guest</span>
+                            }
+                            @if (r.Credit is { } credit)
+                            {
+                                <CreditLine Credit="credit" />
+                            }
+                        </span>
+                        <span class="markbtns" role="group" aria-label="@($"Mark {r.Student.Name}")">
+                            @foreach (var m in Marks)
+                            {
+                                <button type="button" class="@($"markbtn {m.ToString().ToLowerInvariant()}")" aria-pressed="@(r.Mark == m ? "true" : "false")"
+                                        disabled="@(!sheet.CanMark)" @onclick="() => MarkOne(sheet, r.Student.Id, m)">@m</button>
+                            }
+                        </span>
+                    </li>
+                }
+            </ul>
+        }
+    }
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+    [Parameter] public string? Date { get; set; }
+
+    private static readonly AttendanceMark[] Marks = [AttendanceMark.Present, AttendanceMark.Late, AttendanceMark.Absent];
+    private string? error;
+
+    protected override void OnParametersSet() => error = null;
+
+    private static string Link(int id, DateOnly d) => $"/classes/{id}/attendance/{Fmt.Iso(d)}";
+
+    private void MarkOne(SessionSheet sheet, int studentId, AttendanceMark mark) =>
+        error = Centre.Mark(sheet.Class.Id, sheet.Date, studentId, mark).Error;
+
+    private void RestPresent(SessionSheet sheet)
+    {
+        foreach (var r in sheet.Rows.Where(r => r.Mark is null))
+        {
+            if (Centre.Mark(sheet.Class.Id, sheet.Date, r.Student.Id, AttendanceMark.Present).Error is { } e)
+            {
+                error = e;
+                return;
+            }
+        }
+    }
+}

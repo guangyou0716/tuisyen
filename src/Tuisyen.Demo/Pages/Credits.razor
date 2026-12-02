@@ -1,0 +1,35 @@
+@page "/credits"
+@inherits SignedIn
+
+<PageTitle>Make-up credits &middot; tuisyen demo</PageTitle>
+
+@if (Centre.User is not null && !Allowed)
+{
+    <FrontDeskOnly />
+}
+else if (Allowed)
+{
+    var credits = Centre.OpenCredits();
+    <div class="toolbar">
+        <div>
+            <h1>Make-up credits</h1>
+            <p class="sub">An absence earns one credit, valid for @DemoCentre.CreditDays days. Book it into a session of the same subject and level that has a free seat.</p>
+        </div>
+    </div>
+    @if (credits.Count == 0)
+    {
+        <p class="empty">No open or booked credits. Mark a student absent on an attendance sheet to earn one.</p>
+    }
+    <ul class="marklist">
+        @foreach (var c in credits)
+        {
+            <li class="markrow">
+                <span class="who">
+                    <strong>@c.Student</strong>
+                    <span class="meta">Missed @c.FromClass on @Fmt.D(c.Credit.AbsentOn, "ddd d MMM")</span>
+                    <CreditLine Credit="c" />
+                </span>
+            </li>
+        }
+    </ul>
+}

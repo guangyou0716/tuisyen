@@ -1,0 +1,94 @@
+@page "/"
+@inherits SignedIn
+@using Tuisyen.Api.Components
+
+<PageTitle>Timetable &middot; tuisyen demo</PageTitle>
+
+@if (Allowed)
+{
+    var weekStart = DemoCentre.WeekStart(Fmt.ParseIso(Week) ?? DemoCentre.Today);
+    var days = Enumerable.Range(0, 7).Select(i => weekStart.AddDays(i)).ToList();
+    var selected = Enum.TryParse<DayOfWeek>(Day, true, out var dd) && Enum.IsDefined(dd)
+        ? days.Single(d => d.DayOfWeek == dd)
+        : days.FirstOrDefault(d => d == DemoCentre.Today, days[0]);
+    var classes = Centre.ClassesOn(selected);
+    var grid = TimetableLayout.For(classes.Select(c => (c.Start, c.End)));
+    var rooms = Centre.State.Rooms.OrderBy(r => r.Name, StringComparer.Ordinal).ToList();
+
+    <div class="toolbar">
+        <div>
+            <h1>@(Centre.IsAdmin ? "Timetable" : "My timetable")</h1>
+            <p class="sub">Week of @Fmt.D(weekStart, "d MMM yyyy") &middot; @days.Sum(d => Centre.ClassesOn(d).Count) classes</p>
+        </div>
+        <div class="weeknav" aria-label="Change week">
+            <a class="btn ghost" href="@Link(weekStart.AddDays(-7), selected.DayOfWeek)">&larr; Previous</a>
+            <a class="btn ghost" href="/">This week</a>
+            <a class="btn ghost" href="@Link(weekStart.AddDays(7), selected.DayOfWeek)">Next &rarr;</a>
+            @if (Centre.IsAdmin)
+            {
+                <a class="btn primary" href="@($"/classes/new?day={selected.DayOfWeek}")">+ New class</a>
+            }
+        </div>
+    </div>
+
+    @if (Saved is { } savedId && Centre.Class(savedId) is { } saved)
+    {
+        <p class="notice ok" role="status">Saved <strong>@saved.Name</strong>, @saved.Day @Fmt.T(saved.Start)&ndash;@Fmt.T(saved.End).</p>
+    }
+
+    <nav class="daytabs" aria-label="Day">
+        @foreach (var d in days)
+        {
+            var n = Centre.ClassesOn(d).Count;
+            <a class="@(d == selected ? "tab active" : "tab")" href="@Link(weekStart, d.DayOfWeek)" aria-current="@(d == selected ? "page" : null)">
+                <span class="dname">@Fmt.D(d, "ddd")</span>
+                <span class="ddate">@Fmt.D(d, "d MMM")</span>
+                <span class="count" aria-label="@($"{n} classes")">@n</span>
+            </a>
+        }
+    </nav>
+
+    <section class="grid" aria-label="@($"Classes on {Fmt.D(selected, "dddd d MMMM")}")" style="--rooms: @rooms.Count; --rows: @grid.RowCount">
+        <div class="corner">@Fmt.D(selected, "ddd")</div>
+        @for (var i = 0; i < rooms.Count; i++)
+        {
+            var room = rooms[i];
+            <div class="roomhead" style="grid-column: @(i + 2)">
+                <span class="rname">@room.Name</span>
+                <span class="rseats">@room.Seats seats</span>
+                @if (Centre.IsAdmin)
+                {
+                    <a class="add" href="@($"/classes/new?day={selected.DayOfWeek}&room={room.Id}")" aria-label="@($"New class in {room.Name}")">+</a>
+                }
+            </div>
+        }
+        @foreach (var hour in grid.HourMarks())
+        {
+            <div class="hour" style="grid-row: @grid.GridRow(hour, hour.AddHours(1))">@Fmt.T(hour)</div>
+            <div class="hourline" style="grid-row: @grid.Line(hour); grid-column: 2 / span @rooms.Count"></div>
+        }
+        @foreach (var c in classes)
+        {
+            var col = rooms.FindIndex(r => r.Id == c.RoomId) + 2;
+            <a class="@($"block hue-{TimetableLayout.Hue(c.SubjectId)}{(c.Id == Saved ? " just-saved" : "")}")"
+               href="@(Centre.IsAdmin ? $"/classes/{c.Id}" : $"/classes/{c.Id}/attendance")"
+               style="grid-column: @col; grid-row: @grid.GridRow(c.Start, c.End)">
+                <span class="bname">@c.Name</span>
+                <span class="btime">@Fmt.T(c.Start)&ndash;@Fmt.T(c.End)</span>
+                <span class="bmeta">@Centre.TeacherName(c.TeacherId) &middot; @c.Capacity seats</span>
+            </a>
+        }
+    </section>
+    @if (classes.Count == 0)
+    {
+        <p class="empty">No classes on @Fmt.D(selected, "dddd d MMMM").</p>
+    }
+}
+
+@code {
+    [SupplyParameterFromQuery] public string? Week { get; set; }
+    [SupplyParameterFromQuery] public string? Day { get; set; }
+    [SupplyParameterFromQuery] public int? Saved { get; set; }
+
+    private static string Link(DateOnly weekStart, DayOfWeek day) => $"/?week={Fmt.Iso(weekStart)}&day={day}";
+}

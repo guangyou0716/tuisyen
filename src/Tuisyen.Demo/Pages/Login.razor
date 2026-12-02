@@ -1,0 +1,41 @@
+@page "/login"
+@inject DemoCentre Centre
+@inject NavigationManager Nav
+
+<PageTitle>Sign in &middot; tuisyen demo</PageTitle>
+
+<section class="signin">
+    <h1>Staff sign-in</h1>
+    <p class="sub">Demo accounts (public, demo only): front desk <code>admin</code>, teachers <code>aina</code> and
+        <code>boon</code>. Password for all: <code>@Seed.Password</code>.</p>
+    @if (failed)
+    {
+        <p class="notice bad" role="alert">Wrong user name or password.</p>
+    }
+    <form @onsubmit="Submit">
+        <label>User name <input @bind="userName" name="username" autocomplete="username" /></label>
+        <label>Password <input @bind="password" name="password" type="password" autocomplete="current-password" /></label>
+        <button type="submit" class="btn primary">Sign in</button>
+    </form>
+</section>
+
+@code {
+    [SupplyParameterFromQuery] public string? Next { get; set; }
+
+    private string userName = "";
+    private string password = "";
+    private bool failed;
+
+    private void Submit()
+    {
+        failed = !Centre.SignIn(userName, password);
+        password = "";
+        if (!failed)
+        {
+            // Local paths only, so a crafted link cannot send the visitor elsewhere.
+            var next = Next is { Length: > 0 } n && char.IsAsciiLetter(n[0]) && n.All(c => char.IsAsciiLetterOrDigit(c) || c is '/' or '-' or '?' or '=' or '&')
+                && !n.StartsWith("login", StringComparison.Ordinal) ? "/" + n : "/";
+            Nav.NavigateTo(next);
+        }
+    }
+}
