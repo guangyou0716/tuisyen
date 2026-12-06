@@ -38,48 +38,18 @@ public static class CatalogEndpoints
                 .Select(t => new NamedRef(t.Id, t.Name)).ToListAsync(ct)))
             .WithTags("Catalog");
 
-        app.MapPost("/api/teachers", async (NameInput input, TuisyenDb db, CancellationToken ct) =>
-        {
-            if (CleanName(input.Name, 80) is not { } name)
-            {
-                return NameProblem(80);
-            }
-
-            var teacher = new Teacher { Name = name };
-            db.Teachers.Add(teacher);
-            return await SaveUniqueAsync(db, $"There is already a teacher called {name}.", ct)
-                ?? TypedResults.Created($"/api/teachers/{teacher.Id}", new NamedRef(teacher.Id, teacher.Name));
-        }).WithTags("Catalog").RequireAuthorization(StaffClaims.AdminPolicy);
+        app.MapPost("/api/teachers", async (NameInput input, CatalogAdmin svc, CancellationToken ct) =>
+            ToResult(await svc.AddTeacherAsync(input.Name, ct), d => $"/api/teachers/{((NamedRef)d).Id}"))
+            .WithTags("Catalog").RequireAuthorization(StaffClaims.AdminPolicy);
 
         app.MapGet("/api/rooms", async (TuisyenDb db, CancellationToken ct) =>
             TypedResults.Ok(await db.Rooms.AsNoTracking().Where(r => r.IsActive).OrderBy(r => r.Name)
                 .Select(r => new RoomRef(r.Id, r.Name, r.Seats)).ToListAsync(ct)))
             .WithTags("Catalog");
 
-        app.MapPost("/api/rooms", async (RoomInput input, TuisyenDb db, CancellationToken ct) =>
-        {
-            var problems = new Dictionary<string, string[]>();
-            var name = CleanName(input.Name, 40);
-            if (name is null)
-            {
-                problems["name"] = ["Give the room a name of 1 to 40 characters."];
-            }
-
-            if (input.Seats is < 1 or > 500)
-            {
-                problems["seats"] = ["A room has 1 to 500 seats."];
-            }
-
-            if (problems.Count > 0)
-            {
-                return TypedResults.ValidationProblem(problems);
-            }
-
-            var room = new Room { Name = name!, Seats = input.Seats };
-            db.Rooms.Add(room);
-            return await SaveUniqueAsync(db, $"There is already a room called {name}.", ct)
-                ?? TypedResults.Created($"/api/rooms/{room.Id}", new RoomRef(room.Id, room.Name, room.Seats));
-        }).WithTags("Catalog").RequireAuthorization(StaffClaims.AdminPolicy);
+        app.MapPost("/api/rooms", async (RoomInput input, CatalogAdmin svc, CancellationToken ct) =>
+            ToResult(await svc.AddRoomAsync(new RoomEditInput(input.Name, input.Seats), ct), d => $"/api/rooms/{((RoomRef)d).Id}"))
+            .WithTags("Catalog").RequireAuthorization(StaffClaims.AdminPolicy);
 
         // Admin management: every teacher and room (retired ones too), editing, retiring and bringing back.
         var manage = app.MapGroup("/api").WithTags("Catalog").RequireAuthorization(StaffClaims.AdminPolicy);
@@ -109,8 +79,9 @@ public static class CatalogEndpoints
         return app;
     }
 
-    private static IResult ToResult(CatalogOutcome outcome) => outcome switch
+    private static IResult ToResult(CatalogOutcome outcome, Func<object, string>? created = null) => outcome switch
     {
+        CatalogOutcome.Done d when created is not null => TypedResults.Created(created(d.Item), d.Item),
         CatalogOutcome.Done d => TypedResults.Ok(d.Item),
         CatalogOutcome.NotFound => TypedResults.NotFound(),
         CatalogOutcome.Invalid i => TypedResults.ValidationProblem(i.Problems),

@@ -77,6 +77,33 @@ public sealed class CatalogAdmin(TuisyenDb db, ClassService classes, TimeProvide
             .ToListAsync(ct);
     }
 
+    public async Task<CatalogOutcome> AddTeacherAsync(string? rawName, CancellationToken ct)
+    {
+        if (Clean(rawName, TeacherNameMax) is not { } name)
+        {
+            return Problem("name", $"Give a name of 1 to {TeacherNameMax} characters.");
+        }
+
+        var teacher = new Teacher { Name = name };
+        db.Teachers.Add(teacher);
+        return await SaveUniqueAsync($"There is already a teacher called {name}.", ct)
+            ?? new CatalogOutcome.Done(new NamedRef(teacher.Id, teacher.Name));
+    }
+
+    public async Task<CatalogOutcome> AddRoomAsync(RoomEditInput input, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        if (CheckRoom(input, out var name) is { } invalid)
+        {
+            return invalid;
+        }
+
+        var room = new Room { Name = name, Seats = input.Seats };
+        db.Rooms.Add(room);
+        return await SaveUniqueAsync($"There is already a room called {name}.", ct)
+            ?? new CatalogOutcome.Done(new RoomRef(room.Id, room.Name, room.Seats));
+    }
+
     public async Task<CatalogOutcome> RenameTeacherAsync(int id, string? rawName, CancellationToken ct)
     {
         if (Clean(rawName, TeacherNameMax) is not { } name)
@@ -122,21 +149,9 @@ public sealed class CatalogAdmin(TuisyenDb db, ClassService classes, TimeProvide
     public async Task<CatalogOutcome> UpdateRoomAsync(int id, RoomEditInput input, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(input);
-        var problems = new Dictionary<string, string[]>();
-        var name = Clean(input.Name, RoomNameMax);
-        if (name is null)
+        if (CheckRoom(input, out var name) is { } invalid)
         {
-            problems["name"] = [$"Give the room a name of 1 to {RoomNameMax} characters."];
-        }
-
-        if (input.Seats is < 1 or > 500)
-        {
-            problems["seats"] = ["A room has 1 to 500 seats."];
-        }
-
-        if (problems.Count > 0)
-        {
-            return new CatalogOutcome.Invalid(problems);
+            return invalid;
         }
 
         await using var tx = await db.Database.BeginTransactionAsync(ct);
@@ -153,7 +168,7 @@ public sealed class CatalogAdmin(TuisyenDb db, ClassService classes, TimeProvide
             return Problem("seats", $"{largest.Name} still meets here with {largest.Capacity} seats; keep at least {largest.Capacity} or lower that class first.");
         }
 
-        room.Name = name!;
+        room.Name = name;
         room.Seats = input.Seats;
         if (await SaveUniqueAsync($"There is already a room called {name}.", ct) is { } duplicate)
         {
@@ -191,6 +206,24 @@ public sealed class CatalogAdmin(TuisyenDb db, ClassService classes, TimeProvide
         await q.Where(Runs(CentreClock.Today(clock))).OrderBy(c => c.Day).ThenBy(c => c.StartTime)
             .Select(c => new ComingClassRef(c.Id, c.Name, c.Day, c.StartTime, c.EndTime, c.Capacity, c.LastSession))
             .ToListAsync(ct);
+
+    /// <summary>Name and seats problems together, or null (then <paramref name="name"/> is the trimmed name).</summary>
+    private static CatalogOutcome.Invalid? CheckRoom(RoomEditInput input, out string name)
+    {
+        var problems = new Dictionary<string, string[]>();
+        name = Clean(input.Name, RoomNameMax) ?? "";
+        if (name.Length == 0)
+        {
+            problems["name"] = [$"Give the room a name of 1 to {RoomNameMax} characters."];
+        }
+
+        if (input.Seats is < 1 or > 500)
+        {
+            problems["seats"] = ["A room has 1 to 500 seats."];
+        }
+
+        return problems.Count > 0 ? new CatalogOutcome.Invalid(problems) : null;
+    }
 
     private static string Classes(int n) => n == 1 ? "1 class" : $"{n} classes";
 
