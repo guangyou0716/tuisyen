@@ -63,6 +63,7 @@ public sealed class DemoIsolationTests
             Assert.False(Contains(bytes, DemoPassword), $"{file.Name} contains the demo password");
             Assert.False(Contains(bytes, "Tuisyen.Demo"), $"{file.Name} mentions the demo assembly");
             Assert.False(Contains(bytes, "DemoCentre"), $"{file.Name} contains demo code");
+            Assert.False(Contains(bytes, "DemoAdmin"), $"{file.Name} contains demo admin code");
         }
     }
 

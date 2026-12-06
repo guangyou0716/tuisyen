@@ -7,7 +7,7 @@ namespace Tuisyen.Demo.Centre;
 public sealed class CentreState
 {
     /// <summary>Bumped when the shape changes; an older saved copy is replaced by a fresh seed.</summary>
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2; // 2: account ids + turned off, retired rooms
 
     public int Version { get; set; } = CurrentVersion;
     public int NextId { get; set; } = 1;
@@ -44,6 +44,7 @@ public sealed class RoomRow
     public int Id { get; set; }
     public string Name { get; set; } = "";
     public int Seats { get; set; }
+    public bool IsActive { get; set; } = true;
 }
 
 public sealed class ClassRow
@@ -129,10 +130,12 @@ public enum DemoRole
 /// <summary>A demo sign-in. The password is public (printed on the sign-in page), so nothing secret is kept.</summary>
 public sealed class AccountRow
 {
+    public int Id { get; set; }
     public string UserName { get; set; } = "";
     public string DisplayName { get; set; } = "";
     public DemoRole Role { get; set; }
     public int? TeacherId { get; set; }
+    public bool IsActive { get; set; } = true;
 }
 
 [JsonSourceGenerationOptions(UseStringEnumConverter = true)]

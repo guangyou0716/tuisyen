@@ -1,0 +1,12 @@
+@if (Of is not null && Of.TryGetValue(For, out var list))
+{
+    @foreach (var p in list)
+    {
+        <span class="fielderror">@p</span>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public string For { get; set; } = "";
+    [Parameter] public IReadOnlyDictionary<string, string[]>? Of { get; set; }
+}

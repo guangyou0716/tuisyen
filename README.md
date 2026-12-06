@@ -7,10 +7,11 @@ Save at the same moment.
 Built with **ASP.NET Core (.NET 10 LTS) minimal APIs, EF Core 10 and PostgreSQL 17**.
 All data in this repo is synthetic (made-up "Teacher Aina (demo)" style names, no phone numbers).
 
-> **Status: increment 6 – browser demo.** Classes, clash rules, a weekly timetable grid, a class
+> **Status: increment 7 – admin management.** Classes, clash rules, a weekly timetable grid, a class
 > form that checks for clashes as you type, students / guardians, enrolment with a waiting list and
-> timed seat offers, attendance with make-up credits, staff sign-in with admin / teacher roles, and
-> teacher screens for their own classes; plus a browser-only demo. Next: staff account management.
+> timed seat offers, attendance with make-up credits, staff sign-in with admin / teacher roles,
+> teacher screens for their own classes, admin screens for teachers, rooms and staff accounts; plus a
+> browser-only demo. Next: EN / BM / 简体中文.
 > See [Roadmap](#roadmap).
 
 ## Try it: browser-only demo
@@ -19,20 +20,23 @@ All data in this repo is synthetic (made-up "Teacher Aina (demo)" style names, n
 
 | Account | Who | Can do |
 | --- | --- | --- |
-| `admin` | front desk | timetable + new / edit class with the clash check, students and guardians, enrol / waiting list / offers, attendance, book and cancel make-ups |
+| `admin` | front desk | timetable + new / edit class with the clash check, students and guardians, enrol / waiting list / offers, attendance, book and cancel make-ups, teachers & rooms (rename, seats, retire / bring back), staff accounts (add a teacher's sign-in, reset a password, turn off / on) |
 | `aina` | Teacher Aina (demo) | own timetable and attendance for her own classes (Add Maths and Maths), nothing else |
 | `boon` | Teacher Boon (demo) | the same for his Physics / Chemistry classes |
 
 **What this demo is, honestly:** a Blazor WebAssembly build ([`src/Tuisyen.Demo`](src/Tuisyen.Demo)) that
 runs the **same rule code** as the server – [`Tuisyen.Core`](src/Tuisyen.Core) (`ClashChecker`,
-`SlotRules`, `WaitingList`, `MakeUp`) compiled to WebAssembly – against made-up data kept in your
+`SlotRules`, `WaitingList`, `MakeUp`, `AdminRules`, `SignInRules`) compiled to WebAssembly – against made-up data kept in your
 browser's `localStorage`. There is **no server, no PostgreSQL and no real security**: sign-in only
 picks a role, anyone can read or edit the saved copy, and *Reset demo* (top banner) puts the made-up
-centre back. Things the real server adds that the demo cannot show: the database constraints that
+centre back. On the Staff page, passwords you type are checked with the server's rules and then
+thrown away: every demo account, new ones too, signs in with `demo-tuisyen`. Things the real server adds that the demo cannot show: the database constraints that
 back up the clash rule, row locks that keep the last seat and each make-up credit race-safe, hashed
 passwords with lockout, antiforgery, and the background sweep that expires offers (the demo settles
 offers whenever a roster or sheet is opened). It is static files on Cloudflare (Worker
-`tuisyen-demo`, assets only, free plan); first load is about 3 MB.
+`tuisyen-demo`, assets only, free plan); first load is about 3 MB. The admin screens (*Teachers &
+rooms*, *Staff*) were added to the demo source in increment 7c; the live copy shows them from its next
+deploy.
 
 The real server build never contains the demo: `Tuisyen.Api` has no reference to `Tuisyen.Demo`,
 [`DemoIsolationTests`](tests/Tuisyen.Api.Tests/DemoIsolationTests.cs) check the server's build output and
@@ -47,7 +51,8 @@ serve `artifacts/demo/wwwroot` with any static server that falls back to `index.
 (`npx wrangler dev -c src/Tuisyen.Demo/wrangler.jsonc` does). Deploy:
 `npx wrangler deploy -c src/Tuisyen.Demo/wrangler.jsonc`. Real-browser check:
 `BASE=<url> node tools/demo-check.mjs` (sign-in, clash refusal, enrol + waiting list, teacher
-attendance, make-up booking, reset, zero console errors, phone width).
+attendance, make-up booking, retire refused while classes meet, room seat floor, add / turn off a
+sign-in, own password reset, reset, zero console errors, phone width).
 
 | Timetable (rooms × time, one tab per day) | Class form with the live clash check |
 | --- | --- |
@@ -392,6 +397,11 @@ dotnet test
   "Book make-up", and "Not your class" (no student names) for another teacher's class; the sign-in form returns only
   to local pages (`//evil.example`, `/\evil.example` and absolute URLs go to `/`); the sign-out form
   needs its antiforgery field; bootstrap admin + demo accounts on a fresh database.
+- `Tuisyen.Demo.Tests` (no browser, no database): the browser demo's admin rules on its seed with an
+  injected date – retire refused while a class meets (today's session counts; the next day it does
+  not), the room seat floor (rename not applied either), all field problems at once with nothing
+  written, one sign-in per teacher, self / last-admin refusals, typed passwords never stored, and the
+  saved `localStorage` shape round-tripping.
 - The `tools/ui-check*.mjs` scripts sign in through the real form first ([`tools/sign-in.mjs`](tools/sign-in.mjs));
   run the app with `Seed__DemoPassword` and pass the same value as `DEMO_PASSWORD`.
 - [`tools/ui-check-sign-in.mjs`](tools/ui-check-sign-in.mjs): a staff page while signed out → the
@@ -433,7 +443,7 @@ and all tests against PostgreSQL 17.
 src/Tuisyen.Core      rules: WeeklySlot, DateSpan, ClashChecker, SlotRules, WaitingList, MakeUp (no dependencies)
 src/Tuisyen.Api       minimal API, Blazor pages (Components/), EF Core model + migrations, demo seed
 src/Tuisyen.Demo      browser-only demo: Blazor WebAssembly, Tuisyen.Core rules, localStorage (never part of the server)
-tests/...             xUnit v3 tests for Core and Api (incl. DemoIsolationTests)
+tests/...             xUnit v3 tests for Core, Api (incl. DemoIsolationTests) and the demo's admin rules
 ```
 
 ## Roadmap
@@ -450,7 +460,8 @@ tests/...             xUnit v3 tests for Core and Api (incl. DemoIsolationTests)
 6. ✅ Browser-only demo (Blazor WebAssembly + Core rules + localStorage) on Cloudflare; a retired
    teacher's account no longer signs in.
 7. Admin management: ✅ API (7a) for editing / retiring teachers and rooms and for staff accounts
-   (add a teacher's sign-in, reset a password, turn off / on), and the Blazor screens (7b).
+   (add a teacher's sign-in, reset a password, turn off / on), the Blazor screens (7b), and the same
+   screens in the browser demo (7c).
 
 Out of scope: fees and payments, real SMS / WhatsApp / email sending, real student data.
 

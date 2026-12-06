@@ -13,6 +13,9 @@ public static class Seed
     /// <summary>Public demo password, shown on the sign-in page. Only this browser demo knows it.</summary>
     public const string Password = "demo-tuisyen";
 
+    /// <summary>Days a make-up credit stays valid (as on the server).</summary>
+    public const int CreditDays = 60;
+
     private static readonly string[] SubjectList =
         ["Mathematics", "Additional Mathematics", "Physics", "Chemistry", "Biology", "English", "Bahasa Melayu", "Sejarah"];
 
@@ -111,9 +114,9 @@ public static class Seed
 
         AddAttendance(s, classes["Form 4 Add Maths"], classes["Form 4 Add Maths (weekend)"], students, today);
 
-        s.Accounts.Add(new AccountRow { UserName = "admin", DisplayName = "Front desk (demo)", Role = DemoRole.Admin });
-        s.Accounts.Add(new AccountRow { UserName = "aina", DisplayName = teachers[0].Name, Role = DemoRole.Teacher, TeacherId = teachers[0].Id });
-        s.Accounts.Add(new AccountRow { UserName = "boon", DisplayName = teachers[1].Name, Role = DemoRole.Teacher, TeacherId = teachers[1].Id });
+        s.Accounts.Add(new AccountRow { Id = s.NewId(), UserName = "admin", DisplayName = "Front desk (demo)", Role = DemoRole.Admin });
+        s.Accounts.Add(new AccountRow { Id = s.NewId(), UserName = "aina", DisplayName = teachers[0].Name, Role = DemoRole.Teacher, TeacherId = teachers[0].Id });
+        s.Accounts.Add(new AccountRow { Id = s.NewId(), UserName = "boon", DisplayName = teachers[1].Name, Role = DemoRole.Teacher, TeacherId = teachers[1].Id });
         return s;
     }
 
@@ -139,7 +142,7 @@ public static class Seed
                 AttendanceId = row.Id,
                 FromClassId = weekday.Id,
                 AbsentOn = last,
-                ExpiresOn = last.AddDays(DemoCentre.CreditDays),
+                ExpiresOn = last.AddDays(CreditDays),
                 Status = booked ? CreditStatus.Booked : CreditStatus.Open,
                 BookedClassId = booked ? weekend.Id : null,
                 BookedOn = booked ? makeUpOn : null,

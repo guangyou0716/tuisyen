@@ -1,0 +1,260 @@
+@page "/manage"
+@inherits SignedIn
+
+<PageTitle>Teachers and rooms &middot; tuisyen demo</PageTitle>
+
+@if (Centre.User is not null && !Allowed)
+{
+    <FrontDeskOnly />
+}
+else if (Allowed)
+{
+    var teachers = Centre.AdminTeachers();
+    var rooms = Centre.AdminRooms();
+    <div class="toolbar">
+        <div>
+            <h1>Teachers and rooms</h1>
+            <p class="sub">@teachers.Count(t => t.Teacher.IsActive) teachers &middot; @rooms.Count(r => r.Room.IsActive) rooms in use. Retiring is only possible once no class still meets with them.</p>
+        </div>
+    </div>
+
+    @if (message is not null)
+    {
+        <div class="@(messageOk ? "notice ok" : "notice bad")" role="@(messageOk ? "status" : "alert")">
+            <p>@message</p>
+            @if (blocking.Count > 0)
+            {
+                <ul class="blocking">
+                    @foreach (var c in blocking)
+                    {
+                        <li><a href="@ClassLink(c.Id)">@c.Name</a> &middot; @c.Day @Fmt.T(c.Start)&ndash;@Fmt.T(c.End) &middot; @LastText(c.LastSession)</li>
+                    }
+                </ul>
+            }
+        </div>
+    }
+
+    <div class="managecols">
+        <section class="card" aria-labelledby="teachers-h">
+            <h2 id="teachers-h">Teachers</h2>
+            <ul class="people">
+                @foreach (var row in teachers)
+                {
+                    var t = row.Teacher;
+                    <li class="@RowClass(t.IsActive, TKey(t.Id))">
+                        @if (editing == TKey(t.Id))
+                        {
+                            <form class="inlineedit" @onsubmit="() => RenameTeacher(t.Id)" @onsubmit:preventDefault>
+                                <label>Name <input @bind="editName" maxlength="@DemoAdmin.TeacherNameMax" /></label>
+                                <Errors For="name" Of="problems" />
+                                <div class="rowactions">
+                                    <button type="submit" class="btn primary small">Save</button>
+                                    <button type="button" class="btn ghost small" @onclick="CancelEdit">Cancel</button>
+                                </div>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="who">
+                                <strong>@t.Name</strong>
+                                <span class="meta">
+                                    @if (!t.IsActive)
+                                    {
+                                        <span class="badge off">Retired</span>
+                                    }
+                                    @ClassCount(row.ComingClasses) &middot; @SignInText(row.AccountUserName)
+                                </span>
+                            </span>
+                            <div class="rowactions">
+                                <button class="btn ghost small" @onclick="() => StartEdit(t)">Rename</button>
+                                @if (t.IsActive)
+                                {
+                                    <button class="btn ghost small" @onclick="() => SetTeacher(row, false)">Retire</button>
+                                }
+                                else
+                                {
+                                    <button class="btn ghost small" @onclick="() => SetTeacher(row, true)">Bring back</button>
+                                }
+                            </div>
+                        }
+                    </li>
+                }
+            </ul>
+            <form class="addrow" @onsubmit="AddTeacher" @onsubmit:preventDefault>
+                <label>New teacher <input @bind="newTeacher" maxlength="@DemoAdmin.TeacherNameMax" placeholder="e.g. Teacher Farid (demo)" /></label>
+                <Errors For="name" Of="addTeacherProblems" />
+                <button type="submit" class="btn small">Add teacher</button>
+            </form>
+        </section>
+
+        <section class="card" aria-labelledby="rooms-h">
+            <h2 id="rooms-h">Rooms</h2>
+            <ul class="people">
+                @foreach (var row in rooms)
+                {
+                    var r = row.Room;
+                    <li class="@RowClass(r.IsActive, RKey(r.Id))">
+                        @if (editing == RKey(r.Id))
+                        {
+                            <form class="inlineedit" @onsubmit="() => SaveRoom(r.Id)" @onsubmit:preventDefault>
+                                <div class="pair">
+                                    <label>Name <input @bind="editName" maxlength="@DemoAdmin.RoomNameMax" /></label>
+                                    <label>Seats <input type="number" min="1" max="@DemoAdmin.SeatsMax" @bind="editSeats" /></label>
+                                </div>
+                                <Errors For="name" Of="problems" />
+                                <Errors For="seats" Of="problems" />
+                                @if (row.LargestComingClass > 0)
+                                {
+                                    <p class="hint">At least @row.LargestComingClass seats: the largest class that still meets here.</p>
+                                }
+                                <div class="rowactions">
+                                    <button type="submit" class="btn primary small">Save</button>
+                                    <button type="button" class="btn ghost small" @onclick="CancelEdit">Cancel</button>
+                                </div>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="who">
+                                <strong>@r.Name</strong>
+                                <span class="meta">
+                                    @if (!r.IsActive)
+                                    {
+                                        <span class="badge off">Retired</span>
+                                    }
+                                    @r.Seats seats &middot; @ClassCount(row.ComingClasses)
+                                </span>
+                            </span>
+                            <div class="rowactions">
+                                <button class="btn ghost small" @onclick="() => StartEdit(r)">Edit</button>
+                                @if (r.IsActive)
+                                {
+                                    <button class="btn ghost small" @onclick="() => SetRoom(r, false)">Retire</button>
+                                }
+                                else
+                                {
+                                    <button class="btn ghost small" @onclick="() => SetRoom(r, true)">Bring back</button>
+                                }
+                            </div>
+                        }
+                    </li>
+                }
+            </ul>
+            <form class="addrow" @onsubmit="AddRoom" @onsubmit:preventDefault>
+                <div class="pair">
+                    <label>New room <input @bind="newRoom" maxlength="@DemoAdmin.RoomNameMax" placeholder="e.g. Room D" /></label>
+                    <label>Seats <input type="number" min="1" max="@DemoAdmin.SeatsMax" @bind="newSeats" /></label>
+                </div>
+                <Errors For="name" Of="addRoomProblems" />
+                <Errors For="seats" Of="addRoomProblems" />
+                <button type="submit" class="btn small">Add room</button>
+            </form>
+        </section>
+    </div>
+}
+
+@code {
+    protected override bool AdminOnly => true;
+
+    private string? editing;
+    private string? editName;
+    private int editSeats;
+    private string? newTeacher;
+    private string? newRoom;
+    private int newSeats = 12;
+    private string? justChanged;
+    private IReadOnlyDictionary<string, string[]>? problems;
+    private IReadOnlyDictionary<string, string[]>? addTeacherProblems;
+    private IReadOnlyDictionary<string, string[]>? addRoomProblems;
+    private IReadOnlyList<ClassRow> blocking = [];
+    private string? message;
+    private bool messageOk;
+
+    private static string TKey(int id) => "t" + id;
+
+    private static string RKey(int id) => "r" + id;
+
+    private static string ClassLink(int id) => $"/classes/{id}";
+
+    private static string SignInText(string? userName) => userName is null ? "no sign-in" : $"signs in as {userName}";
+
+    private static string ClassCount(int n) => n switch { 0 => "no coming classes", 1 => "1 coming class", _ => $"{n} coming classes" };
+
+    private static string LastText(DateOnly? last) => last is { } d ? $"last session {Fmt.D(d, "d MMM yyyy")}" : "no end date";
+
+    private string? RowClass(bool active, string key) =>
+        string.Join(' ', new[] { active ? null : "retired", key == justChanged ? "just-added" : null }.Where(c => c is not null)) is { Length: > 0 } c ? c : null;
+
+    private void Say(bool ok, string text, IReadOnlyList<ClassRow>? classes = null) =>
+        (messageOk, message, blocking) = (ok, text, classes ?? []);
+
+    private void StartEdit(TeacherRow t) => (editing, editName, problems, message) = (TKey(t.Id), t.Name, null, null);
+
+    private void StartEdit(RoomRow r) => (editing, editName, editSeats, problems, message) = (RKey(r.Id), r.Name, r.Seats, null, null);
+
+    private void CancelEdit() => (editing, problems) = (null, null);
+
+    /// <summary>Shows what a change came to. Field problems go to <paramref name="invalid"/>; a refusal or a done message to the notice.</summary>
+    private bool Show(AdminOutcome o, Func<string> done, Action<IReadOnlyDictionary<string, string[]>> invalid, string key)
+    {
+        message = null;
+        blocking = [];
+        if (o.Problems.Count > 0)
+        {
+            invalid(o.Problems);
+            return false;
+        }
+
+        if (o.Refusal is { } why)
+        {
+            Say(false, why, o.Blocking);
+            return false;
+        }
+
+        Say(true, done());
+        (editing, problems, justChanged) = (null, null, key);
+        return true;
+    }
+
+    private void RenameTeacher(int id) =>
+        Show(Centre.RenameTeacher(id, editName), () => $"Renamed to {Centre.TeacherName(id)}.", p => problems = p, TKey(id));
+
+    private void SetTeacher(TeacherAdminRow row, bool active) =>
+        Show(Centre.SetTeacherActive(row.Teacher.Id, active), () => TeacherDone(row.Teacher.Name, row.AccountUserName, active),
+            p => Say(false, string.Join(" ", p.Values.SelectMany(v => v))), TKey(row.Teacher.Id));
+
+    private static string TeacherDone(string name, string? userName, bool active) => (active, userName) switch
+    {
+        (true, null) => $"{name} is back and can be given classes again.",
+        (true, { } u) => $"{name} is back; {u} can sign in again.",
+        (false, null) => $"{name} is retired and no longer offered for classes.",
+        (false, { } u) => $"{name} is retired and no longer offered for classes; {u} can no longer sign in.",
+    };
+
+    private void SaveRoom(int id) =>
+        Show(Centre.UpdateRoom(id, editName, editSeats), () => $"Saved {Centre.RoomName(id)} ({Centre.Room(id)?.Seats} seats).", p => problems = p, RKey(id));
+
+    private void SetRoom(RoomRow r, bool active) =>
+        Show(Centre.SetRoomActive(r.Id, active), () => active ? $"{r.Name} is back in the class form." : $"{r.Name} is retired and no longer offered for classes.",
+            p => Say(false, string.Join(" ", p.Values.SelectMany(v => v))), RKey(r.Id));
+
+    private void AddTeacher()
+    {
+        addTeacherProblems = null;
+        var o = Centre.AddTeacher(newTeacher);
+        if (Show(o, () => $"Added {Centre.TeacherName(o.Id ?? 0)}.", p => addTeacherProblems = p, TKey(o.Id ?? 0)))
+        {
+            newTeacher = null;
+        }
+    }
+
+    private void AddRoom()
+    {
+        addRoomProblems = null;
+        var o = Centre.AddRoom(newRoom, newSeats);
+        if (Show(o, () => $"Added {Centre.RoomName(o.Id ?? 0)} ({Centre.Room(o.Id ?? 0)?.Seats} seats).", p => addRoomProblems = p, RKey(o.Id ?? 0)))
+        {
+            newRoom = null;
+        }
+    }
+}
