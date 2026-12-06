@@ -48,6 +48,16 @@ public sealed partial class StaffAuthTests(ApiFixture app) : IClassFixture<ApiFi
         { "PUT", "/api/classes/1/sessions/2027-01-18/attendance/1" },
         { "POST", "/api/credits/1/book" },
         { "POST", "/api/auth/sign-out" },
+        { "GET", "/api/staff" },
+        { "POST", "/api/staff" },
+        { "POST", "/api/staff/1/password" },
+        { "POST", "/api/staff/1/disable" },
+        { "GET", "/api/manage/teachers" },
+        { "GET", "/api/manage/rooms" },
+        { "PUT", "/api/teachers/1" },
+        { "POST", "/api/teachers/1/retire" },
+        { "PUT", "/api/rooms/1" },
+        { "POST", "/api/rooms/1/unretire" },
     };
 
     [Theory]

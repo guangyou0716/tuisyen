@@ -81,8 +81,47 @@ public static class CatalogEndpoints
                 ?? TypedResults.Created($"/api/rooms/{room.Id}", new RoomRef(room.Id, room.Name, room.Seats));
         }).WithTags("Catalog").RequireAuthorization(StaffClaims.AdminPolicy);
 
+        // Admin management: every teacher and room (retired ones too), editing, retiring and bringing back.
+        var manage = app.MapGroup("/api").WithTags("Catalog").RequireAuthorization(StaffClaims.AdminPolicy);
+
+        manage.MapGet("/manage/teachers", async (CatalogAdmin svc, CancellationToken ct) => TypedResults.Ok(await svc.TeachersAsync(ct)));
+
+        manage.MapGet("/manage/rooms", async (CatalogAdmin svc, CancellationToken ct) => TypedResults.Ok(await svc.RoomsAsync(ct)));
+
+        manage.MapPut("/teachers/{id:int}", async (int id, NameInput input, CatalogAdmin svc, CancellationToken ct) =>
+            ToResult(await svc.RenameTeacherAsync(id, input.Name, ct)));
+
+        manage.MapPost("/teachers/{id:int}/retire", async (int id, CatalogAdmin svc, CancellationToken ct) =>
+            ToResult(await svc.SetTeacherActiveAsync(id, active: false, ct)));
+
+        manage.MapPost("/teachers/{id:int}/unretire", async (int id, CatalogAdmin svc, CancellationToken ct) =>
+            ToResult(await svc.SetTeacherActiveAsync(id, active: true, ct)));
+
+        manage.MapPut("/rooms/{id:int}", async (int id, RoomEditInput input, CatalogAdmin svc, CancellationToken ct) =>
+            ToResult(await svc.UpdateRoomAsync(id, input, ct)));
+
+        manage.MapPost("/rooms/{id:int}/retire", async (int id, CatalogAdmin svc, CancellationToken ct) =>
+            ToResult(await svc.SetRoomActiveAsync(id, active: false, ct)));
+
+        manage.MapPost("/rooms/{id:int}/unretire", async (int id, CatalogAdmin svc, CancellationToken ct) =>
+            ToResult(await svc.SetRoomActiveAsync(id, active: true, ct)));
+
         return app;
     }
+
+    private static IResult ToResult(CatalogOutcome outcome) => outcome switch
+    {
+        CatalogOutcome.Done d => TypedResults.Ok(d.Item),
+        CatalogOutcome.NotFound => TypedResults.NotFound(),
+        CatalogOutcome.Invalid i => TypedResults.ValidationProblem(i.Problems),
+        CatalogOutcome.Duplicate d => TypedResults.Problem(title: "Already exists", detail: d.Detail, statusCode: StatusCodes.Status409Conflict),
+        CatalogOutcome.StillScheduled s => TypedResults.Problem(
+            title: "Still has classes",
+            detail: s.Detail,
+            statusCode: StatusCodes.Status409Conflict,
+            extensions: new Dictionary<string, object?> { ["classes"] = s.Classes }),
+        _ => throw new InvalidOperationException($"Unhandled outcome {outcome}"),
+    };
 
     private static string? CleanName(string? raw, int max)
     {

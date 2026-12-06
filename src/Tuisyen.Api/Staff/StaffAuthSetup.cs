@@ -32,6 +32,7 @@ public static class StaffAuthSetup
         services.AddSingleton<IPasswordHasher<StaffUser>, PasswordHasher<StaffUser>>();
         services.AddScoped<StaffAccounts>();
         services.AddScoped<StaffAccess>();
+        services.AddScoped<StaffAdmin>();
         services.AddAntiforgery(o => o.HeaderName = CsrfHeader);
 
         services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
