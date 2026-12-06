@@ -53,7 +53,7 @@ public sealed record Outcome(string? Error)
 /// </summary>
 public sealed class DemoCentre(IJSRuntime js)
 {
-    public const int CreditDays = 60;
+    public const int CreditDays = Seed.CreditDays;
     public const int OfferHours = 48;
     private const string StoreKey = "tuisyen-demo-v1";
     private const string SessionKey = "tuisyen-demo-user";
@@ -103,9 +103,9 @@ public sealed class DemoCentre(IJSRuntime js)
         Changed?.Invoke();
     }
 
-    /// <summary>Same rule as the server: a teacher account only works while its teacher is active.</summary>
+    /// <summary>Same rules as the server: a turned-off account cannot sign in, and a teacher account only works while its teacher is active.</summary>
     private bool CanUse(AccountRow a) =>
-        a.Role == DemoRole.Admin || State.Teachers.Any(t => t.Id == a.TeacherId && t.IsActive);
+        a.IsActive && (a.Role == DemoRole.Admin || State.Teachers.Any(t => t.Id == a.TeacherId && t.IsActive));
 
     public void Reset()
     {
@@ -164,15 +164,24 @@ public sealed class DemoCentre(IJSRuntime js)
             Add("subjectId", "Pick a subject from the list.");
         }
 
-        if (State.Teachers.FirstOrDefault(t => t.Id == d.TeacherId) is not { IsActive: true })
+        var teacher = State.Teachers.FirstOrDefault(t => t.Id == d.TeacherId);
+        if (teacher is null)
         {
             Add("teacherId", "Pick a teacher from the list.");
+        }
+        else if (!teacher.IsActive)
+        {
+            Add("teacherId", $"{teacher.Name} is no longer teaching here.");
         }
 
         var room = Room(d.RoomId);
         if (room is null)
         {
             Add("roomId", "Pick a room from the list.");
+        }
+        else if (!room.IsActive)
+        {
+            Add("roomId", $"{room.Name} is not in use any more.");
         }
 
         if (d.Capacity < 1)
@@ -629,6 +638,45 @@ public sealed class DemoCentre(IJSRuntime js)
 
     private string BookingText(CreditRow c) =>
         $"{Class(c.BookedClassId ?? 0)?.Name} on {c.BookedOn?.ToString("ddd d MMM", CultureInfo.InvariantCulture)}";
+
+    // ---------- admin: teachers, rooms, staff accounts (rules in DemoAdmin, decisions from Tuisyen.Core) ----------
+
+    public IReadOnlyList<TeacherAdminRow> AdminTeachers() => DemoAdmin.Teachers(State, Today);
+
+    public IReadOnlyList<RoomAdminRow> AdminRooms() => DemoAdmin.Rooms(State, Today);
+
+    public IReadOnlyList<AccountAdminRow> AdminAccounts() => DemoAdmin.Accounts(State);
+
+    public AdminOutcome AddTeacher(string? name) => AdminChange(s => DemoAdmin.AddTeacher(s, name));
+
+    public AdminOutcome RenameTeacher(int id, string? name) => AdminChange(s => DemoAdmin.RenameTeacher(s, id, name));
+
+    public AdminOutcome SetTeacherActive(int id, bool active) => AdminChange(s => DemoAdmin.SetTeacherActive(s, Today, id, active));
+
+    public AdminOutcome AddRoom(string? name, int seats) => AdminChange(s => DemoAdmin.AddRoom(s, name, seats));
+
+    public AdminOutcome UpdateRoom(int id, string? name, int seats) => AdminChange(s => DemoAdmin.UpdateRoom(s, Today, id, name, seats));
+
+    public AdminOutcome SetRoomActive(int id, bool active) => AdminChange(s => DemoAdmin.SetRoomActive(s, Today, id, active));
+
+    public AdminOutcome CreateTeacherAccount(string? userName, string? displayName, string? password, int teacherId) =>
+        AdminChange(s => DemoAdmin.CreateTeacherAccount(s, userName, displayName, password, teacherId));
+
+    public AdminOutcome ResetPassword(int id, string? password) => AdminChange(s => DemoAdmin.ResetPassword(s, id, password));
+
+    public AdminOutcome SetAccountActive(int id, bool active) => AdminChange(s => DemoAdmin.SetAccountActive(s, User!.Id, id, active));
+
+    private AdminOutcome AdminChange(Func<CentreState, AdminOutcome> change)
+    {
+        RequireAdmin();
+        var outcome = change(State);
+        if (outcome.Ok)
+        {
+            Save();
+        }
+
+        return outcome;
+    }
 
     // ---------- storage ----------
 

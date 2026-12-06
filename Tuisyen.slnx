@@ -7,5 +7,6 @@
   <Folder Name="/tests/">
     <Project Path="tests/Tuisyen.Api.Tests/Tuisyen.Api.Tests.csproj" />
     <Project Path="tests/Tuisyen.Core.Tests/Tuisyen.Core.Tests.csproj" />
+    <Project Path="tests/Tuisyen.Demo.Tests/Tuisyen.Demo.Tests.csproj" />
   </Folder>
 </Solution>

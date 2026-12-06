@@ -7,7 +7,11 @@
 <section class="signin">
     <h1>Staff sign-in</h1>
     <p class="sub">Demo accounts (public, demo only): front desk <code>admin</code>, teachers <code>aina</code> and
-        <code>boon</code>. Password for all: <code>@Seed.Password</code>.</p>
+        <code>boon</code>. Password for all (also for sign-ins you add on the Staff page): <code>@Seed.Password</code>.</p>
+    @if (PasswordChanged == 1 && !failed)
+    {
+        <p class="notice ok" role="status">Password changed: sign in again. (In the demo the password stays <code>@Seed.Password</code>.)</p>
+    }
     @if (failed)
     {
         <p class="notice bad" role="alert">Wrong user name or password.</p>
@@ -21,6 +25,8 @@
 
 @code {
     [SupplyParameterFromQuery] public string? Next { get; set; }
+
+    [SupplyParameterFromQuery] public int? PasswordChanged { get; set; }
 
     private string userName = "";
     private string password = "";

@@ -13,7 +13,7 @@
         : days.FirstOrDefault(d => d == DemoCentre.Today, days[0]);
     var classes = Centre.ClassesOn(selected);
     var grid = TimetableLayout.For(classes.Select(c => (c.Start, c.End)));
-    var rooms = Centre.State.Rooms.OrderBy(r => r.Name, StringComparer.Ordinal).ToList();
+    var rooms = Centre.State.Rooms.Where(r => r.IsActive || classes.Any(c => c.RoomId == r.Id)).OrderBy(r => r.Name, StringComparer.Ordinal).ToList(); // retired rooms only while a shown class uses them
 
     <div class="toolbar">
         <div>

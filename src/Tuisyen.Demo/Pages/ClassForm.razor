@@ -64,7 +64,7 @@ else if (Allowed)
                 <label>Room
                     <select @bind="roomId" @bind:after="Recheck">
                         <option value="0">Choose&hellip;</option>
-                        @foreach (var r in Centre.State.Rooms.OrderBy(r => r.Name, StringComparer.Ordinal))
+                        @foreach (var r in Centre.State.Rooms.Where(r => r.IsActive).OrderBy(r => r.Name, StringComparer.Ordinal))
                         {
                             <option value="@r.Id">@r.Name (@r.Seats seats)</option>
                         }

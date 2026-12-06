@@ -137,6 +137,98 @@ try {
   log('make-up booked into a same-course session with a free seat');
   await shot('demo-makeup');
 
+  // Admin screens: teachers and rooms (retire refused while classes meet, seat floor), staff accounts.
+  await page.getByRole('link', { name: 'Teachers & rooms' }).click();
+  await heading('Teachers and rooms').waitFor();
+  const teacherRow = (name) => page.locator('section[aria-labelledby="teachers-h"] li', { hasText: name });
+  const roomRow = (name) => page.locator('section[aria-labelledby="rooms-h"] li', { hasText: name });
+  await teacherRow('Teacher Ezra (demo)').getByRole('button', { name: 'Retire' }).click();
+  await page.getByText('Teacher Ezra (demo) still teaches 2 classes. Give them another teacher or end them first.').waitFor();
+  await expect(page.locator('ul.blocking').getByRole('link', { name: 'Form 1 Bahasa Melayu' }).isVisible(), 'retire refused while classes still meet; blocking classes linked');
+  await expect(teacherRow('Teacher Ezra (demo)').getByRole('button', { name: 'Retire' }).isVisible(), 'refused teacher stays active');
+  await shot('demo-manage-refused');
+
+  await roomRow('Room C').getByRole('button', { name: 'Edit' }).click();
+  const editRoom = page.locator('section[aria-labelledby="rooms-h"] form.inlineedit');
+  await expect(editRoom.getByText('At least 8 seats: the largest class that still meets here.').isVisible(), 'room edit shows the seat floor');
+  await editRoom.getByLabel('Seats').fill('6');
+  await editRoom.getByRole('button', { name: 'Save' }).click();
+  await editRoom.getByText('Form 1 Bahasa Melayu still meets here with 8 seats; keep at least 8 or lower that class first.').waitFor();
+  log('seat cut below a class that still meets refused');
+  await editRoom.getByLabel('Seats').fill('10');
+  await editRoom.getByRole('button', { name: 'Save' }).click();
+  await page.getByText('Saved Room C (10 seats).').waitFor();
+  log('room seats raised');
+
+  await page.getByLabel('New teacher').fill('Teacher Farah (demo)');
+  await page.getByRole('button', { name: 'Add teacher' }).click();
+  await page.getByText('Added Teacher Farah (demo).').waitFor();
+  await teacherRow('Teacher Farah (demo)').getByRole('button', { name: 'Retire' }).click();
+  await page.getByText('Teacher Farah (demo) is retired and no longer offered for classes.').waitFor();
+  await expect(teacherRow('Teacher Farah (demo)').locator('.badge', { hasText: 'Retired' }).isVisible(), 'teacher without classes retired (badge)');
+  await teacherRow('Teacher Farah (demo)').getByRole('button', { name: 'Bring back' }).click();
+  await page.getByText('Teacher Farah (demo) is back and can be given classes again.').waitFor();
+  log('retired teacher brought back');
+
+  await page.getByLabel('New room').fill('Room D');
+  await page.locator('form.addrow').getByLabel('Seats').fill('10');
+  await page.getByRole('button', { name: 'Add room' }).click();
+  await page.getByText('Added Room D (10 seats).').waitFor();
+  await roomRow('Room D').getByRole('button', { name: 'Retire' }).click();
+  await page.getByText('Room D is retired and no longer offered for classes.').waitFor();
+  await page.getByRole('link', { name: 'New class', exact: true }).click();
+  await heading('New class').waitFor();
+  const roomOptions = await page.getByRole('combobox', { name: /^Room/ }).locator('option').allTextContents();
+  await expect(!roomOptions.some((o) => o.startsWith('Room D')) && roomOptions.some((o) => o.startsWith('Room C (10 seats)')), 'retired room left the class form; edited seats shown');
+
+  await page.getByRole('link', { name: 'Staff', exact: true }).click();
+  await heading('Staff accounts').waitFor();
+  const accountRow = (name) => page.locator('section[aria-labelledby="accounts-h"] li', { hasText: name });
+  const own = accountRow('(you)');
+  await expect(own.getByRole('button', { name: 'Reset password' }).isVisible().then(async (v) => v && (await own.getByRole('button', { name: 'Turn off' }).count()) === 0), 'own row: reset password, no turn off');
+  await page.getByRole('button', { name: 'Add sign-in' }).click();
+  await page.getByText('Pick a teacher from the list.').waitFor();
+  await expect(page.getByText('Use at least 10 characters.').isVisible(), 'empty sign-in form: every field problem shown at once');
+  await page.locator('aside select').selectOption({ label: 'Teacher Chandra (demo)' });
+  await expect(page.getByLabel('Name staff see').inputValue().then((v) => v === 'Teacher Chandra (demo)'), 'display name suggested from the teacher');
+  await page.getByLabel('User name').fill('chandra');
+  await page.getByLabel('First password').fill('chandra-demo-only');
+  await page.getByRole('button', { name: 'Add sign-in' }).click();
+  await page.getByText('Added sign-in chandra for Teacher Chandra (demo).').waitFor();
+  log('teacher sign-in added');
+  await accountRow('boon').getByRole('button', { name: 'Turn off' }).click();
+  await page.getByRole('button', { name: 'Yes, turn off boon' }).click();
+  await page.getByText('boon is turned off and can no longer sign in.').waitFor();
+  await expect(accountRow('boon').locator('.badge', { hasText: 'Turned off' }).isVisible(), 'account turned off (badge)');
+  await shot('demo-staff');
+  await signOut();
+  await signIn('boon');
+  await expect(page.getByText('Wrong user name or password.').isVisible(), 'turned-off account cannot sign in');
+  await signIn('chandra');
+  await heading('My timetable').waitFor();
+  log('new teacher sign-in works (demo password)');
+  for (const path of ['/manage', '/staff']) {
+    await page.goto(`${base}${path}`);
+    await heading('Front desk only').waitFor();
+  }
+  log('teacher kept out of the admin screens');
+  await signOut();
+  await signIn('admin');
+  await heading('Timetable').waitFor();
+  await page.getByRole('link', { name: 'Staff', exact: true }).click();
+  await accountRow('boon').getByRole('button', { name: 'Turn on' }).click();
+  await page.getByText('boon is turned on again.').waitFor();
+  await own.getByRole('button', { name: 'Reset password' }).click();
+  await own.getByLabel(/New password for admin/).fill('short');
+  await own.getByRole('button', { name: 'Set password' }).click();
+  await own.getByText('Use at least 10 characters.').waitFor();
+  await own.getByLabel(/New password for admin/).fill('admin-new-password');
+  await own.getByRole('button', { name: 'Set password' }).click();
+  await page.getByText(/Password changed: sign in again/).waitFor();
+  log('own password reset signs you out');
+  await signIn('admin');
+  await heading('Timetable').waitFor();
+
   // Reset puts the seed back.
   await page.getByRole('button', { name: 'Reset demo' }).click();
   await page.getByText(/Demo reset/).waitFor();
@@ -158,6 +250,23 @@ try {
   const overflow = await phone.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   if (out) await phone.screenshot({ path: `${out}/demo-attendance-phone.png`, fullPage: true });
   await expect(overflow <= 0, `phone 390 px: no sideways scroll (overflow ${overflow} px)`);
+
+  // Phone width: the admin screens fit and every nav link stays on screen.
+  const phoneAdmin = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  phoneAdmin.on('console', (m) => { if (m.type() === 'error') problems.push(`phone admin console: ${m.text()}`); });
+  await phoneAdmin.goto(`${base}/login`);
+  await phoneAdmin.getByLabel('User name').fill('admin');
+  await phoneAdmin.getByLabel('Password').fill(password);
+  await phoneAdmin.getByRole('button', { name: 'Sign in' }).click();
+  await phoneAdmin.getByRole('heading', { level: 1, name: 'Timetable' }).waitFor();
+  for (const [path, title] of [['/manage', 'Teachers and rooms'], ['/staff', 'Staff accounts']]) {
+    await phoneAdmin.goto(`${base}${path}`);
+    await phoneAdmin.getByRole('heading', { level: 1, name: title }).waitFor();
+    const over = await phoneAdmin.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    const offscreen = await phoneAdmin.evaluate(() => [...document.querySelectorAll('.topbar nav a')]
+      .filter((a) => { const r = a.getBoundingClientRect(); return r.left < 0 || r.right > window.innerWidth; }).length);
+    await expect(over <= 0 && offscreen === 0, `phone 390 px ${path}: no sideways scroll (overflow ${over} px), nav links on screen`);
+  }
 } catch (e) {
   problems.push(String(e.message ?? e));
   await page.screenshot({ path: '/tmp/tuisyen-demo-check-failure.png', fullPage: true }).catch(() => {});

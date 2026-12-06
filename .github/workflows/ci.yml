@@ -54,7 +54,7 @@ jobs:
       - name: Server publish carries no browser-demo code or password
         run: |
           dotnet publish src/Tuisyen.Api -c Release --no-restore -o artifacts/api
-          if grep -rlaE 'demo-tuisyen|Tuisyen\.Demo|DemoCentre' artifacts/api; then
+          if grep -rlaE 'demo-tuisyen|Tuisyen\.Demo|DemoCentre|DemoAdmin' artifacts/api; then
             echo "::error::the server publish contains browser-demo files or text"; exit 1
           fi
           test -f artifacts/api/Tuisyen.Api.dll
