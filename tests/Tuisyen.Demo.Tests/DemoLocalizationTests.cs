@@ -31,6 +31,7 @@ public sealed partial class DemoLocalizationTests
         "Layout/MainLayout.razor", "Pages/Login.razor", "Pages/Timetable.razor", "Pages/NotFound.razor", "Pages/Credits.razor",
         "Pages/Students.razor", "Pages/Roster.razor", "Pages/Attendance.razor", "Ui/CreditLine.razor", "Ui/FrontDeskOnly.razor",
         "Ui/Errors.razor", "Ui/FieldProblems.razor", "Centre/DemoCentre.cs", "Ui/Fmt.cs", "Ui/SignedIn.cs",
+        "Pages/ClassForm.razor", "Pages/Manage.razor", "Pages/Staff.razor", "Centre/DemoAdmin.cs",
     ];
 
     private static string FindRepoRoot()
@@ -342,6 +343,46 @@ public sealed partial class DemoLocalizationTests
         var chinese = In(DemoCultures.Chinese, () => CoreText.Localize(Words.L, english));
         Assert.All(malay, m => Assert.DoesNotContain(m, english));
         Assert.All(chinese, m => Assert.Contains(m, c => c is >= '\u4e00' and <= '\u9fff'));
+    }
+
+    [Fact]
+    public void Admin_rule_messages_follow_the_language_with_the_names_in_them()
+    {
+        var today = new DateOnly(2027, 1, 20);
+        string[] Messages()
+        {
+            var s = Seed.Build(today);
+            var ezra = s.Teachers.Single(t => t.Name == "Teacher Ezra (demo)");
+            var admin = s.Accounts.Single(a => a.UserName == "admin");
+            var lab = s.Rooms.Single(r => r.Name == "Science Lab");
+            var add = DemoAdmin.CreateTeacherAccount(s, "a b", "", "short", 9999);
+            var room = DemoAdmin.AddRoom(s, "", 0);
+            return
+            [
+                DemoAdmin.SetTeacherActive(s, today, ezra.Id, active: false).Refusal!,
+                DemoAdmin.SetRoomActive(s, today, lab.Id, active: false).Refusal!,
+                DemoAdmin.AddRoom(s, "Room B", 10).Refusal!,
+                DemoAdmin.SetAccountActive(s, admin.Id, admin.Id, false).Refusal!,
+                DemoAdmin.RenameTeacher(s, 9999, "X").Refusal!,
+                .. add.Problems.OrderBy(p => p.Key, StringComparer.Ordinal).SelectMany(p => p.Value),
+                .. room.Problems.OrderBy(p => p.Key, StringComparer.Ordinal).SelectMany(p => p.Value),
+            ];
+        }
+
+        var english = In(DemoCultures.English, Messages);
+        Assert.Contains("Teacher Ezra (demo) still teaches 2 classes. Give them another teacher or end them first.", english);
+        foreach (var code in new[] { DemoCultures.Malay, DemoCultures.Chinese })
+        {
+            var translated = In(code, Messages);
+            Assert.Equal(english.Length, translated.Length);
+            Assert.All(translated.Zip(english), p => Assert.NotEqual(p.Second, p.First));
+            Assert.Contains("Teacher Ezra (demo)", translated[0], StringComparison.Ordinal);
+            Assert.Contains("Science Lab", translated[1], StringComparison.Ordinal);
+            if (code == DemoCultures.Chinese)
+            {
+                Assert.All(translated, m => Assert.Contains(m, c => c is >= '\u4e00' and <= '\u9fff'));
+            }
+        }
     }
 
     [GeneratedRegex(@"\{\d+\}")]

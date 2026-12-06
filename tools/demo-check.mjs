@@ -271,10 +271,10 @@ try {
   // Each language: switch on the sign-in page, sign in, open every translated page at 1280 and 390 px. Checks: the
   // page language, no English UI words left, no sideways scroll, header controls on screen, an action answered in
   // that language, and the demo centre's saved data untouched by switching.
-  const english = /\b(Week of|This week|Previous|Next|seats?|classes|Waiting list|Enrolled|Offers|present|absent|late|not marked|Make-up|Search|Guardian|Add student|Timetable|Sign out|Reset demo|Browser-only|Staff sign-in|User name|Password|Attendance|Roster|credits?)\b/;
+  const english = /\b(Week of|This week|Previous|Next|seats?|classes|Waiting list|Enrolled|Offers|present|absent|late|not marked|Make-up|Search|Guardian|Add student|Timetable|Sign out|Reset demo|Browser-only|Staff sign-in|User name|Password|Attendance|Roster|credits?|Teachers|Rooms|Retire|Rename|Bring back|Add teacher|Add room|New class|Edit class|Save|Cancel|Accounts|Reset password|Turn off|Turn on|Subject|Level|Starts|Ends|First date|Fits|still teaches|Pick a teacher|Give a name|Front desk|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b/;
   const langs = [
-    { code: 'ms', button: 'BM', signIn: 'Log masuk kakitangan', timetable: 'Jadual waktu', students: 'Pelajar & penjaga', credits: 'Kredit kelas ganti', present: 'Hadir', joined: /telah menyertai senarai menunggu/, wrong: 'Nama pengguna atau kata laluan salah.', day: 'Isn' },
-    { code: 'zh-Hans', button: '中文', signIn: '员工登录', timetable: '课表', students: '学生与监护人', credits: '补课额度', present: '出席', joined: /已加入候补名单/, wrong: '用户名或密码错误。', day: '周一' },
+    { code: 'ms', button: 'BM', signIn: 'Log masuk kakitangan', timetable: 'Jadual waktu', students: 'Pelajar & penjaga', credits: 'Kredit kelas ganti', manage: 'Guru dan bilik', staff: 'Akaun kakitangan', newClass: 'Kelas baharu', present: 'Hadir', joined: /telah menyertai senarai menunggu/, wrong: 'Nama pengguna atau kata laluan salah.', day: 'Isn' },
+    { code: 'zh-Hans', button: '中文', signIn: '员工登录', timetable: '课表', students: '学生与监护人', credits: '补课额度', manage: '老师与教室', staff: '员工账号', newClass: '新增班级', present: '出席', joined: /已加入候补名单/, wrong: '用户名或密码错误。', day: '周一' },
   ];
   const watch = (p, label) => {
     p.on('console', (m) => { if (m.type() === 'error') problems.push(`${label} console: ${m.text()}`); });
@@ -288,7 +288,7 @@ try {
     await expect(over <= 0 && offscreen === 0, `${what}: no sideways scroll (overflow ${over} px), header controls on screen`);
   };
   const noEnglish = async (p, what) => {
-    const text = (await p.locator('body').innerText()).replace(/\(demo\)|Teacher \w+|Guardian \d+|Room [A-Z]|Science Lab|Form \d[^\n·,]*/g, '');
+    const text = (await p.locator('body').innerText()).replace(/\(demo\)|Front desk \(demo\)|Teacher \w+|Guardian \d+|Room [A-Z]|Science Lab|Form \d[^\n·,]*/g, '');
     const left = text.match(english);
     await expect(!left, `${what}: no English UI words left${left ? ` (found "${left[0]}")` : ''}`);
   };
@@ -323,6 +323,10 @@ try {
       ['/classes/9999/roster', null],
       [`${classLink}/roster`, null],
       [`${classLink}/attendance`, null],
+      [classLink, null],
+      ['/classes/new?day=Monday', lang.newClass],
+      ['/manage', lang.manage],
+      ['/staff', lang.staff],
     ];
     for (const [path, title] of pages) {
       await p.goto(`${base}${path}`);
@@ -361,6 +365,33 @@ try {
     await noEnglish(p, `${lang.code} make-up choices`);
     await p.goto(`${base}/not-found`);
     await noEnglish(p, `${lang.code} not-found page`);
+
+    // Admin screens answer in this language: a refused retire (names the classes), empty add forms, a clash.
+    await p.goto(`${base}/manage`);
+    await p.getByRole('heading', { level: 1, name: lang.manage }).waitFor();
+    await p.locator('li', { hasText: 'Teacher Ezra (demo)' }).locator('.rowactions button').nth(1).click();
+    await p.locator('.notice.bad .blocking li').first().waitFor();
+    await noEnglish(p, `${lang.code} manage: refused retire`);
+    await p.locator('form.addrow').nth(1).locator('input[type=number]').fill('12'); // empty name: refused by the demo's rule (min=1 would stop a 0 in the browser)
+    await p.locator('form.addrow').nth(1).locator('button[type=submit]').click();
+    await p.locator('form.addrow').nth(1).locator('.fielderror').first().waitFor();
+    await noEnglish(p, `${lang.code} manage: empty room form`);
+    await fits(p, `${lang.code} manage after messages 1280 px`);
+    await p.goto(`${base}/staff`);
+    await p.getByRole('heading', { level: 1, name: lang.staff }).waitFor();
+    await p.locator('aside button[type=submit]').click();
+    await noEnglish(p, `${lang.code} staff: empty sign-in form`);
+    await p.locator('.rowactions button').first().click();
+    await noEnglish(p, `${lang.code} staff: reset password form`);
+    await p.goto(`${base}/classes/new?day=Monday`);
+    await p.getByRole('heading', { level: 1, name: lang.newClass }).waitFor();
+    const formSelects = p.locator('form.form select');
+    await formSelects.nth(1).selectOption({ label: 'Teacher Aina (demo)' });
+    await p.locator('input[type=time]').first().fill('16:00');
+    await p.locator('input[type=time]').nth(1).fill('15:00');
+    await p.locator('input[type=time]').nth(1).dispatchEvent('change');
+    await noEnglish(p, `${lang.code} class form with problems`);
+    log(`${lang.code}: manage / staff / class form messages in this language`);
 
     // Phone width in this language, signed in as a teacher too.
     const phone8 = await ctx.newPage(); // a new tab: same stored language, signs in again (sessionStorage)

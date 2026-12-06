@@ -1,4 +1,6 @@
+using Tuisyen.Api.Localization;
 using Tuisyen.Core;
+using static Tuisyen.Demo.Localization.Words;
 
 namespace Tuisyen.Demo.Centre;
 
@@ -91,12 +93,12 @@ public static class DemoAdmin
         ArgumentNullException.ThrowIfNull(s);
         if (Clean(rawName, TeacherNameMax) is not { } name)
         {
-            return AdminOutcome.Invalid("name", $"Give a name of 1 to {TeacherNameMax} characters.");
+            return AdminOutcome.Invalid("name", L["Catalog.TeacherName", TeacherNameMax]);
         }
 
         if (s.Teachers.Any(t => t.Name == name))
         {
-            return AdminOutcome.Refused($"There is already a teacher called {name}.");
+            return AdminOutcome.Refused(L["Catalog.TeacherTaken", name]);
         }
 
         var teacher = new TeacherRow { Id = s.NewId(), Name = name };
@@ -109,7 +111,7 @@ public static class DemoAdmin
         ArgumentNullException.ThrowIfNull(s);
         if (Clean(rawName, TeacherNameMax) is not { } name)
         {
-            return AdminOutcome.Invalid("name", $"Give a name of 1 to {TeacherNameMax} characters.");
+            return AdminOutcome.Invalid("name", L["Catalog.TeacherName", TeacherNameMax]);
         }
 
         if (s.Teachers.FirstOrDefault(t => t.Id == id) is not { } teacher)
@@ -119,7 +121,7 @@ public static class DemoAdmin
 
         if (s.Teachers.Any(t => t.Id != id && t.Name == name))
         {
-            return AdminOutcome.Refused($"There is already a teacher called {name}.");
+            return AdminOutcome.Refused(L["Catalog.TeacherTaken", name]);
         }
 
         teacher.Name = name;
@@ -137,7 +139,7 @@ public static class DemoAdmin
 
         if (!active && Coming(s, today, c => c.TeacherId == id) is { Count: > 0 } coming)
         {
-            return AdminOutcome.Refused($"{teacher.Name} still teaches {Classes(coming.Count)}. Give them another teacher or end them first.", coming);
+            return AdminOutcome.Refused(L["Catalog.StillTeaches", teacher.Name, Classes(coming.Count)], coming);
         }
 
         teacher.IsActive = active;
@@ -156,7 +158,7 @@ public static class DemoAdmin
 
         if (s.Rooms.Any(r => r.Name == name))
         {
-            return AdminOutcome.Refused($"There is already a room called {name}.");
+            return AdminOutcome.Refused(L["Catalog.RoomTaken", name]);
         }
 
         var room = new RoomRow { Id = s.NewId(), Name = name, Seats = seats };
@@ -180,12 +182,12 @@ public static class DemoAdmin
 
         if (Coming(s, today, c => c.RoomId == id).OrderByDescending(c => c.Capacity).FirstOrDefault() is { } largest && largest.Capacity > seats)
         {
-            return AdminOutcome.Invalid("seats", $"{largest.Name} still meets here with {largest.Capacity} seats; keep at least {largest.Capacity} or lower that class first.");
+            return AdminOutcome.Invalid("seats", L["Catalog.SeatFloor", largest.Name, largest.Capacity]);
         }
 
         if (s.Rooms.Any(r => r.Id != id && r.Name == name))
         {
-            return AdminOutcome.Refused($"There is already a room called {name}.");
+            return AdminOutcome.Refused(L["Catalog.RoomTaken", name]);
         }
 
         room.Name = name;
@@ -205,7 +207,7 @@ public static class DemoAdmin
         if (!active && Coming(s, today, c => c.RoomId == id) is { Count: > 0 } coming)
         {
             return AdminOutcome.Refused(
-                $"{Classes(coming.Count)} still meet{(coming.Count == 1 ? "s" : "")} in {room.Name}. Move them to another room or end them first.", coming);
+                L[coming.Count == 1 ? "Catalog.StillMeetsIn.One" : "Catalog.StillMeetsIn.Many", room.Name, coming.Count], coming);
         }
 
         room.IsActive = active;
@@ -225,28 +227,28 @@ public static class DemoAdmin
         var userName = SignInRules.NormalizeUserName(rawUserName);
         if (AdminRules.CheckUserName(rawUserName) is { Count: > 0 } nameProblems)
         {
-            problems["userName"] = [.. nameProblems];
+            problems["userName"] = CoreText.Localize(L, nameProblems);
         }
 
         var displayName = rawDisplayName?.Trim() ?? "";
         if (displayName.Length is 0 or > AdminRules.DisplayNameMax)
         {
-            problems["displayName"] = [$"Give the name staff see, 1 to {AdminRules.DisplayNameMax} characters."];
+            problems["displayName"] = [L["StaffRule.DisplayName", AdminRules.DisplayNameMax]];
         }
 
         if (SignInRules.CheckPassword(password, userName) is { Count: > 0 } passwordProblems)
         {
-            problems["password"] = [.. passwordProblems];
+            problems["password"] = CoreText.Localize(L, passwordProblems);
         }
 
         var teacher = s.Teachers.FirstOrDefault(t => t.Id == teacherId);
         if (teacher is null)
         {
-            problems["teacherId"] = ["Pick a teacher from the list."];
+            problems["teacherId"] = [L["StaffRule.PickTeacher"]];
         }
         else if (!teacher.IsActive)
         {
-            problems["teacherId"] = [$"{teacher.Name} is retired; bring them back first."];
+            problems["teacherId"] = [L["StaffRule.TeacherRetired", teacher.Name]];
         }
 
         if (problems.Count > 0)
@@ -256,12 +258,12 @@ public static class DemoAdmin
 
         if (s.Accounts.FirstOrDefault(a => a.TeacherId == teacherId) is { } existing)
         {
-            return AdminOutcome.Refused($"{teacher!.Name} already signs in as {existing.UserName}; reset that password instead.");
+            return AdminOutcome.Refused(L["StaffRule.SignsInAs", teacher!.Name, existing.UserName]);
         }
 
         if (s.Accounts.Any(a => a.UserName == userName))
         {
-            return AdminOutcome.Refused($"The user name {userName} is taken.");
+            return AdminOutcome.Refused(L["StaffRule.UserNameTaken", userName]);
         }
 
         var account = new AccountRow { Id = s.NewId(), UserName = userName, DisplayName = displayName, Role = DemoRole.Teacher, TeacherId = teacherId };
@@ -279,7 +281,7 @@ public static class DemoAdmin
         }
 
         return SignInRules.CheckPassword(password, account.UserName) is { Count: > 0 } problems
-            ? AdminOutcome.Invalid(new() { ["password"] = [.. problems] })
+            ? AdminOutcome.Invalid(new() { ["password"] = CoreText.Localize(L, problems) })
             : AdminOutcome.Done(id);
     }
 
@@ -298,9 +300,9 @@ public static class DemoAdmin
             switch (AdminRules.CanDisable(actorId, id, account.Role == DemoRole.Admin && account.IsActive, activeAdmins))
             {
                 case DisableRefusal.Self:
-                    return AdminOutcome.Refused("You cannot turn off the account you are signed in with; ask another admin.");
+                    return AdminOutcome.Refused(L["StaffRule.NotSelf"]);
                 case DisableRefusal.LastAdmin:
-                    return AdminOutcome.Refused($"{account.UserName} is the only active admin; turn on another admin first.");
+                    return AdminOutcome.Refused(L["StaffRule.LastAdmin", account.UserName]);
             }
         }
 
@@ -308,7 +310,7 @@ public static class DemoAdmin
         return AdminOutcome.Done(id);
     }
 
-    private const string Gone = "That was removed meanwhile; the list is reloaded.";
+    private static string Gone => L["Manage.Gone"];
 
     private static AdminOutcome? CheckRoom(string? rawName, int seats, out string name)
     {
@@ -316,18 +318,18 @@ public static class DemoAdmin
         name = Clean(rawName, RoomNameMax) ?? "";
         if (name.Length == 0)
         {
-            problems["name"] = [$"Give the room a name of 1 to {RoomNameMax} characters."];
+            problems["name"] = [L["Catalog.RoomName", RoomNameMax]];
         }
 
         if (seats is < 1 or > SeatsMax)
         {
-            problems["seats"] = [$"A room has 1 to {SeatsMax} seats."];
+            problems["seats"] = [L["Catalog.RoomSeats", SeatsMax]];
         }
 
         return problems.Count > 0 ? AdminOutcome.Invalid(problems) : null;
     }
 
-    private static string Classes(int n) => n == 1 ? "1 class" : $"{n} classes";
+    private static string Classes(int n) => n == 1 ? L["Count.Class.One"] : L["Count.Class.Many", n];
 
     private static string? Clean(string? raw, int max)
     {
