@@ -13,6 +13,153 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Attendance.BadDate" xml:space="preserve">
+    <value>"{0}" is not a date (use YYYY-MM-DD).</value>
+  </data>
+  <data name="Attendance.Book" xml:space="preserve">
+    <value>Book</value>
+  </data>
+  <data name="Attendance.BookMakeUp" xml:space="preserve">
+    <value>Book make-up</value>
+  </data>
+  <data name="Attendance.Booked" xml:space="preserve">
+    <value>{0} is booked into {1} on {2}.</value>
+  </data>
+  <data name="Attendance.CancelMakeUp" xml:space="preserve">
+    <value>Cancel make-up</value>
+  </data>
+  <data name="Attendance.Cancelled" xml:space="preserve">
+    <value>{0}'s make-up was cancelled; the credit can be booked again.</value>
+  </data>
+  <data name="Attendance.ChoicesFor" xml:space="preserve">
+    <value>Make-up sessions for {0}</value>
+  </data>
+  <data name="Attendance.ChoicesUntil" xml:space="preserve">
+    <value>Same subject and level, free seats, until {0}:</value>
+  </data>
+  <data name="Attendance.Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Attendance.CreditBooked" xml:space="preserve">
+    <value>Make-up booked: {0}, {1}</value>
+  </data>
+  <data name="Attendance.CreditExpired" xml:space="preserve">
+    <value>Make-up credit expired {0}</value>
+  </data>
+  <data name="Attendance.CreditUntil" xml:space="preserve">
+    <value>Make-up credit until {0}</value>
+  </data>
+  <data name="Attendance.CreditUsed" xml:space="preserve">
+    <value>Make-up used: {0}, {1}</value>
+  </data>
+  <data name="Attendance.EnrolStudents" xml:space="preserve">
+    <value>Enrol students</value>
+  </data>
+  <data name="Attendance.Free.Many" xml:space="preserve">
+    <value>{0} seats free</value>
+  </data>
+  <data name="Attendance.Free.One" xml:space="preserve">
+    <value>1 seat free</value>
+  </data>
+  <data name="Attendance.GoLatest" xml:space="preserve">
+    <value>Go to the latest session</value>
+  </data>
+  <data name="Attendance.Gone" xml:space="preserve">
+    <value>That no longer exists. The sheet below is up to date.</value>
+  </data>
+  <data name="Attendance.Guests.Many" xml:space="preserve">
+    <value>{0} make-up guests</value>
+  </data>
+  <data name="Attendance.Guests.One" xml:space="preserve">
+    <value>1 make-up guest</value>
+  </data>
+  <data name="Attendance.Latest" xml:space="preserve">
+    <value>{0} (latest)</value>
+  </data>
+  <data name="Attendance.MakeUpBadge" xml:space="preserve">
+    <value>Make-up</value>
+  </data>
+  <data name="Attendance.MarkWho" xml:space="preserve">
+    <value>Mark {0}</value>
+  </data>
+  <data name="Attendance.MarkedAbsent" xml:space="preserve">
+    <value>{0}: absent.</value>
+  </data>
+  <data name="Attendance.MarkedAbsentCredit" xml:space="preserve">
+    <value>{0}: absent, a make-up credit is ready to book.</value>
+  </data>
+  <data name="Attendance.MarkedLate" xml:space="preserve">
+    <value>{0}: late.</value>
+  </data>
+  <data name="Attendance.MarkedPresent" xml:space="preserve">
+    <value>{0}: present.</value>
+  </data>
+  <data name="Attendance.NextSession" xml:space="preserve">
+    <value>Next session, {0}</value>
+  </data>
+  <data name="Attendance.NoChoices" xml:space="preserve">
+    <value>No session of the same subject and level has a free seat before the credit runs out ({0}).</value>
+  </data>
+  <data name="Attendance.NoSessions" xml:space="preserve">
+    <value>This class has no sessions yet.</value>
+  </data>
+  <data name="Attendance.NobodyEnrolled" xml:space="preserve">
+    <value>Nobody is enrolled in this class yet.</value>
+  </data>
+  <data name="Attendance.NotYet" xml:space="preserve">
+    <value>This session is on {0}. Attendance can be taken on the day; until then this shows who is coming.</value>
+  </data>
+  <data name="Attendance.NotYours" xml:space="preserve">
+    <value>Not your class: teachers see and mark only the classes they teach.</value>
+  </data>
+  <data name="Attendance.OptionFree" xml:space="preserve">
+    <value>{0} free</value>
+  </data>
+  <data name="Attendance.PageTitle" xml:space="preserve">
+    <value>Attendance {0}</value>
+  </data>
+  <data name="Attendance.PreviousSession" xml:space="preserve">
+    <value>Previous session, {0}</value>
+  </data>
+  <data name="Attendance.RestDone.Many" xml:space="preserve">
+    <value>{0} students marked present.</value>
+  </data>
+  <data name="Attendance.RestDone.One" xml:space="preserve">
+    <value>1 student marked present.</value>
+  </data>
+  <data name="Attendance.RestPresent" xml:space="preserve">
+    <value>Mark the rest present</value>
+  </data>
+  <data name="Attendance.RosterLink" xml:space="preserve">
+    <value>Roster</value>
+  </data>
+  <data name="Attendance.SessionDate" xml:space="preserve">
+    <value>Session date</value>
+  </data>
+  <data name="Attendance.SumAbsent" xml:space="preserve">
+    <value>{0} absent</value>
+  </data>
+  <data name="Attendance.SumLate" xml:space="preserve">
+    <value>{0} late</value>
+  </data>
+  <data name="Attendance.SumPresent" xml:space="preserve">
+    <value>{0} present</value>
+  </data>
+  <data name="Attendance.SumUnmarked" xml:space="preserve">
+    <value>{0} not marked</value>
+  </data>
+  <data name="Attendance.Summary" xml:space="preserve">
+    <value>Summary</value>
+  </data>
+  <data name="Attendance.Title" xml:space="preserve">
+    <value>Attendance</value>
+  </data>
+  <data name="Attendance.WentWrong" xml:space="preserve">
+    <value>Something went wrong. The sheet below is up to date.</value>
+  </data>
+  <data name="Attendance.YesCancel" xml:space="preserve">
+    <value>Yes, cancel booking</value>
+  </data>
   <data name="Auth.Throttled" xml:space="preserve">
     <value>Too many wrong sign-ins from this device; wait a few minutes and try again.</value>
   </data>
@@ -223,6 +370,51 @@
   <data name="Denied.Title" xml:space="preserve">
     <value>Not for this account</value>
   </data>
+  <data name="Enrol.AddedMeanwhile" xml:space="preserve">
+    <value>{0} was added to {1} just now by someone else.</value>
+  </data>
+  <data name="Enrol.Already.Enrolled" xml:space="preserve">
+    <value>{0} is already enrolled in {1}.</value>
+  </data>
+  <data name="Enrol.Already.Offered" xml:space="preserve">
+    <value>{0} is already holding an offer for {1}.</value>
+  </data>
+  <data name="Enrol.Already.Waiting" xml:space="preserve">
+    <value>{0} is already waiting for a seat in {1}.</value>
+  </data>
+  <data name="Enrol.AlreadyEnrolledIn" xml:space="preserve">
+    <value>Already enrolled in {0}.</value>
+  </data>
+  <data name="Enrol.CannotChange" xml:space="preserve">
+    <value>This place in {0} cannot change any more.</value>
+  </data>
+  <data name="Enrol.ClassEnded" xml:space="preserve">
+    <value>{0} ended on {1}; pick a class that is still running.</value>
+  </data>
+  <data name="Enrol.EndedDeclined" xml:space="preserve">
+    <value>The seat offer in {0} was declined; nothing more can change.</value>
+  </data>
+  <data name="Enrol.EndedWithdrawn" xml:space="preserve">
+    <value>This place in {0} was withdrawn; nothing more can change.</value>
+  </data>
+  <data name="Enrol.EnrolledNoOffer" xml:space="preserve">
+    <value>Already enrolled in {0}; there is no offer to answer.</value>
+  </data>
+  <data name="Enrol.OfferExpired" xml:space="preserve">
+    <value>The offer for a seat in {0} ran out before it was answered; the seat has moved on. Join the waiting list again if still interested.</value>
+  </data>
+  <data name="Enrol.PickStudent" xml:space="preserve">
+    <value>Pick a student from the list.</value>
+  </data>
+  <data name="Enrol.StillWaiting" xml:space="preserve">
+    <value>Still waiting for a seat in {0}; there is no offer to answer yet.</value>
+  </data>
+  <data name="Format.DayDate" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="Format.DayTime" xml:space="preserve">
+    <value>{0} {1}, {2}</value>
+  </data>
   <data name="Layout.DemoNote" xml:space="preserve">
     <value>Demo centre · synthetic data</value>
   </data>
@@ -255,6 +447,39 @@
   </data>
   <data name="Login.UserName" xml:space="preserve">
     <value>User name</value>
+  </data>
+  <data name="MakeUp.AfterExpiry" xml:space="preserve">
+    <value>The credit runs out on {0}; pick an earlier session.</value>
+  </data>
+  <data name="MakeUp.AlreadyBookedThere" xml:space="preserve">
+    <value>{0} is already booked into {1}.</value>
+  </data>
+  <data name="MakeUp.AlreadyInClass" xml:space="preserve">
+    <value>{0} has a seat in {1}; pick another class.</value>
+  </data>
+  <data name="MakeUp.CreditBooked" xml:space="preserve">
+    <value>This credit is already booked; cancel that booking first to move it.</value>
+  </data>
+  <data name="MakeUp.CreditExpired" xml:space="preserve">
+    <value>This credit ran out on {0}.</value>
+  </data>
+  <data name="MakeUp.CreditVoid" xml:space="preserve">
+    <value>This credit was cancelled because the absence was corrected.</value>
+  </data>
+  <data name="MakeUp.DifferentCourse" xml:space="preserve">
+    <value>{0} is not the same subject and level as {1}; a make-up must be the same course.</value>
+  </data>
+  <data name="MakeUp.Full" xml:space="preserve">
+    <value>{0} is full; pick another session.</value>
+  </data>
+  <data name="MakeUp.InThePast" xml:space="preserve">
+    <value>{0} is in the past.</value>
+  </data>
+  <data name="MakeUp.NotASession" xml:space="preserve">
+    <value>{0} does not meet on {1}.</value>
+  </data>
+  <data name="MakeUp.StudentInactive" xml:space="preserve">
+    <value>This student is no longer active.</value>
   </data>
   <data name="Manage.AddRoom" xml:space="preserve">
     <value>Add room</value>
@@ -364,6 +589,15 @@
   <data name="Manage.Title" xml:space="preserve">
     <value>Teachers and rooms</value>
   </data>
+  <data name="Mark.Absent" xml:space="preserve">
+    <value>Absent</value>
+  </data>
+  <data name="Mark.Late" xml:space="preserve">
+    <value>Late</value>
+  </data>
+  <data name="Mark.Present" xml:space="preserve">
+    <value>Present</value>
+  </data>
   <data name="Nav.Main" xml:space="preserve">
     <value>Main</value>
   </data>
@@ -384,6 +618,159 @@
   </data>
   <data name="Nav.Timetable" xml:space="preserve">
     <value>Timetable</value>
+  </data>
+  <data name="Roster.Accept" xml:space="preserve">
+    <value>Accept</value>
+  </data>
+  <data name="Roster.AnswerBy" xml:space="preserve">
+    <value>Answer by {0} ({1})</value>
+  </data>
+  <data name="Roster.AttendanceLink" xml:space="preserve">
+    <value>Attendance</value>
+  </data>
+  <data name="Roster.BackToTimetable" xml:space="preserve">
+    <value>Back to the timetable</value>
+  </data>
+  <data name="Roster.BackToYours" xml:space="preserve">
+    <value>Back to your timetable</value>
+  </data>
+  <data name="Roster.Class" xml:space="preserve">
+    <value>Class</value>
+  </data>
+  <data name="Roster.Decline" xml:space="preserve">
+    <value>Decline</value>
+  </data>
+  <data name="Roster.DoneAccepted" xml:space="preserve">
+    <value>{0} accepted the seat and is enrolled.</value>
+  </data>
+  <data name="Roster.DoneDeclined" xml:space="preserve">
+    <value>{0} declined; the seat goes to the next in the queue.</value>
+  </data>
+  <data name="Roster.DoneEnrolled" xml:space="preserve">
+    <value>{0} is enrolled.</value>
+  </data>
+  <data name="Roster.DoneRemoved" xml:space="preserve">
+    <value>{0} was taken off the waiting list.</value>
+  </data>
+  <data name="Roster.DoneWaiting" xml:space="preserve">
+    <value>The class is full: {0} joined the waiting list at position {1}.</value>
+  </data>
+  <data name="Roster.DoneWithdrew" xml:space="preserve">
+    <value>{0} withdrew; the seat goes to the next in the queue.</value>
+  </data>
+  <data name="Roster.DueNow" xml:space="preserve">
+    <value>due now</value>
+  </data>
+  <data name="Roster.Enrol" xml:space="preserve">
+    <value>Enrol</value>
+  </data>
+  <data name="Roster.EnrolHeading" xml:space="preserve">
+    <value>Enrol a student</value>
+  </data>
+  <data name="Roster.EnrolHint.Full" xml:space="preserve">
+    <value>The class is full: the student joins the waiting list at position {0}.</value>
+  </data>
+  <data name="Roster.EnrolHint.Many" xml:space="preserve">
+    <value>{0} seats free: the student gets one straight away.</value>
+  </data>
+  <data name="Roster.EnrolHint.One" xml:space="preserve">
+    <value>1 seat free: the student gets one straight away.</value>
+  </data>
+  <data name="Roster.Enrolled" xml:space="preserve">
+    <value>Enrolled</value>
+  </data>
+  <data name="Roster.EveryoneIn" xml:space="preserve">
+    <value>Every student is already in this class.</value>
+  </data>
+  <data name="Roster.Gone" xml:space="preserve">
+    <value>That place or class no longer exists. The list below is up to date.</value>
+  </data>
+  <data name="Roster.GuestSeats.Many" xml:space="preserve">
+    <value>{0} seats are kept for make-up guests on a coming session; new students get it once that session has passed.</value>
+  </data>
+  <data name="Roster.GuestSeats.One" xml:space="preserve">
+    <value>1 seat is kept for make-up guests on a coming session; new students get it once that session has passed.</value>
+  </data>
+  <data name="Roster.HoursLeft" xml:space="preserve">
+    <value>{0} h left</value>
+  </data>
+  <data name="Roster.Joined" xml:space="preserve">
+    <value>joined {0}</value>
+  </data>
+  <data name="Roster.MinutesLeft" xml:space="preserve">
+    <value>{0} min left</value>
+  </data>
+  <data name="Roster.NoOffers" xml:space="preserve">
+    <value>No open offers. When a seat frees up, the first student in the queue gets one for {0} hours.</value>
+  </data>
+  <data name="Roster.NobodyWaiting" xml:space="preserve">
+    <value>Nobody is waiting.</value>
+  </data>
+  <data name="Roster.NobodyYet" xml:space="preserve">
+    <value>Nobody yet.</value>
+  </data>
+  <data name="Roster.NotYours" xml:space="preserve">
+    <value>Not your class: teachers see only the classes they teach.</value>
+  </data>
+  <data name="Roster.Offers" xml:space="preserve">
+    <value>Seat offers</value>
+  </data>
+  <data name="Roster.PageTitle" xml:space="preserve">
+    <value>{0} roster</value>
+  </data>
+  <data name="Roster.Position" xml:space="preserve">
+    <value>Position {0}</value>
+  </data>
+  <data name="Roster.Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Roster.Seats" xml:space="preserve">
+    <value>Seats</value>
+  </data>
+  <data name="Roster.SeatsHeld" xml:space="preserve">
+    <value>{0} of {1} seats held</value>
+  </data>
+  <data name="Roster.Student" xml:space="preserve">
+    <value>Student</value>
+  </data>
+  <data name="Roster.StudentOption" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="Roster.StudentsLink" xml:space="preserve">
+    <value>Students and guardians →</value>
+  </data>
+  <data name="Roster.SumEnrolled" xml:space="preserve">
+    <value>{0} enrolled</value>
+  </data>
+  <data name="Roster.SumFree" xml:space="preserve">
+    <value>{0} free of {1}</value>
+  </data>
+  <data name="Roster.SumOffered.Many" xml:space="preserve">
+    <value>{0} seats on offer</value>
+  </data>
+  <data name="Roster.SumOffered.One" xml:space="preserve">
+    <value>{0} seat on offer</value>
+  </data>
+  <data name="Roster.SumWaiting" xml:space="preserve">
+    <value>{0} waiting</value>
+  </data>
+  <data name="Roster.TimetableLink" xml:space="preserve">
+    <value>← Timetable</value>
+  </data>
+  <data name="Roster.Waiting" xml:space="preserve">
+    <value>Waiting list</value>
+  </data>
+  <data name="Roster.WentWrong" xml:space="preserve">
+    <value>Something went wrong. The list below is up to date.</value>
+  </data>
+  <data name="Roster.Withdraw" xml:space="preserve">
+    <value>Withdraw</value>
+  </data>
+  <data name="Roster.YesRemove" xml:space="preserve">
+    <value>Yes, remove {0}</value>
+  </data>
+  <data name="Roster.YesWithdraw" xml:space="preserve">
+    <value>Yes, withdraw {0}</value>
   </data>
   <data name="Rule.DayRange" xml:space="preserve">
     <value>Day must be Monday to Sunday.</value>
@@ -423,6 +810,42 @@
   </data>
   <data name="Rule.UserNameStart" xml:space="preserve">
     <value>Start with a letter or a digit.</value>
+  </data>
+  <data name="Session.BookedMeanwhile" xml:space="preserve">
+    <value>This student was booked into that session just now with another credit.</value>
+  </data>
+  <data name="Session.ChangedMeanwhile" xml:space="preserve">
+    <value>This booking was changed by someone else a moment ago; reload and try again.</value>
+  </data>
+  <data name="Session.CreditBookedFor" xml:space="preserve">
+    <value>This absence's make-up credit is booked for {0}. Cancel that booking first, then correct the mark.</value>
+  </data>
+  <data name="Session.MakeUpHappened" xml:space="preserve">
+    <value>The make-up session on {0} has already been held or marked; it cannot be cancelled.</value>
+  </data>
+  <data name="Session.MarkedMeanwhile" xml:space="preserve">
+    <value>Someone else marked this student at the same moment; reload the sheet.</value>
+  </data>
+  <data name="Session.NotASession" xml:space="preserve">
+    <value>{0} does not meet on {1}; it meets on {2}s.</value>
+  </data>
+  <data name="Session.NotBooked" xml:space="preserve">
+    <value>This credit is not booked into a session, so there is nothing to cancel.</value>
+  </data>
+  <data name="Session.NotOnList" xml:space="preserve">
+    <value>This student is not on the list for {0} on {1}.</value>
+  </data>
+  <data name="Session.NotYet" xml:space="preserve">
+    <value>The session on {0} has not happened yet; attendance can be taken on the day.</value>
+  </data>
+  <data name="Session.PickClass" xml:space="preserve">
+    <value>Pick a class from the list.</value>
+  </data>
+  <data name="Session.PickMark" xml:space="preserve">
+    <value>Pick Present, Absent or Late.</value>
+  </data>
+  <data name="Session.When" xml:space="preserve">
+    <value>{0} on {1}</value>
   </data>
   <data name="Staff.Accounts" xml:space="preserve">
     <value>Accounts</value>
@@ -546,6 +969,84 @@
   </data>
   <data name="StaffRule.UserNameTaken" xml:space="preserve">
     <value>The user name {0} is taken.</value>
+  </data>
+  <data name="Student.Duplicate" xml:space="preserve">
+    <value>{0} already has a student called {1}.</value>
+  </data>
+  <data name="Student.GuardianNameRule" xml:space="preserve">
+    <value>Give the guardian's name in 1 to {0} characters.</value>
+  </data>
+  <data name="Student.LevelRule" xml:space="preserve">
+    <value>Give the school year (for example "Form 4") in 1 to {0} characters.</value>
+  </data>
+  <data name="Student.NameRule" xml:space="preserve">
+    <value>Give the student's name in 1 to {0} characters.</value>
+  </data>
+  <data name="Student.PhoneRule" xml:space="preserve">
+    <value>Write the phone number with digits only, e.g. 012-345 6789 or +60 12-345 6789 (or leave it empty).</value>
+  </data>
+  <data name="Student.PickGuardian" xml:space="preserve">
+    <value>Pick a guardian from the list (add the guardian first).</value>
+  </data>
+  <data name="Students.Add" xml:space="preserve">
+    <value>Add student</value>
+  </data>
+  <data name="Students.AddHeading" xml:space="preserve">
+    <value>Add a student</value>
+  </data>
+  <data name="Students.Added" xml:space="preserve">
+    <value>Added {0} ({1}), guardian {2}.</value>
+  </data>
+  <data name="Students.All" xml:space="preserve">
+    <value>All students</value>
+  </data>
+  <data name="Students.Guardian" xml:space="preserve">
+    <value>Guardian</value>
+  </data>
+  <data name="Students.GuardianFailed" xml:space="preserve">
+    <value>The guardian could not be added. Check the fields and try again.</value>
+  </data>
+  <data name="Students.GuardianNameExample" xml:space="preserve">
+    <value>e.g. Guardian Lim (demo)</value>
+  </data>
+  <data name="Students.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Students.NewGuardianName" xml:space="preserve">
+    <value>New guardian's name</value>
+  </data>
+  <data name="Students.NewGuardianOption" xml:space="preserve">
+    <value>New guardian…</value>
+  </data>
+  <data name="Students.NoMatch" xml:space="preserve">
+    <value>No student matches.</value>
+  </data>
+  <data name="Students.None" xml:space="preserve">
+    <value>No students yet. Add one on the right.</value>
+  </data>
+  <data name="Students.Phone" xml:space="preserve">
+    <value>Phone</value>
+  </data>
+  <data name="Students.SchoolYear" xml:space="preserve">
+    <value>School year</value>
+  </data>
+  <data name="Students.Search" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="Students.SearchHint" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Students.StudentName" xml:space="preserve">
+    <value>Student name</value>
+  </data>
+  <data name="Students.StudentNameExample" xml:space="preserve">
+    <value>e.g. Aiman (demo)</value>
+  </data>
+  <data name="Students.Summary" xml:space="preserve">
+    <value>{0} students · {1} guardians. Use made-up names only in this demo.</value>
+  </data>
+  <data name="Students.Title" xml:space="preserve">
+    <value>Students</value>
   </data>
   <data name="Timetable.ChangeWeek" xml:space="preserve">
     <value>Change week</value>

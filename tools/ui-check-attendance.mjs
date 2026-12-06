@@ -20,9 +20,12 @@ const api = async path => (await page.request.get(`${base}${path}`)).json();
 const classes = await api('/api/classes');
 const am = classes.find(c => c.name === 'Form 4 Add Maths');
 const sessions = await api(`/api/classes/${am.id}/sessions`);
-await page.goto(`${base}/classes/${am.id}/attendance`);
+// The seed marked the last session before today; on a Monday the latest session is today's (not marked yet).
+const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kuala_Lumpur' });
+const seeded = sessions.dates.filter(d => d < today).at(-1);
+await page.goto(`${base}/classes/${am.id}/attendance/${seeded}`);
 await circuit();
-console.log('date:', await page.locator('.datepick select').inputValue(), '(latest', sessions.latest + ')');
+console.log('date:', await page.locator('.datepick select').inputValue(), '(seeded', seeded + ', latest', sessions.latest + ')');
 console.log('summary:', await text('.marksum'));
 console.log('owen:', await text(`li.markrow:has-text("Owen") .credit`));
 await page.screenshot({ path: `${out}/attendance.png`, fullPage: true });
@@ -41,7 +44,7 @@ const alya = row('Alya');
 await alya.getByRole('button', { name: 'Absent' }).click();
 await alya.getByRole('button', { name: 'Present' }).click();
 await page.waitForTimeout(800);
-const sheet = await api(`/api/classes/${am.id}/sessions/${sessions.latest}`);
+const sheet = await api(`/api/classes/${am.id}/sessions/${seeded}`);
 const alyaRow = sheet.students.find(s => s.student.name.startsWith('Alya'));
 console.log('alya after two taps:', alyaRow.mark, '| credit:', alyaRow.credit?.state ?? 'none');
 
@@ -54,7 +57,7 @@ await page.getByText(/marked present\.$/).waitFor();
 console.log('previous:', await page.locator('.datepick select').inputValue(), '|', await text('.marksum'));
 
 // A coming session: shows who is coming, buttons off.
-const coming = sessions.dates.find(d => d > sessions.latest);
+const coming = sessions.dates.find(d => d > today);
 await page.goto(`${base}/classes/${am.id}/attendance/${coming}`);
 await circuit();
 console.log('coming:', coming, '|', await text('.notice.info'), '| enabled buttons:', await page.locator('.markbtn:enabled').count());
@@ -66,7 +69,7 @@ console.log('not a session:', await text('.notice.bad'));
 // Phone width
 const phone = await newSignedInPage(browser, base, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
 phone.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-await phone.goto(`${base}/classes/${am.id}/attendance/${sessions.latest}`);
+await phone.goto(`${base}/classes/${am.id}/attendance/${seeded}`);
 await phone.waitForTimeout(1500);
 await phone.screenshot({ path: `${out}/attendance-phone.png`, fullPage: false });
 

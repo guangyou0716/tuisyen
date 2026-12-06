@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Net;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Localization;
 
 namespace Tuisyen.Api.Localization;
 
@@ -28,6 +29,14 @@ public static class CentreFormat
 
     /// <summary>"Sunday 8 June" / "Ahad 8 Jun" / "6月8日星期日".</summary>
     public static string WeekdayDate(DateOnly d) => d.ToString(Chinese ? "M月d日dddd" : "dddd d MMMM", Culture);
+
+    /// <summary>"Wed 13 Jan, 16:00" / "Rab 13 Jan, 16:00" / "1月13日周三 16:00" (a Malaysia-time moment).</summary>
+    public static string DayTime(DateTime local, IStringLocalizer<Text> text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        var d = DateOnly.FromDateTime(local);
+        return text["Format.DayTime", DayShort(d), DayMonth(d), Time(TimeOnly.FromDateTime(local))];
+    }
 
     /// <summary>"Wednesday" / "Rabu" / "星期三".</summary>
     public static string Weekday(DayOfWeek day) => Culture.DateTimeFormat.GetDayName(day);

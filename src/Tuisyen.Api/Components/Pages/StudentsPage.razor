@@ -3,12 +3,12 @@
 @rendermode InteractiveServer
 @inject IServiceScopeFactory Scopes
 
-<PageTitle>Students &middot; tuisyen</PageTitle>
+<PageTitle>@L["Common.TitleSuffix", L["Students.Title"]]</PageTitle>
 
 <div class="toolbar">
     <div>
-        <h1>Students</h1>
-        <p class="sub">@students.Count students &middot; @guardians.Count guardians. Use made-up names only in this demo.</p>
+        <h1>@L["Students.Title"]</h1>
+        <p class="sub">@L["Students.Summary", students.Count, guardians.Count]</p>
     </div>
 </div>
 
@@ -19,18 +19,18 @@
 
 <div class="rosterlayout">
     <section class="card" aria-labelledby="list-h">
-        <h2 id="list-h">All students</h2>
-        <label class="search">Search
-            <input type="search" @bind="search" @bind:event="oninput" @bind:after="LoadAsync" placeholder="Name" />
+        <h2 id="list-h">@L["Students.All"]</h2>
+        <label class="search">@L["Students.Search"]
+            <input type="search" @bind="search" @bind:event="oninput" @bind:after="LoadAsync" placeholder="@L["Students.SearchHint"]" />
         </label>
         @if (students.Count == 0)
         {
-            <p class="sub">@(string.IsNullOrWhiteSpace(search) ? "No students yet. Add one on the right." : "No student matches.")</p>
+            <p class="sub">@(string.IsNullOrWhiteSpace(search) ? L["Students.None"] : L["Students.NoMatch"])</p>
         }
         else
         {
             <table class="list">
-                <thead><tr><th scope="col">Name</th><th scope="col">School year</th><th scope="col">Guardian</th></tr></thead>
+                <thead><tr><th scope="col">@L["Students.Name"]</th><th scope="col">@L["Students.SchoolYear"]</th><th scope="col">@L["Students.Guardian"]</th></tr></thead>
                 <tbody>
                     @foreach (var s in students)
                     {
@@ -42,19 +42,19 @@
     </section>
 
     <aside class="card enrolpanel" aria-labelledby="add-h">
-        <h2 id="add-h">Add a student</h2>
+        <h2 id="add-h">@L["Students.AddHeading"]</h2>
         <form class="form single" @onsubmit="AddAsync" @onsubmit:preventDefault>
-            <label>Student name
-                <input @bind="name" maxlength="@StudentService.NameMax" placeholder="e.g. Aiman (demo)" />
+            <label>@L["Students.StudentName"]
+                <input @bind="name" maxlength="@StudentService.NameMax" placeholder="@L["Students.StudentNameExample"]" />
                 <Errors For="name" Of="problems" />
             </label>
-            <label>School year
-                <input @bind="level" maxlength="@StudentService.SchoolLevelMax" placeholder="Form 4" />
+            <label>@L["Students.SchoolYear"]
+                <input @bind="level" maxlength="@StudentService.SchoolLevelMax" placeholder="@L["ClassForm.LevelExample"]" />
                 <Errors For="schoolLevel" Of="problems" />
             </label>
-            <label>Guardian
+            <label>@L["Students.Guardian"]
                 <select @bind="guardianId">
-                    <option value="0">New guardian&hellip;</option>
+                    <option value="0">@L["Students.NewGuardianOption"]</option>
                     @foreach (var g in guardians)
                     {
                         <option value="@g.Id">@g.Name</option>
@@ -64,16 +64,16 @@
             </label>
             @if (guardianId == 0)
             {
-                <label>New guardian's name
-                    <input @bind="guardianName" maxlength="@StudentService.NameMax" placeholder="e.g. Guardian Lim (demo)" />
+                <label>@L["Students.NewGuardianName"]
+                    <input @bind="guardianName" maxlength="@StudentService.NameMax" placeholder="@L["Students.GuardianNameExample"]" />
                     <Errors For="guardian.name" Of="problems" />
                 </label>
-                <label><span>Phone <span class="hint">(optional)</span></span>
+                <label><span>@L["Students.Phone"] <span class="hint">@L["ClassForm.Optional"]</span></span>
                     <input @bind="guardianPhone" inputmode="tel" maxlength="20" />
                     <Errors For="guardian.phone" Of="problems" />
                 </label>
             }
-            <button type="submit" class="btn primary" disabled="@busy">Add student</button>
+            <button type="submit" class="btn primary" disabled="@busy">@L["Students.Add"]</button>
         </form>
     </aside>
 </div>
@@ -124,8 +124,8 @@
             if (forGuardian == 0)
             {
                 // Check everything before creating the guardian, so a typo in the student does not leave a stray guardian.
-                var all = StudentService.CheckStudentFields(name, level);
-                foreach (var (k, v) in StudentService.CheckGuardianFields(guardianName, guardianPhone))
+                var all = svc.CheckStudentFields(name, level);
+                foreach (var (k, v) in svc.CheckGuardianFields(guardianName, guardianPhone))
                 {
                     all[$"guardian.{k}"] = v;
                 }
@@ -138,7 +138,7 @@
 
                 if (await svc.AddGuardianAsync(new GuardianInput(guardianName, guardianPhone), default) is not AddOutcome<GuardianView>.Added { Item: var g })
                 {
-                    (messageOk, message) = (false, "The guardian could not be added. Check the fields and try again.");
+                    (messageOk, message) = (false, L["Students.GuardianFailed"]);
                     return;
                 }
 
@@ -148,7 +148,7 @@
             switch (await svc.AddStudentAsync(new StudentInput(name, level, forGuardian), default))
             {
                 case AddOutcome<StudentView>.Added { Item: var s }:
-                    (messageOk, message, justAdded) = (true, $"Added {s.Name} ({s.SchoolLevel}), guardian {s.Guardian.Name}.", s.Id);
+                    (messageOk, message, justAdded) = (true, L["Students.Added", s.Name, s.SchoolLevel, s.Guardian.Name], s.Id);
                     (name, level, guardianId, guardianName, guardianPhone, search) = (null, null, 0, null, null, null);
                     break;
                 case AddOutcome<StudentView>.Invalid i:

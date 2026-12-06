@@ -2,8 +2,8 @@
 @if (Confirming == Place.Id)
 {
     <div class="rowactions">
-        <button class="btn danger small" disabled="@Busy" @onclick="OnConfirm">Yes, @Label.ToLowerInvariant() @Place.Student.Name</button>
-        <button class="btn ghost small" disabled="@Busy" @onclick="() => OnAsk.InvokeAsync(0)">Keep</button>
+        <button class="btn danger small" disabled="@Busy" @onclick="OnConfirm">@ConfirmLabel</button>
+        <button class="btn ghost small" disabled="@Busy" @onclick="() => OnAsk.InvokeAsync(0)">@L["Staff.Keep"]</button>
     </div>
 }
 else
@@ -17,7 +17,8 @@ else
     [Parameter, EditorRequired] public PlaceView Place { get; set; } = null!;
     [Parameter] public bool Busy { get; set; }
     [Parameter] public int? Confirming { get; set; }
-    [Parameter] public string Label { get; set; } = "Withdraw";
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public string ConfirmLabel { get; set; } = "";
     [Parameter] public EventCallback<int> OnAsk { get; set; }
     [Parameter] public EventCallback OnConfirm { get; set; }
 }

@@ -27,7 +27,7 @@ public sealed partial class LocalizationTests(ApiFixture app) : IClassFixture<Ap
     private static readonly string RepoRoot = FindRepoRoot();
 
     /// <summary>Same text in every language on purpose.</summary>
-    private static readonly HashSet<string> SameEverywhere = ["Common.TitleSuffix"];
+    private static readonly HashSet<string> SameEverywhere = ["Common.TitleSuffix", "Format.DayTime", "Format.DayDate", "Roster.StudentOption"];
 
     private static string FindRepoRoot()
     {

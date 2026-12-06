@@ -7,49 +7,49 @@
 @inject IServiceScopeFactory Scopes
 @inject NavigationManager Nav
 
-<PageTitle>Attendance @(sheet?.ClassName ?? "") &middot; tuisyen</PageTitle>
+<PageTitle>@L["Common.TitleSuffix", L["Attendance.PageTitle", sheet?.ClassName ?? ""]]</PageTitle>
 
 @if (problem is not null)
 {
-    <p class="notice bad" role="alert">@problem <a href="@(dates is null ? "/" : $"/classes/{Id}/attendance")">@(dates is null ? "Back to the timetable" : "Go to the latest session")</a></p>
+    <p class="notice bad" role="alert">@problem <a href="@(dates is null ? "/" : $"/classes/{Id}/attendance")">@(dates is null ? L["Roster.BackToTimetable"] : L["Attendance.GoLatest"])</a></p>
 }
 else if (sheet is null || dates is null)
 {
-    <p class="sub">Loading&hellip;</p>
+    <p class="sub">@L["Common.Loading"]</p>
 }
 else
 {
     <div class="toolbar">
         <div>
             <h1>@sheet.ClassName</h1>
-            <p class="sub">Attendance &middot; @sheet.Day @T(sheet.Start)&ndash;@T(sheet.End) &middot; @sheet.Level</p>
+            <p class="sub">@L["Attendance.Title"] &middot; @CentreFormat.Weekday(sheet.Day) @CentreFormat.Time(sheet.Start)&ndash;@CentreFormat.Time(sheet.End) &middot; @sheet.Level</p>
         </div>
         <div class="weeknav">
-            <a class="btn ghost" href="@($"/classes/{Id}/roster")">Roster</a>
+            <a class="btn ghost" href="@($"/classes/{Id}/roster")">@L["Attendance.RosterLink"]</a>
         </div>
     </div>
 
-    <nav class="sessionnav card" aria-label="Session date">
+    <nav class="sessionnav card" aria-label="@L["Attendance.SessionDate"]">
         @if (sheet.Previous is { } prev)
         {
-            <a class="btn ghost big" href="@Url(prev)" aria-label="@($"Previous session, {Long(prev)}")">&larr;</a>
+            <a class="btn ghost big" href="@Url(prev)" aria-label="@L["Attendance.PreviousSession", Long(prev)]">&larr;</a>
         }
         else
         {
             <span class="btn ghost big" aria-disabled="true">&larr;</span>
         }
         <label class="datepick">
-            <span class="visually-hidden">Session date</span>
+            <span class="visually-hidden">@L["Attendance.SessionDate"]</span>
             <select value="@D(sheet.Date)" @onchange="PickDate">
                 @foreach (var d in DateChoices())
                 {
-                    <option value="@D(d)">@Long(d)@(d == dates.Latest ? " (latest)" : "")</option>
+                    <option value="@D(d)">@(d == dates.Latest ? L["Attendance.Latest", Long(d)] : Long(d))</option>
                 }
             </select>
         </label>
         @if (sheet.Next is { } next)
         {
-            <a class="btn ghost big" href="@Url(next)" aria-label="@($"Next session, {Long(next)}")">&rarr;</a>
+            <a class="btn ghost big" href="@Url(next)" aria-label="@L["Attendance.NextSession", Long(next)]">&rarr;</a>
         }
         else
         {
@@ -57,21 +57,21 @@ else
         }
     </nav>
 
-    <section class="card marksum" aria-label="Summary">
-        <span class="tally present"><strong>@Count(AttendanceMark.Present)</strong> present</span>
-        <span class="tally late"><strong>@Count(AttendanceMark.Late)</strong> late</span>
-        <span class="tally absent"><strong>@Count(AttendanceMark.Absent)</strong> absent</span>
-        <span class="tally"><strong>@sheet.Students.Count(r => r.Mark is null)</strong> not marked</span>
-        <span class="tally muted">@sheet.MakeUpsBooked make-up guest@(sheet.MakeUpsBooked == 1 ? "" : "s") &middot; @sheet.SeatsFree seat@(sheet.SeatsFree == 1 ? "" : "s") free</span>
+    <section class="card marksum" aria-label="@L["Attendance.Summary"]">
+        <span class="tally present">@CentreFormat.Markup(L["Attendance.SumPresent"], Num(Count(AttendanceMark.Present)))</span>
+        <span class="tally late">@CentreFormat.Markup(L["Attendance.SumLate"], Num(Count(AttendanceMark.Late)))</span>
+        <span class="tally absent">@CentreFormat.Markup(L["Attendance.SumAbsent"], Num(Count(AttendanceMark.Absent)))</span>
+        <span class="tally">@CentreFormat.Markup(L["Attendance.SumUnmarked"], Num(sheet.Students.Count(r => r.Mark is null)))</span>
+        <span class="tally muted">@(sheet.MakeUpsBooked == 1 ? L["Attendance.Guests.One"] : L["Attendance.Guests.Many", sheet.MakeUpsBooked]) &middot; @(sheet.SeatsFree == 1 ? L["Attendance.Free.One"] : L["Attendance.Free.Many", sheet.SeatsFree])</span>
         @if (sheet.CanMark && sheet.Students.Any(r => r.Mark is null))
         {
-            <button class="btn ghost small" disabled="@(saving.Count > 0)" @onclick="RestPresentAsync">Mark the rest present</button>
+            <button class="btn ghost small" disabled="@(saving.Count > 0)" @onclick="RestPresentAsync">@L["Attendance.RestPresent"]</button>
         }
     </section>
 
     @if (!sheet.CanMark)
     {
-        <p class="notice info" role="status">This session is on @Long(sheet.Date). Attendance can be taken on the day; until then this shows who is coming.</p>
+        <p class="notice info" role="status">@L["Attendance.NotYet", Long(sheet.Date)]</p>
     }
 
     @if (message is not null)
@@ -81,7 +81,7 @@ else
 
     @if (sheet.Students.Count == 0)
     {
-        <p class="sub">Nobody is enrolled in this class yet. <a href="@($"/classes/{Id}/roster")">Enrol students</a></p>
+        <p class="sub">@L["Attendance.NobodyEnrolled"] <a href="@($"/classes/{Id}/roster")">@L["Attendance.EnrolStudents"]</a></p>
     }
     else
     {
@@ -95,7 +95,7 @@ else
                         <strong>@row.Student.Name</strong>
                         @if (row.IsMakeUp)
                         {
-                            <span class="badge">Make-up</span>
+                            <span class="badge">@L["Attendance.MakeUpBadge"]</span>
                         }
                         <span class="meta">@row.Student.SchoolLevel &middot; @row.Student.Guardian.Name</span>
                         @if (row.Credit is { State: not CreditState.Void } c)
@@ -103,17 +103,17 @@ else
                             <span class="@($"credit {c.State.ToString().ToLowerInvariant()}")">@CreditText(c)</span>
                         }
                     </div>
-                    <div class="markbtns" role="group" aria-label="@($"Mark {row.Student.Name}")">
+                    <div class="markbtns" role="group" aria-label="@L["Attendance.MarkWho", row.Student.Name]">
                         @foreach (var mark in Marks)
                         {
                             <button type="button" class="@($"markbtn {mark.ToString().ToLowerInvariant()}")" aria-pressed="@(row.Mark == mark ? "true" : "false")"
-                                    disabled="@(!sheet.CanMark || busy)" @onclick="() => MarkAsync(row, mark)">@mark</button>
+                                    disabled="@(!sheet.CanMark || busy)" @onclick="() => MarkAsync(row, mark)">@MarkName(mark)</button>
                         }
                     </div>
                     @if (isAdmin && row.Credit is { State: CreditState.Open } open)
                     {
                         <div class="creditactions">
-                            <button class="btn primary small" disabled="@(busy || choosingFor == open.Id)" @onclick="() => ChooseAsync(open)">Book make-up</button>
+                            <button class="btn primary small" disabled="@(busy || choosingFor == open.Id)" @onclick="() => ChooseAsync(open)">@L["Attendance.BookMakeUp"]</button>
                         </div>
                     }
                     else if (isAdmin && row.Credit is { State: CreditState.Booked, Booking: { } b } booked && b.Date >= today)
@@ -121,37 +121,37 @@ else
                         <div class="creditactions">
                             @if (cancelling == booked.Id)
                             {
-                                <button class="btn danger small" disabled="@busy" @onclick="() => CancelAsync(row, booked)">Yes, cancel booking</button>
-                                <button class="btn ghost small" @onclick="() => cancelling = null">Keep</button>
+                                <button class="btn danger small" disabled="@busy" @onclick="() => CancelAsync(row, booked)">@L["Attendance.YesCancel"]</button>
+                                <button class="btn ghost small" @onclick="() => cancelling = null">@L["Staff.Keep"]</button>
                             }
                             else
                             {
-                                <button class="btn ghost small" disabled="@busy" @onclick="() => cancelling = booked.Id">Cancel make-up</button>
+                                <button class="btn ghost small" disabled="@busy" @onclick="() => cancelling = booked.Id">@L["Attendance.CancelMakeUp"]</button>
                             }
                         </div>
                     }
                     @if (choosingFor == row.Credit?.Id && options is not null)
                     {
-                        <div class="choices" role="region" aria-label="@($"Make-up sessions for {row.Student.Name}")">
+                        <div class="choices" role="region" aria-label="@L["Attendance.ChoicesFor", row.Student.Name]">
                             @if (options.Count == 0)
                             {
-                                <p class="sub">No session of the same subject and level has a free seat before the credit runs out (@Short(row.Credit!.ExpiresOn)).</p>
+                                <p class="sub">@L["Attendance.NoChoices", Short(row.Credit!.ExpiresOn)]</p>
                             }
                             else
                             {
-                                <p class="sub">Same subject and level, free seats, until @Short(row.Credit!.ExpiresOn):</p>
+                                <p class="sub">@L["Attendance.ChoicesUntil", Short(row.Credit!.ExpiresOn)]</p>
                                 <ul class="optionlist">
                                     @foreach (var o in options)
                                     {
                                         var opt = o;
                                         <li>
-                                            <span><strong>@Short(opt.Date)</strong> @T(opt.Start)&ndash;@T(opt.End) &middot; @opt.ClassName &middot; @opt.Room &middot; @opt.SeatsFree free</span>
-                                            <button class="btn primary small" disabled="@busy" @onclick="() => BookAsync(row, opt)">Book</button>
+                                            <span><strong>@Short(opt.Date)</strong> @CentreFormat.Time(opt.Start)&ndash;@CentreFormat.Time(opt.End) &middot; @opt.ClassName &middot; @opt.Room &middot; @L["Attendance.OptionFree", opt.SeatsFree]</span>
+                                            <button class="btn primary small" disabled="@busy" @onclick="() => BookAsync(row, opt)">@L["Attendance.Book"]</button>
                                         </li>
                                     }
                                 </ul>
                             }
-                            <button class="btn ghost small" @onclick="CloseChoices">Close</button>
+                            <button class="btn ghost small" @onclick="CloseChoices">@L["Attendance.Close"]</button>
                         </div>
                     }
                 </li>
@@ -180,6 +180,8 @@ else
     private int? choosingFor;
     private int? cancelling;
     private IReadOnlyList<MakeUpOption>? options;
+    private int choiceSequence;
+    private int loadSequence;
 
     [CascadingParameter]
     private Task<AuthenticationState>? AuthState { get; set; }
@@ -199,7 +201,7 @@ else
         if (!await scope.ServiceProvider.GetRequiredService<StaffAccess>().CanSeeClassAsync(user, Id, default))
         {
             (sheet, dates) = (null, null);
-            problem = "Not your class: teachers see and mark only the classes they teach.";
+            problem = L["Attendance.NotYours"];
             return;
         }
 
@@ -208,7 +210,7 @@ else
         dates = await svc.DatesAsync(Id, default);
         if (dates is null)
         {
-            problem = "This class does not exist (any more).";
+            problem = L["ClassForm.NotFound"];
             return;
         }
 
@@ -218,7 +220,7 @@ else
             if (dates.Latest is null && dates.Dates.Count == 0)
             {
                 sheet = null;
-                problem = "This class has no sessions yet.";
+                problem = L["Attendance.NoSessions"];
                 return;
             }
 
@@ -226,7 +228,7 @@ else
         }
         else if (!DateOnly.TryParseExact(Date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out date))
         {
-            problem = $"\"{Date}\" is not a date (use YYYY-MM-DD).";
+            problem = L["Attendance.BadDate", Date];
             return;
         }
 
@@ -235,7 +237,15 @@ else
 
     private async Task LoadAsync(SessionService svc, DateOnly date)
     {
-        switch (await svc.SheetAsync(Id, date, default))
+        // Date changes and reloads can overlap; only the newest answer may fill the sheet.
+        var mine = ++loadSequence;
+        var outcome = await svc.SheetAsync(Id, date, default);
+        if (mine != loadSequence)
+        {
+            return;
+        }
+
+        switch (outcome)
         {
             case SessionOutcome<SessionSheet>.Done d:
                 sheet = d.Value;
@@ -246,7 +256,7 @@ else
                 break;
             default:
                 sheet = null;
-                problem = "This class does not exist (any more).";
+                problem = L["ClassForm.NotFound"];
                 break;
         }
     }
@@ -272,8 +282,13 @@ else
             {
                 Replace(d.Value);
                 (messageOk, message) = (true, d.Value.Credit is { State: CreditState.Open } && mark == AttendanceMark.Absent
-                    ? $"{row.Student.Name}: absent, a make-up credit is ready to book."
-                    : $"{row.Student.Name}: {mark.ToString().ToLowerInvariant()}.");
+                    ? L["Attendance.MarkedAbsentCredit", row.Student.Name]
+                    : mark switch
+                    {
+                        AttendanceMark.Present => L["Attendance.MarkedPresent", row.Student.Name],
+                        AttendanceMark.Late => L["Attendance.MarkedLate", row.Student.Name],
+                        _ => L["Attendance.MarkedAbsent", row.Student.Name],
+                    });
                 return true;
             }
 
@@ -301,7 +316,7 @@ else
             done++;
         }
 
-        (messageOk, message) = (true, $"{done} student{(done == 1 ? "" : "s")} marked present.");
+        (messageOk, message) = (true, done == 1 ? L["Attendance.RestDone.One"] : L["Attendance.RestDone.Many", done]);
     }
 
     private async Task ChooseAsync(CreditView credit)
@@ -312,14 +327,23 @@ else
         }
 
         cancelling = null;
+
+        // Two quick "Book make-up" taps on different rows: only the last one opens its list.
+        var mine = ++choiceSequence;
         await using var scope = Scopes.CreateAsyncScope();
         var choices = await scope.ServiceProvider.GetRequiredService<SessionService>().ChoicesAsync(credit.Id, default);
+        if (mine != choiceSequence)
+        {
+            return;
+        }
+
         options = choices?.Options ?? [];
         choosingFor = credit.Id;
     }
 
     private void CloseChoices()
     {
+        choiceSequence++;
         choosingFor = null;
         options = null;
     }
@@ -336,7 +360,7 @@ else
             await using var scope = Scopes.CreateAsyncScope();
             var outcome = await scope.ServiceProvider.GetRequiredService<SessionService>().BookAsync(row.Credit!.Id, new BookInput(option.ClassId, option.Date), default);
             (messageOk, message) = outcome is SessionOutcome<CreditView>.Done
-                ? (true, $"{row.Student.Name} is booked into {option.ClassName} on {Long(option.Date)}.")
+                ? (true, L["Attendance.Booked", row.Student.Name, option.ClassName, Long(option.Date)].Value)
                 : (false, Explain(outcome));
             CloseChoices();
             await ReloadAsync();
@@ -360,7 +384,7 @@ else
             await using var scope = Scopes.CreateAsyncScope();
             var outcome = await scope.ServiceProvider.GetRequiredService<SessionService>().CancelAsync(credit.Id, default);
             (messageOk, message) = outcome is SessionOutcome<CreditView>.Done
-                ? (true, $"{row.Student.Name}'s make-up was cancelled; the credit can be booked again.")
+                ? (true, L["Attendance.Cancelled", row.Student.Name].Value)
                 : (false, Explain(outcome));
             await ReloadAsync();
         }
@@ -389,21 +413,31 @@ else
 
     private int Count(AttendanceMark mark) => sheet!.Students.Count(r => r.Mark == mark);
 
-    private static string Explain<T>(SessionOutcome<T> outcome) => outcome switch
+    // The service words the detail in the page's language; its short English title is for API clients.
+    private string Explain<T>(SessionOutcome<T> outcome) => outcome switch
     {
-        SessionOutcome<T>.Conflict c => $"{c.Title}. {c.Detail}",
+        SessionOutcome<T>.Conflict c => c.Detail,
         SessionOutcome<T>.Invalid i => string.Join(" ", i.Problems.Values.SelectMany(v => v)),
-        SessionOutcome<T>.NotFound => "That no longer exists. The sheet below is up to date.",
-        _ => "Something went wrong. The sheet below is up to date.",
+        SessionOutcome<T>.NotFound => L["Attendance.Gone"],
+        _ => L["Attendance.WentWrong"],
     };
+
+    private string MarkName(AttendanceMark mark) => mark switch
+    {
+        AttendanceMark.Present => L["Mark.Present"],
+        AttendanceMark.Late => L["Mark.Late"],
+        _ => L["Mark.Absent"],
+    };
+
+    private static MarkupString Num(int n) => CentreFormat.Strong(n.ToString(CultureInfo.CurrentCulture));
 
     private string CreditText(CreditView c) => c.State switch
     {
-        CreditState.Open => $"Make-up credit until {Short(c.ExpiresOn)}",
-        CreditState.Expired => $"Make-up credit expired {Short(c.ExpiresOn)}",
+        CreditState.Open => L["Attendance.CreditUntil", Short(c.ExpiresOn)],
+        CreditState.Expired => L["Attendance.CreditExpired", Short(c.ExpiresOn)],
         CreditState.Booked when c.Booking is { } b => b.Date < today
-            ? $"Make-up used: {b.ClassName}, {Short(b.Date)}"
-            : $"Make-up booked: {b.ClassName}, {Short(b.Date)}",
+            ? L["Attendance.CreditUsed", b.ClassName, Short(b.Date)]
+            : L["Attendance.CreditBooked", b.ClassName, Short(b.Date)],
         _ => "",
     };
 
@@ -411,9 +445,7 @@ else
 
     private static string D(DateOnly d) => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
-    private static string Long(DateOnly d) => d.ToString("ddd d MMM yyyy", CultureInfo.InvariantCulture);
+    private string Long(DateOnly d) => L["Format.DayDate", CentreFormat.DayShort(d), CentreFormat.Date(d)];
 
-    private static string Short(DateOnly d) => d.ToString("ddd d MMM", CultureInfo.InvariantCulture);
-
-    private static string T(TimeOnly t) => t.ToString("HH:mm", CultureInfo.InvariantCulture);
+    private string Short(DateOnly d) => L["Format.DayDate", CentreFormat.DayShort(d), CentreFormat.DayMonth(d)];
 }
