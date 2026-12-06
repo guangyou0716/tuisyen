@@ -1,5 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup>
+    <!-- The staff UI speaks English, Bahasa Melayu and Simplified Chinese: day and month names need ICU culture data. -->
+    <InvariantGlobalization>false</InvariantGlobalization>
     <RootNamespace>Tuisyen.Api</RootNamespace>
   </PropertyGroup>
   <ItemGroup>

@@ -1,0 +1,424 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 简体中文 (Simplified Chinese). Same keys and {n} placeholders as Text.resx (LocalizationTests). -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Auth.Throttled" xml:space="preserve">
+    <value>此设备登录失败次数过多，请等几分钟再试。</value>
+  </data>
+  <data name="Auth.Wrong" xml:space="preserve">
+    <value>用户名或密码错误。连续输错 {0} 次后，该账号需等待 {1} 分钟。</value>
+  </data>
+  <data name="Catalog.RoomName" xml:space="preserve">
+    <value>请为教室输入 1 至 {0} 个字符的名称。</value>
+  </data>
+  <data name="Catalog.RoomSeats" xml:space="preserve">
+    <value>教室座位数须为 1 至 {0}。</value>
+  </data>
+  <data name="Catalog.RoomTaken" xml:space="preserve">
+    <value>已有名为 {0} 的教室。</value>
+  </data>
+  <data name="Catalog.SeatFloor" xml:space="preserve">
+    <value>{0} 仍在这里上课，共 {1} 个名额；请至少保留 {1} 个座位，或先减少该班级的名额。</value>
+  </data>
+  <data name="Catalog.StillMeetsIn.Many" xml:space="preserve">
+    <value>仍有 {1} 个班级在 {0} 上课。请先移到其他教室，或先结束这些班级。</value>
+  </data>
+  <data name="Catalog.StillMeetsIn.One" xml:space="preserve">
+    <value>仍有 1 个班级在 {0} 上课。请先移到其他教室，或先结束该班级。</value>
+  </data>
+  <data name="Catalog.StillTeaches" xml:space="preserve">
+    <value>{0} 仍在教 {1}。请先为这些班级换老师，或先结束这些班级。</value>
+  </data>
+  <data name="Catalog.TeacherName" xml:space="preserve">
+    <value>请输入 1 至 {0} 个字符的名字。</value>
+  </data>
+  <data name="Catalog.TeacherTaken" xml:space="preserve">
+    <value>已有名为 {0} 的老师。</value>
+  </data>
+  <data name="Common.Cancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="Common.Loading" xml:space="preserve">
+    <value>加载中…</value>
+  </data>
+  <data name="Common.Save" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="Common.TitleSuffix" xml:space="preserve">
+    <value>{0} · tuisyen</value>
+  </data>
+  <data name="Count.Class.Many" xml:space="preserve">
+    <value>{0} 个班级</value>
+  </data>
+  <data name="Count.Class.One" xml:space="preserve">
+    <value>1 个班级</value>
+  </data>
+  <data name="Denied.AdminOnly" xml:space="preserve">
+    <value>此页面仅供前台（管理员账号）使用。</value>
+  </data>
+  <data name="Denied.GoTimetable" xml:space="preserve">
+    <value>前往你的课表</value>
+  </data>
+  <data name="Denied.SignedInAs" xml:space="preserve">
+    <value>当前登录：{0}。</value>
+  </data>
+  <data name="Denied.ThatScreen" xml:space="preserve">
+    <value>该页面仅供前台（管理员账号）使用。</value>
+  </data>
+  <data name="Denied.Title" xml:space="preserve">
+    <value>此账号无权访问</value>
+  </data>
+  <data name="Layout.DemoNote" xml:space="preserve">
+    <value>演示中心 · 虚构数据</value>
+  </data>
+  <data name="Layout.Language" xml:space="preserve">
+    <value>语言</value>
+  </data>
+  <data name="Layout.SignOut" xml:space="preserve">
+    <value>退出登录</value>
+  </data>
+  <data name="Login.DemoHint" xml:space="preserve">
+    <value>演示账号均为虚构（admin、aina、boon 等）；密码在演示启动时设定。</value>
+  </data>
+  <data name="Login.PageTitle" xml:space="preserve">
+    <value>登录</value>
+  </data>
+  <data name="Login.Password" xml:space="preserve">
+    <value>密码</value>
+  </data>
+  <data name="Login.PasswordChanged" xml:space="preserve">
+    <value>你的密码已更改，请用新密码登录。</value>
+  </data>
+  <data name="Login.SignedOut" xml:space="preserve">
+    <value>已退出登录。</value>
+  </data>
+  <data name="Login.Submit" xml:space="preserve">
+    <value>登录</value>
+  </data>
+  <data name="Login.Title" xml:space="preserve">
+    <value>员工登录</value>
+  </data>
+  <data name="Login.UserName" xml:space="preserve">
+    <value>用户名</value>
+  </data>
+  <data name="Manage.AddRoom" xml:space="preserve">
+    <value>添加教室</value>
+  </data>
+  <data name="Manage.AddTeacher" xml:space="preserve">
+    <value>添加老师</value>
+  </data>
+  <data name="Manage.Added" xml:space="preserve">
+    <value>已添加 {0}。</value>
+  </data>
+  <data name="Manage.BringBack" xml:space="preserve">
+    <value>恢复启用</value>
+  </data>
+  <data name="Manage.Coming.Many" xml:space="preserve">
+    <value>{0} 个仍在上的班级</value>
+  </data>
+  <data name="Manage.Coming.One" xml:space="preserve">
+    <value>1 个仍在上的班级</value>
+  </data>
+  <data name="Manage.Coming.Zero" xml:space="preserve">
+    <value>没有仍在上的班级</value>
+  </data>
+  <data name="Manage.Edit" xml:space="preserve">
+    <value>编辑</value>
+  </data>
+  <data name="Manage.Gone" xml:space="preserve">
+    <value>该项刚被删除，列表已重新加载。</value>
+  </data>
+  <data name="Manage.LastSession" xml:space="preserve">
+    <value>最后一节课 {0}</value>
+  </data>
+  <data name="Manage.NewRoom" xml:space="preserve">
+    <value>新教室</value>
+  </data>
+  <data name="Manage.NewRoomExample" xml:space="preserve">
+    <value>例如：D 教室</value>
+  </data>
+  <data name="Manage.NewTeacher" xml:space="preserve">
+    <value>新老师</value>
+  </data>
+  <data name="Manage.NewTeacherExample" xml:space="preserve">
+    <value>例如：Farid 老师（演示）</value>
+  </data>
+  <data name="Manage.NoEndDate" xml:space="preserve">
+    <value>没有结束日期</value>
+  </data>
+  <data name="Manage.NoLongerOffered" xml:space="preserve">
+    <value>{0} 已停用，不再出现在班级的选项中。</value>
+  </data>
+  <data name="Manage.NoSignIn" xml:space="preserve">
+    <value>没有登录账号</value>
+  </data>
+  <data name="Manage.Rename" xml:space="preserve">
+    <value>改名</value>
+  </data>
+  <data name="Manage.Renamed" xml:space="preserve">
+    <value>已改名为 {0}。</value>
+  </data>
+  <data name="Manage.Retire" xml:space="preserve">
+    <value>停用</value>
+  </data>
+  <data name="Manage.Retired" xml:space="preserve">
+    <value>已停用</value>
+  </data>
+  <data name="Manage.RoomAdded" xml:space="preserve">
+    <value>已添加 {0}（{1} 个座位）。</value>
+  </data>
+  <data name="Manage.RoomBack" xml:space="preserve">
+    <value>{0} 已重新出现在班级表单中。</value>
+  </data>
+  <data name="Manage.RoomName" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="Manage.RoomSaved" xml:space="preserve">
+    <value>已保存 {0}（{1} 个座位）。</value>
+  </data>
+  <data name="Manage.Rooms" xml:space="preserve">
+    <value>教室</value>
+  </data>
+  <data name="Manage.SeatFloorHint" xml:space="preserve">
+    <value>至少 {0} 个座位：这是仍在这里上课的最大班级。</value>
+  </data>
+  <data name="Manage.Seats" xml:space="preserve">
+    <value>座位数</value>
+  </data>
+  <data name="Manage.SignsInAs" xml:space="preserve">
+    <value>登录名 {0}</value>
+  </data>
+  <data name="Manage.Summary" xml:space="preserve">
+    <value>在用：{0} 位老师 · {1} 间教室。只有在没有班级仍在上课时，才能停用。</value>
+  </data>
+  <data name="Manage.TeacherBack" xml:space="preserve">
+    <value>{0} 已恢复启用，可以再安排班级。</value>
+  </data>
+  <data name="Manage.TeacherBackSignIn" xml:space="preserve">
+    <value>{0} 已恢复启用；{1} 可以重新登录。</value>
+  </data>
+  <data name="Manage.TeacherName" xml:space="preserve">
+    <value>名字</value>
+  </data>
+  <data name="Manage.TeacherRetiredSignIn" xml:space="preserve">
+    <value>{0} 已停用，不再出现在班级的选项中；{1} 无法再登录。</value>
+  </data>
+  <data name="Manage.Teachers" xml:space="preserve">
+    <value>老师</value>
+  </data>
+  <data name="Manage.Title" xml:space="preserve">
+    <value>老师与教室</value>
+  </data>
+  <data name="Nav.Main" xml:space="preserve">
+    <value>主菜单</value>
+  </data>
+  <data name="Nav.MyTimetable" xml:space="preserve">
+    <value>我的课表</value>
+  </data>
+  <data name="Nav.NewClass" xml:space="preserve">
+    <value>新增班级</value>
+  </data>
+  <data name="Nav.Staff" xml:space="preserve">
+    <value>员工</value>
+  </data>
+  <data name="Nav.Students" xml:space="preserve">
+    <value>学生</value>
+  </data>
+  <data name="Nav.TeachersRooms" xml:space="preserve">
+    <value>老师与教室</value>
+  </data>
+  <data name="Nav.Timetable" xml:space="preserve">
+    <value>课表</value>
+  </data>
+  <data name="Rule.PasswordMax" xml:space="preserve">
+    <value>最多只能使用 {0} 个字符。</value>
+  </data>
+  <data name="Rule.PasswordMin" xml:space="preserve">
+    <value>请至少使用 {0} 个字符。</value>
+  </data>
+  <data name="Rule.PasswordNotUserName" xml:space="preserve">
+    <value>密码不能与用户名相同。</value>
+  </data>
+  <data name="Rule.UserNameChars" xml:space="preserve">
+    <value>只能使用字母、数字、点、短横线和下划线（不能有空格）。</value>
+  </data>
+  <data name="Rule.UserNameLength" xml:space="preserve">
+    <value>请使用 {0} 至 {1} 个字符。</value>
+  </data>
+  <data name="Rule.UserNameStart" xml:space="preserve">
+    <value>须以字母或数字开头。</value>
+  </data>
+  <data name="Staff.Accounts" xml:space="preserve">
+    <value>账号</value>
+  </data>
+  <data name="Staff.AddHeading" xml:space="preserve">
+    <value>添加老师的登录账号</value>
+  </data>
+  <data name="Staff.AddSignIn" xml:space="preserve">
+    <value>添加登录账号</value>
+  </data>
+  <data name="Staff.AddTeacherFirst" xml:space="preserve">
+    <value>请先在{0}添加老师。</value>
+  </data>
+  <data name="Staff.AllHaveSignIn" xml:space="preserve">
+    <value>每位在职老师都已有登录账号。</value>
+  </data>
+  <data name="Staff.DisplayName" xml:space="preserve">
+    <value>员工看到的名称</value>
+  </data>
+  <data name="Staff.FirstPassword" xml:space="preserve">
+    <value>初始密码</value>
+  </data>
+  <data name="Staff.Gone" xml:space="preserve">
+    <value>该账号刚被删除，列表已重新加载。</value>
+  </data>
+  <data name="Staff.Keep" xml:space="preserve">
+    <value>保留</value>
+  </data>
+  <data name="Staff.Locked" xml:space="preserve">
+    <value>因密码错误已锁定</value>
+  </data>
+  <data name="Staff.NewPasswordFor" xml:space="preserve">
+    <value>{0} 的新密码</value>
+  </data>
+  <data name="Staff.PasswordHint" xml:space="preserve">
+    <value>至少 {0} 个字符。请当面交给老师。</value>
+  </data>
+  <data name="Staff.PasswordSet" xml:space="preserve">
+    <value>已为 {0} 设置新密码，其已登录的会话均已结束。</value>
+  </data>
+  <data name="Staff.PickTeacher" xml:space="preserve">
+    <value>选择老师…</value>
+  </data>
+  <data name="Staff.ResetOther" xml:space="preserve">
+    <value>会结束 {0} 所有已登录的会话，并解除锁定。</value>
+  </data>
+  <data name="Staff.ResetPassword" xml:space="preserve">
+    <value>重设密码</value>
+  </data>
+  <data name="Staff.ResetSelf" xml:space="preserve">
+    <value>这是你自己的账号：你会被退出登录，需要用新密码重新登录。</value>
+  </data>
+  <data name="Staff.RoleAdmin" xml:space="preserve">
+    <value>管理员</value>
+  </data>
+  <data name="Staff.RoleTeacher" xml:space="preserve">
+    <value>老师：{0}</value>
+  </data>
+  <data name="Staff.SetPassword" xml:space="preserve">
+    <value>设置密码</value>
+  </data>
+  <data name="Staff.SignInAdded" xml:space="preserve">
+    <value>已为 {1} 添加登录账号 {0}。</value>
+  </data>
+  <data name="Staff.Summary" xml:space="preserve">
+    <value>{1} 个账号中有 {0} 个已开启。管理员账号来自服务器设置；你可以在这里为老师添加登录账号。</value>
+  </data>
+  <data name="Staff.Teacher" xml:space="preserve">
+    <value>老师</value>
+  </data>
+  <data name="Staff.TeacherRetired" xml:space="preserve">
+    <value>老师已停用</value>
+  </data>
+  <data name="Staff.Title" xml:space="preserve">
+    <value>员工账号</value>
+  </data>
+  <data name="Staff.TurnOff" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="Staff.TurnOn" xml:space="preserve">
+    <value>开启</value>
+  </data>
+  <data name="Staff.TurnedOff" xml:space="preserve">
+    <value>已关闭</value>
+  </data>
+  <data name="Staff.TurnedOffDone" xml:space="preserve">
+    <value>{0} 已关闭，并已在所有设备上退出登录。</value>
+  </data>
+  <data name="Staff.TurnedOnDone" xml:space="preserve">
+    <value>{0} 已重新开启。</value>
+  </data>
+  <data name="Staff.UserNameExample" xml:space="preserve">
+    <value>例如：farid</value>
+  </data>
+  <data name="Staff.YesTurnOff" xml:space="preserve">
+    <value>确定关闭 {0}</value>
+  </data>
+  <data name="Staff.You" xml:space="preserve">
+    <value>（你）</value>
+  </data>
+  <data name="StaffRule.DisplayName" xml:space="preserve">
+    <value>请输入员工看到的名称，1 至 {0} 个字符。</value>
+  </data>
+  <data name="StaffRule.HasSignIn" xml:space="preserve">
+    <value>{0} 已有登录账号；请改为重设密码。</value>
+  </data>
+  <data name="StaffRule.LastAdmin" xml:space="preserve">
+    <value>{0} 是唯一启用中的管理员；请先开启另一个管理员账号。</value>
+  </data>
+  <data name="StaffRule.NotSelf" xml:space="preserve">
+    <value>不能关闭你当前登录的账号；请找另一位管理员。</value>
+  </data>
+  <data name="StaffRule.PickTeacher" xml:space="preserve">
+    <value>请从列表中选择老师。</value>
+  </data>
+  <data name="StaffRule.SignsInAs" xml:space="preserve">
+    <value>{0} 已用 {1} 登录；请改为重设该密码。</value>
+  </data>
+  <data name="StaffRule.TeacherRetired" xml:space="preserve">
+    <value>{0} 已停用，请先恢复启用。</value>
+  </data>
+  <data name="StaffRule.UserNameTaken" xml:space="preserve">
+    <value>用户名 {0} 已被占用。</value>
+  </data>
+  <data name="Timetable.ChangeWeek" xml:space="preserve">
+    <value>切换周次</value>
+  </data>
+  <data name="Timetable.ClassesOn" xml:space="preserve">
+    <value>{0}的班级</value>
+  </data>
+  <data name="Timetable.Day" xml:space="preserve">
+    <value>日期</value>
+  </data>
+  <data name="Timetable.NewClass" xml:space="preserve">
+    <value>+ 新增班级</value>
+  </data>
+  <data name="Timetable.NewClassIn" xml:space="preserve">
+    <value>在 {0} 新增班级</value>
+  </data>
+  <data name="Timetable.Next" xml:space="preserve">
+    <value>下一周 →</value>
+  </data>
+  <data name="Timetable.NoClassesOn" xml:space="preserve">
+    <value>{0}没有班级。</value>
+  </data>
+  <data name="Timetable.NoRooms" xml:space="preserve">
+    <value>还没有教室。请先通过 API（POST /api/rooms）添加教室，再开始排课。</value>
+  </data>
+  <data name="Timetable.Previous" xml:space="preserve">
+    <value>← 上一周</value>
+  </data>
+  <data name="Timetable.Saved" xml:space="preserve">
+    <value>已保存 {0}，{1} {2}–{3}。</value>
+  </data>
+  <data name="Timetable.Seats" xml:space="preserve">
+    <value>{0} 个座位</value>
+  </data>
+  <data name="Timetable.ThisWeek" xml:space="preserve">
+    <value>本周</value>
+  </data>
+  <data name="Timetable.WeekOf" xml:space="preserve">
+    <value>{0}起的一周</value>
+  </data>
+</root>

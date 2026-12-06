@@ -1,12 +1,12 @@
 @page "/denied"
 @attribute [Authorize(Policy = StaffClaims.StaffPolicy)]
 
-<PageTitle>Not for this account &middot; tuisyen</PageTitle>
+<PageTitle>@L["Common.TitleSuffix", L["Denied.Title"]]</PageTitle>
 
 <section class="card">
-    <h1>Not for this account</h1>
+    <h1>@L["Denied.Title"]</h1>
     <AuthorizeView>
-        <p class="sub">Signed in as <strong>@context.User.FindFirst(StaffClaims.DisplayName)?.Value</strong>.
-            That screen is for the front desk (admin accounts). <a href="/">Go to your timetable</a>.</p>
+        <p class="sub">@CentreFormat.Markup(L["Denied.SignedInAs"], CentreFormat.Strong(context.User.FindFirst(StaffClaims.DisplayName)?.Value ?? ""))
+            @L["Denied.ThatScreen"] <a href="/">@L["Denied.GoTimetable"]</a></p>
     </AuthorizeView>
 </section>

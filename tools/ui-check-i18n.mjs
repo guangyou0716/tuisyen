@@ -1,0 +1,115 @@
+// Headless-Chromium check of the staff UI in English, Bahasa Melayu and Simplified Chinese against a running
+// Development app (demo seed, Seed:DemoPassword set). For each language: switch with the header buttons on the
+// sign-in page, sign in, open the timetable, teachers and rooms, and staff accounts at 1280 px and 390 px, check the
+// page language, headings, that a server refusal comes back in that language, that nothing overflows sideways and
+// that the console stays clean. A teacher sees "My timetable" and the "not for this account" page in that language.
+// Read-only apart from the language cookie (the refused retire changes nothing).
+// Usage: DEMO_PASSWORD=... BASE=http://127.0.0.1:5081 OUT=docs node tools/ui-check-i18n.mjs
+import { chromium } from 'playwright';
+const base = process.env.BASE ?? 'http://127.0.0.1:5081';
+const out = process.env.OUT ?? 'docs';
+const password = process.env.DEMO_PASSWORD;
+if (!password) throw new Error('Set DEMO_PASSWORD to the Seed:DemoPassword the app was started with.');
+
+const langs = [
+  { code: 'en', button: 'EN', login: 'Staff sign-in', timetable: 'Timetable', mine: 'My timetable', manage: 'Teachers and rooms', staff: 'Staff accounts', refusal: 'still teaches', coming: /\d+ coming class/, denied: 'Not for this account', signOut: 'Sign out' },
+  { code: 'ms', button: 'BM', login: 'Log masuk kakitangan', timetable: 'Jadual waktu', mine: 'Jadual waktu saya', manage: 'Guru dan bilik', staff: 'Akaun kakitangan', refusal: 'masih mengajar', coming: /\d+ kelas masih berjalan/, denied: 'Bukan untuk akaun ini', signOut: 'Log keluar' },
+  { code: 'zh-Hans', button: '中文', login: '员工登录', timetable: '课表', mine: '我的课表', manage: '老师与教室', staff: '员工账号', refusal: '仍在教', coming: /\d+ 个仍在上的班级/, denied: '此账号无权访问', signOut: '退出登录' },
+];
+
+const browser = await chromium.launch();
+const errors = [];
+let failures = 0;
+const fail = msg => { console.log('FAIL:', msg); failures++; process.exitCode = 1; };
+const check = (ok, msg) => { if (!ok) fail(msg); };
+const watch = p => { p.on('console', m => { if (m.type() === 'error') errors.push(`${p.url()}: ${m.text()}`); }); p.on('pageerror', e => errors.push(String(e))); return p; };
+const h1 = async p => (await p.locator('h1').first().innerText()).trim();
+
+// Page width vs viewport, and whether the header controls are fully on screen.
+const layout = p => p.evaluate(() => {
+  const w = document.documentElement.clientWidth;
+  const off = [...document.querySelectorAll('header nav a, header .langs button, header .signout button')]
+    .filter(e => { const r = e.getBoundingClientRect(); return r.left < 0 || r.right > w + 0.5; }).map(e => e.textContent.trim());
+  return { overflow: document.documentElement.scrollWidth - w, off };
+});
+
+async function signIn(context, lang, user) {
+  const p = watch(await context.newPage());
+  await p.goto(`${base}/login`);
+  await Promise.all([p.waitForURL(/\/login/), p.locator('header .langs').getByRole('button', { name: lang.button, exact: true }).click()]);
+  await p.waitForLoadState('load');
+  const htmlLang = await p.getAttribute('html', 'lang');
+  check(htmlLang === lang.code, `${lang.code}: login page lang=${htmlLang}`);
+  check(await h1(p) === lang.login, `${lang.code}: login heading ${await h1(p)}`);
+  await p.locator('input[autocomplete="username"]').fill(user);
+  await p.locator('input[autocomplete="current-password"]').fill(password);
+  await Promise.all([p.waitForURL(u => !new URL(u).pathname.startsWith('/login')), p.locator('form button[type="submit"].primary').click()]);
+  return p;
+}
+
+for (const lang of langs) {
+  for (const width of [1280, 390]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 } });
+    const p = await signIn(context, lang, 'admin');
+    const pages = [['/', lang.timetable], ['/manage', lang.manage], ['/staff', lang.staff]];
+    for (const [path, heading] of pages) {
+      await p.goto(`${base}${path}`);
+      await p.waitForSelector('h1');
+      await p.waitForTimeout(path === '/' ? 200 : 900); // interactive circuit
+      const got = await h1(p);
+      const { overflow, off } = await layout(p);
+      console.log(`${lang.code} ${width}px ${path}: h1="${got}" lang=${await p.getAttribute('html', 'lang')} overflow=${overflow}px offscreen=[${off.join(', ')}]`);
+      check(got === heading, `${lang.code} ${path} heading "${got}"`);
+      check(overflow <= 0, `${lang.code} ${width}px ${path} overflows by ${overflow}px`);
+      check(off.length === 0, `${lang.code} ${width}px ${path} header controls off screen: ${off.join(', ')}`);
+      if (width === 1280 && path === '/') {
+        console.log(`  nav: ${(await p.locator('header nav').innerText()).replace(/\s+/g, ' ')} | ${await p.locator('.toolbar .sub').innerText()} | tabs: ${(await p.locator('.daytabs .dname').allInnerTexts()).join(' ')}`);
+      }
+
+      if (path === '/manage' && width === 1280) {
+        // a teacher with coming classes: retiring is refused (nothing changes); buttons are Rename, Retire
+        const busy = p.locator('section[aria-labelledby="teachers-h"] ul.people > li').filter({ hasText: lang.coming }).first();
+        await busy.locator('.rowactions button').nth(1).click();
+        const n = p.locator('.notice.bad').first();
+        await n.waitFor();
+        const said = (await n.innerText()).replace(/\s+/g, ' ').trim();
+        console.log(`  refusal: ${said.slice(0, 140)}`);
+        check(said.includes(lang.refusal), `${lang.code} refusal not localized: ${said}`);
+      }
+
+      if (width === 1280 && lang.code === 'ms' && path === '/') await p.screenshot({ path: `${out}/i18n-ms-timetable.png` });
+      if (width === 390 && lang.code === 'zh-Hans' && path === '/manage') await p.screenshot({ path: `${out}/i18n-zh-manage-phone.png`, fullPage: true });
+    }
+
+    await context.close();
+  }
+
+  // A teacher: own timetable, and the admin-only page says no, in the same language.
+  const context = await browser.newContext({ viewport: { width: 390, height: 900 } });
+  const t = await signIn(context, lang, 'aina');
+  check(await h1(t) === lang.mine, `${lang.code} teacher heading ${await h1(t)}`);
+  await t.goto(`${base}/staff`);
+  await t.waitForURL(/\/denied/);
+  check(await h1(t) === lang.denied, `${lang.code} denied heading ${await h1(t)}`);
+  check((await t.locator('header .signout button').innerText()).trim() === lang.signOut, `${lang.code} sign-out label`);
+  const { overflow } = await layout(t);
+  console.log(`${lang.code} teacher: "${lang.mine}" ok, /staff -> "${await h1(t)}", overflow=${overflow}px`);
+  check(overflow <= 0, `${lang.code} teacher page overflows`);
+  await context.close();
+}
+
+// The sign-in page in Chinese on a phone, for the README.
+{
+  const context = await browser.newContext({ viewport: { width: 390, height: 760 }, locale: 'zh-CN' });
+  const p = watch(await context.newPage());
+  await p.goto(`${base}/login`);
+  check(await p.getAttribute('html', 'lang') === 'zh-Hans', 'zh-CN browser does not get Chinese');
+  await p.screenshot({ path: `${out}/i18n-zh-login-phone.png` });
+  await context.close();
+}
+
+await browser.close();
+console.log(`console errors: ${errors.length}`);
+for (const e of errors) console.log('  ', e);
+if (errors.length) fail('console errors');
+console.log(failures ? `${failures} failure(s)` : 'all checks ok');

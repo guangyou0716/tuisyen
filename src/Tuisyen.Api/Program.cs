@@ -6,6 +6,7 @@ using Tuisyen.Api.Classes;
 using Tuisyen.Api.Components;
 using Tuisyen.Api.Data;
 using Tuisyen.Api.Enrolments;
+using Tuisyen.Api.Localization;
 using Tuisyen.Api.Sessions;
 using Tuisyen.Api.Staff;
 
@@ -31,6 +32,7 @@ builder.Services.AddOptions<MakeUpSettings>()
     .ValidateOnStart();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddStaffAuth(builder.Configuration);
+builder.Services.AddLocalization();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<BadRequestHandler>();
 // Throw on unreadable bodies in every environment, so BadRequestHandler can say what was wrong.
@@ -45,6 +47,7 @@ builder.Services.ConfigureHttpJsonOptions(o =>
 
 var app = builder.Build();
 
+app.UseRequestLocalization(CentreCultures.Options()); // first, so error answers use the language too
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
@@ -76,6 +79,7 @@ app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 
 app.MapGet("/health", () => TypedResults.Ok(new { status = "ok" })).ExcludeFromDescription().AllowAnonymous();
 app.MapAuthEndpoints();
+app.MapCultureEndpoint();
 app.MapStaffAdminEndpoints();
 app.MapCatalogEndpoints();
 app.MapClassEndpoints();

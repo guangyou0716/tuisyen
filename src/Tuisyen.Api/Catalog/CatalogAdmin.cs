@@ -1,8 +1,10 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using Npgsql;
 using Tuisyen.Api.Classes;
 using Tuisyen.Api.Data;
+using Tuisyen.Api.Localization;
 using Tuisyen.Core;
 
 namespace Tuisyen.Api.Catalog;
@@ -41,11 +43,13 @@ public abstract record CatalogOutcome
 /// room (a retired teacher cannot sign in to mark them, and a retired room drops out of the class form), so the
 /// timetable never shows a class nobody can run. Retiring and seat cuts take every weekday's class-write lock, the
 /// same lock class saves take, so a class cannot be booked onto the teacher or room between the check and the save.
+/// Messages are in the caller's language (<see cref="CentreCultures"/>).
 /// </summary>
-public sealed class CatalogAdmin(TuisyenDb db, ClassService classes, TimeProvider clock)
+public sealed class CatalogAdmin(TuisyenDb db, ClassService classes, TimeProvider clock, IStringLocalizer<Text> text)
 {
     public const int TeacherNameMax = 80;
     public const int RoomNameMax = 40;
+    public const int SeatsMax = 500;
 
     /// <summary>Same rule as <see cref="AdminRules.StillRuns"/>, as SQL.</summary>
     private static Expression<Func<TuitionClass, bool>> Runs(DateOnly today) => c => c.LastSession == null || c.LastSession >= today;
@@ -81,12 +85,12 @@ public sealed class CatalogAdmin(TuisyenDb db, ClassService classes, TimeProvide
     {
         if (Clean(rawName, TeacherNameMax) is not { } name)
         {
-            return Problem("name", $"Give a name of 1 to {TeacherNameMax} characters.");
+            return Problem("name", text["Catalog.TeacherName", TeacherNameMax]);
         }
 
         var teacher = new Teacher { Name = name };
         db.Teachers.Add(teacher);
-        return await SaveUniqueAsync($"There is already a teacher called {name}.", ct)
+        return await SaveUniqueAsync(text["Catalog.TeacherTaken", name], ct)
             ?? new CatalogOutcome.Done(new NamedRef(teacher.Id, teacher.Name));
     }
 
@@ -100,7 +104,7 @@ public sealed class CatalogAdmin(TuisyenDb db, ClassService classes, TimeProvide
 
         var room = new Room { Name = name, Seats = input.Seats };
         db.Rooms.Add(room);
-        return await SaveUniqueAsync($"There is already a room called {name}.", ct)
+        return await SaveUniqueAsync(text["Catalog.RoomTaken", name], ct)
             ?? new CatalogOutcome.Done(new RoomRef(room.Id, room.Name, room.Seats));
     }
 
@@ -108,7 +112,7 @@ public sealed class CatalogAdmin(TuisyenDb db, ClassService classes, TimeProvide
     {
         if (Clean(rawName, TeacherNameMax) is not { } name)
         {
-            return Problem("name", $"Give a name of 1 to {TeacherNameMax} characters.");
+            return Problem("name", text["Catalog.TeacherName", TeacherNameMax]);
         }
 
         var teacher = await db.Teachers.SingleOrDefaultAsync(t => t.Id == id, ct);
@@ -118,7 +122,7 @@ public sealed class CatalogAdmin(TuisyenDb db, ClassService classes, TimeProvide
         }
 
         teacher.Name = name;
-        return await SaveUniqueAsync($"There is already a teacher called {name}.", ct)
+        return await SaveUniqueAsync(text["Catalog.TeacherTaken", name], ct)
             ?? new CatalogOutcome.Done(new NamedRef(teacher.Id, teacher.Name));
     }
 
@@ -136,7 +140,7 @@ public sealed class CatalogAdmin(TuisyenDb db, ClassService classes, TimeProvide
         if (!active && await ComingAsync(db.Classes.Where(c => c.TeacherId == id), ct) is { Count: > 0 } coming)
         {
             return new CatalogOutcome.StillScheduled(
-                $"{teacher.Name} still teaches {Classes(coming.Count)}. Give them another teacher or end them first.", coming);
+                text["Catalog.StillTeaches", teacher.Name, Classes(coming.Count)], coming);
         }
 
         teacher.IsActive = active;
@@ -165,12 +169,12 @@ public sealed class CatalogAdmin(TuisyenDb db, ClassService classes, TimeProvide
         var coming = await ComingAsync(db.Classes.Where(c => c.RoomId == id), ct);
         if (coming.OrderByDescending(c => c.Capacity).FirstOrDefault() is { } largest && largest.Capacity > input.Seats)
         {
-            return Problem("seats", $"{largest.Name} still meets here with {largest.Capacity} seats; keep at least {largest.Capacity} or lower that class first.");
+            return Problem("seats", text["Catalog.SeatFloor", largest.Name, largest.Capacity]);
         }
 
         room.Name = name;
         room.Seats = input.Seats;
-        if (await SaveUniqueAsync($"There is already a room called {name}.", ct) is { } duplicate)
+        if (await SaveUniqueAsync(text["Catalog.RoomTaken", name], ct) is { } duplicate)
         {
             return duplicate;
         }
@@ -193,7 +197,7 @@ public sealed class CatalogAdmin(TuisyenDb db, ClassService classes, TimeProvide
         if (!active && await ComingAsync(db.Classes.Where(c => c.RoomId == id), ct) is { Count: > 0 } coming)
         {
             return new CatalogOutcome.StillScheduled(
-                $"{Classes(coming.Count)} still meet{(coming.Count == 1 ? "s" : "")} in {room.Name}. Move them to another room or end them first.", coming);
+                text[coming.Count == 1 ? "Catalog.StillMeetsIn.One" : "Catalog.StillMeetsIn.Many", room.Name, coming.Count], coming);
         }
 
         room.IsActive = active;
@@ -208,24 +212,24 @@ public sealed class CatalogAdmin(TuisyenDb db, ClassService classes, TimeProvide
             .ToListAsync(ct);
 
     /// <summary>Name and seats problems together, or null (then <paramref name="name"/> is the trimmed name).</summary>
-    private static CatalogOutcome.Invalid? CheckRoom(RoomEditInput input, out string name)
+    private CatalogOutcome.Invalid? CheckRoom(RoomEditInput input, out string name)
     {
         var problems = new Dictionary<string, string[]>();
         name = Clean(input.Name, RoomNameMax) ?? "";
         if (name.Length == 0)
         {
-            problems["name"] = [$"Give the room a name of 1 to {RoomNameMax} characters."];
+            problems["name"] = [text["Catalog.RoomName", RoomNameMax]];
         }
 
-        if (input.Seats is < 1 or > 500)
+        if (input.Seats is < 1 or > SeatsMax)
         {
-            problems["seats"] = ["A room has 1 to 500 seats."];
+            problems["seats"] = [text["Catalog.RoomSeats", SeatsMax]];
         }
 
         return problems.Count > 0 ? new CatalogOutcome.Invalid(problems) : null;
     }
 
-    private static string Classes(int n) => n == 1 ? "1 class" : $"{n} classes";
+    private string Classes(int n) => n == 1 ? text["Count.Class.One"] : text["Count.Class.Many", n];
 
     private static string? Clean(string? raw, int max)
     {

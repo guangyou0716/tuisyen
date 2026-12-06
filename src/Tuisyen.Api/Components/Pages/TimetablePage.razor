@@ -4,65 +4,65 @@
 @inject ClassService Classes
 @inject TimeProvider Clock
 
-<PageTitle>Timetable &middot; tuisyen</PageTitle>
+<PageTitle>@L["Common.TitleSuffix", L["Nav.Timetable"]]</PageTitle>
 
 @if (week is null || selected is null)
 {
-    <p class="sub">Loading&hellip;</p>
+    <p class="sub">@L["Common.Loading"]</p>
 }
 else
 {
     <div class="toolbar">
         <div>
-            <h1>@(teacherId is null ? "Timetable" : "My timetable")</h1>
-            <p class="sub">Week of @Fmt(week.WeekStart, "d MMM yyyy") &middot; @week.Days.Sum(d => d.Classes.Count) classes</p>
+            <h1>@(teacherId is null ? L["Nav.Timetable"] : L["Nav.MyTimetable"])</h1>
+            <p class="sub">@L["Timetable.WeekOf", CentreFormat.Date(week.WeekStart)] &middot; @ClassCount(week.Days.Sum(d => d.Classes.Count))</p>
         </div>
-        <div class="weeknav" aria-label="Change week">
-            <a class="btn ghost" href="@Link(week.WeekStart.AddDays(-7), selected.Day)">&larr; Previous</a>
-            <a class="btn ghost" href="/">This week</a>
-            <a class="btn ghost" href="@Link(week.WeekStart.AddDays(7), selected.Day)">Next &rarr;</a>
+        <div class="weeknav" aria-label="@L["Timetable.ChangeWeek"]">
+            <a class="btn ghost" href="@Link(week.WeekStart.AddDays(-7), selected.Day)">@L["Timetable.Previous"]</a>
+            <a class="btn ghost" href="/">@L["Timetable.ThisWeek"]</a>
+            <a class="btn ghost" href="@Link(week.WeekStart.AddDays(7), selected.Day)">@L["Timetable.Next"]</a>
             @if (teacherId is null)
             {
-                <a class="btn primary" href="@($"/classes/new?day={selected.Day}")">+ New class</a>
+                <a class="btn primary" href="@($"/classes/new?day={selected.Day}")">@L["Timetable.NewClass"]</a>
             }
         </div>
     </div>
 
     @if (Saved is { } savedId && week.Days.SelectMany(d => d.Classes).FirstOrDefault(c => c.Id == savedId) is { } saved)
     {
-        <p class="notice ok" role="status">Saved <strong>@saved.Name</strong>, @saved.Day @Time(saved.Start)&ndash;@Time(saved.End).</p>
+        <p class="notice ok" role="status">@CentreFormat.Markup(L["Timetable.Saved"], CentreFormat.Strong(saved.Name), CentreFormat.Weekday(saved.Day), Time(saved.Start), Time(saved.End))</p>
     }
 
-    <nav class="daytabs" aria-label="Day">
+    <nav class="daytabs" aria-label="@L["Timetable.Day"]">
         @foreach (var d in week.Days)
         {
             <a class="@(d.Date == selected.Date ? "tab active" : "tab")" href="@Link(week.WeekStart, d.Day)"
                aria-current="@(d.Date == selected.Date ? "page" : null)">
-                <span class="dname">@Fmt(d.Date, "ddd")</span>
-                <span class="ddate">@Fmt(d.Date, "d MMM")</span>
-                <span class="count" aria-label="@($"{d.Classes.Count} classes")">@d.Classes.Count</span>
+                <span class="dname">@CentreFormat.DayShort(d.Date)</span>
+                <span class="ddate">@CentreFormat.DayMonth(d.Date)</span>
+                <span class="count" aria-label="@ClassCount(d.Classes.Count)">@d.Classes.Count</span>
             </a>
         }
     </nav>
 
     @if (rooms.Count == 0)
     {
-        <p class="empty">No rooms yet. Add rooms through the API (POST /api/rooms) to start a timetable.</p>
+        <p class="empty">@L["Timetable.NoRooms"]</p>
     }
     else
     {
-        <section class="grid" aria-label="@($"Classes on {Fmt(selected.Date, "dddd d MMMM")}")"
+        <section class="grid" aria-label="@L["Timetable.ClassesOn", CentreFormat.WeekdayDate(selected.Date)]"
                  style="--rooms: @rooms.Count; --rows: @dayGrid.RowCount">
-            <div class="corner">@Fmt(selected.Date, "ddd")</div>
+            <div class="corner">@CentreFormat.DayShort(selected.Date)</div>
             @for (var i = 0; i < rooms.Count; i++)
             {
                 var room = rooms[i];
                 <div class="roomhead" style="grid-column: @(i + 2)">
                     <span class="rname">@room.Name</span>
-                    <span class="rseats">@room.Seats seats</span>
+                    <span class="rseats">@L["Timetable.Seats", room.Seats]</span>
                     @if (teacherId is null)
                     {
-                        <a class="add" href="@($"/classes/new?day={selected.Day}&room={room.Id}")" aria-label="@($"New class in {room.Name}")">+</a>
+                        <a class="add" href="@($"/classes/new?day={selected.Day}&room={room.Id}")" aria-label="@L["Timetable.NewClassIn", room.Name]">+</a>
                     }
                 </div>
             }
@@ -79,13 +79,13 @@ else
                    style="grid-column: @col; grid-row: @dayGrid.GridRow(c.Start, c.End)">
                     <span class="bname">@c.Name</span>
                     <span class="btime">@Time(c.Start)&ndash;@Time(c.End)</span>
-                    <span class="bmeta">@c.Teacher.Name &middot; @c.Capacity seats</span>
+                    <span class="bmeta">@c.Teacher.Name &middot; @L["Timetable.Seats", c.Capacity]</span>
                 </a>
             }
         </section>
         @if (selected.Classes.Count == 0)
         {
-            <p class="empty">No classes on @Fmt(selected.Date, "dddd d MMMM").</p>
+            <p class="empty">@L["Timetable.NoClassesOn", CentreFormat.WeekdayDate(selected.Date)]</p>
         }
     }
 }
@@ -130,7 +130,7 @@ else
 
     private static string Link(DateOnly weekStart, DayOfWeek day) => $"/?week={weekStart:yyyy-MM-dd}&day={day}";
 
-    private static string Fmt(DateOnly d, string format) => d.ToString(format, CultureInfo.InvariantCulture);
+    private static string Time(TimeOnly t) => CentreFormat.Time(t);
 
-    private static string Time(TimeOnly t) => t.ToString("HH:mm", CultureInfo.InvariantCulture);
+    private string ClassCount(int n) => n == 1 ? L["Count.Class.One"] : L["Count.Class.Many", n];
 }

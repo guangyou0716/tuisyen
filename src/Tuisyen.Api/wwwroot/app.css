@@ -263,3 +263,12 @@ h1:focus { outline: none; } /* Blazor moves focus to the page heading after navi
 @media (max-width: 860px) { .topbar .signout { margin-left: auto; } }
 @media (max-width: 560px) { .topbar { flex-wrap: wrap; } .topbar nav { order: 3; width: 100%; flex-wrap: wrap; } .topbar .signout { margin-left: auto; } .topbar .signout .who { display: none; } }
 .topbar .signout .who { font-size: .85rem; color: #475569; }
+.topbar .langs { display: flex; flex: none; gap: .2rem; margin-left: .75rem; }
+.topbar .langs .lang {
+    flex: none; white-space: nowrap; min-height: 36px; min-width: 2.6rem; padding: .2rem .5rem; border: 1px solid var(--line); border-radius: 6px;
+    background: var(--card); color: var(--muted); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer;
+}
+.topbar .langs .lang:hover { border-color: #c5cddb; }
+.topbar .langs .lang.active { background: #eaf0ff; border-color: var(--brand); color: var(--brand); }
+.topbar .langs + .signout { margin-left: .5rem; }
+@media (max-width: 860px) { .topbar .langs { margin-left: auto; } }

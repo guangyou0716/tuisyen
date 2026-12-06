@@ -1,0 +1,424 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bahasa Melayu. Same keys and {n} placeholders as Text.resx (LocalizationTests). -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Auth.Throttled" xml:space="preserve">
+    <value>Terlalu banyak cubaan log masuk yang salah dari peranti ini; tunggu beberapa minit dan cuba lagi.</value>
+  </data>
+  <data name="Auth.Wrong" xml:space="preserve">
+    <value>Nama pengguna atau kata laluan salah. Selepas {0} cubaan salah berturut-turut, akaun perlu menunggu {1} minit.</value>
+  </data>
+  <data name="Catalog.RoomName" xml:space="preserve">
+    <value>Berikan bilik nama sepanjang 1 hingga {0} aksara.</value>
+  </data>
+  <data name="Catalog.RoomSeats" xml:space="preserve">
+    <value>Sebuah bilik mempunyai 1 hingga {0} tempat duduk.</value>
+  </data>
+  <data name="Catalog.RoomTaken" xml:space="preserve">
+    <value>Sudah ada bilik bernama {0}.</value>
+  </data>
+  <data name="Catalog.SeatFloor" xml:space="preserve">
+    <value>{0} masih berjalan di sini dengan {1} tempat duduk; kekalkan sekurang-kurangnya {1} atau kurangkan saiz kelas itu dahulu.</value>
+  </data>
+  <data name="Catalog.StillMeetsIn.Many" xml:space="preserve">
+    <value>{1} kelas masih berjalan di {0}. Pindahkan ke bilik lain atau tamatkan dahulu.</value>
+  </data>
+  <data name="Catalog.StillMeetsIn.One" xml:space="preserve">
+    <value>1 kelas masih berjalan di {0}. Pindahkan ke bilik lain atau tamatkan dahulu.</value>
+  </data>
+  <data name="Catalog.StillTeaches" xml:space="preserve">
+    <value>{0} masih mengajar {1}. Tukar kepada guru lain atau tamatkan kelas itu dahulu.</value>
+  </data>
+  <data name="Catalog.TeacherName" xml:space="preserve">
+    <value>Berikan nama sepanjang 1 hingga {0} aksara.</value>
+  </data>
+  <data name="Catalog.TeacherTaken" xml:space="preserve">
+    <value>Sudah ada guru bernama {0}.</value>
+  </data>
+  <data name="Common.Cancel" xml:space="preserve">
+    <value>Batal</value>
+  </data>
+  <data name="Common.Loading" xml:space="preserve">
+    <value>Memuatkan…</value>
+  </data>
+  <data name="Common.Save" xml:space="preserve">
+    <value>Simpan</value>
+  </data>
+  <data name="Common.TitleSuffix" xml:space="preserve">
+    <value>{0} · tuisyen</value>
+  </data>
+  <data name="Count.Class.Many" xml:space="preserve">
+    <value>{0} kelas</value>
+  </data>
+  <data name="Count.Class.One" xml:space="preserve">
+    <value>1 kelas</value>
+  </data>
+  <data name="Denied.AdminOnly" xml:space="preserve">
+    <value>Skrin ini untuk kaunter hadapan (akaun pentadbir).</value>
+  </data>
+  <data name="Denied.GoTimetable" xml:space="preserve">
+    <value>Pergi ke jadual waktu anda</value>
+  </data>
+  <data name="Denied.SignedInAs" xml:space="preserve">
+    <value>Log masuk sebagai {0}.</value>
+  </data>
+  <data name="Denied.ThatScreen" xml:space="preserve">
+    <value>Skrin itu untuk kaunter hadapan (akaun pentadbir).</value>
+  </data>
+  <data name="Denied.Title" xml:space="preserve">
+    <value>Bukan untuk akaun ini</value>
+  </data>
+  <data name="Layout.DemoNote" xml:space="preserve">
+    <value>Pusat demo · data rekaan</value>
+  </data>
+  <data name="Layout.Language" xml:space="preserve">
+    <value>Bahasa</value>
+  </data>
+  <data name="Layout.SignOut" xml:space="preserve">
+    <value>Log keluar</value>
+  </data>
+  <data name="Login.DemoHint" xml:space="preserve">
+    <value>Akaun demo adalah rekaan (admin, aina, boon, ...); kata laluan ditetapkan semasa demo dimulakan.</value>
+  </data>
+  <data name="Login.PageTitle" xml:space="preserve">
+    <value>Log masuk</value>
+  </data>
+  <data name="Login.Password" xml:space="preserve">
+    <value>Kata laluan</value>
+  </data>
+  <data name="Login.PasswordChanged" xml:space="preserve">
+    <value>Kata laluan anda telah ditukar. Log masuk dengan kata laluan baharu.</value>
+  </data>
+  <data name="Login.SignedOut" xml:space="preserve">
+    <value>Anda telah log keluar.</value>
+  </data>
+  <data name="Login.Submit" xml:space="preserve">
+    <value>Log masuk</value>
+  </data>
+  <data name="Login.Title" xml:space="preserve">
+    <value>Log masuk kakitangan</value>
+  </data>
+  <data name="Login.UserName" xml:space="preserve">
+    <value>Nama pengguna</value>
+  </data>
+  <data name="Manage.AddRoom" xml:space="preserve">
+    <value>Tambah bilik</value>
+  </data>
+  <data name="Manage.AddTeacher" xml:space="preserve">
+    <value>Tambah guru</value>
+  </data>
+  <data name="Manage.Added" xml:space="preserve">
+    <value>{0} ditambah.</value>
+  </data>
+  <data name="Manage.BringBack" xml:space="preserve">
+    <value>Aktifkan semula</value>
+  </data>
+  <data name="Manage.Coming.Many" xml:space="preserve">
+    <value>{0} kelas masih berjalan</value>
+  </data>
+  <data name="Manage.Coming.One" xml:space="preserve">
+    <value>1 kelas masih berjalan</value>
+  </data>
+  <data name="Manage.Coming.Zero" xml:space="preserve">
+    <value>tiada kelas yang masih berjalan</value>
+  </data>
+  <data name="Manage.Edit" xml:space="preserve">
+    <value>Sunting</value>
+  </data>
+  <data name="Manage.Gone" xml:space="preserve">
+    <value>Item itu telah dipadam sebentar tadi; senarai dimuat semula.</value>
+  </data>
+  <data name="Manage.LastSession" xml:space="preserve">
+    <value>sesi terakhir {0}</value>
+  </data>
+  <data name="Manage.NewRoom" xml:space="preserve">
+    <value>Bilik baharu</value>
+  </data>
+  <data name="Manage.NewRoomExample" xml:space="preserve">
+    <value>cth. Bilik D</value>
+  </data>
+  <data name="Manage.NewTeacher" xml:space="preserve">
+    <value>Guru baharu</value>
+  </data>
+  <data name="Manage.NewTeacherExample" xml:space="preserve">
+    <value>cth. Cikgu Farid (demo)</value>
+  </data>
+  <data name="Manage.NoEndDate" xml:space="preserve">
+    <value>tiada tarikh tamat</value>
+  </data>
+  <data name="Manage.NoLongerOffered" xml:space="preserve">
+    <value>{0} telah dinyahaktifkan dan tidak lagi ditawarkan untuk kelas.</value>
+  </data>
+  <data name="Manage.NoSignIn" xml:space="preserve">
+    <value>tiada akaun log masuk</value>
+  </data>
+  <data name="Manage.Rename" xml:space="preserve">
+    <value>Tukar nama</value>
+  </data>
+  <data name="Manage.Renamed" xml:space="preserve">
+    <value>Nama ditukar kepada {0}.</value>
+  </data>
+  <data name="Manage.Retire" xml:space="preserve">
+    <value>Nyahaktifkan</value>
+  </data>
+  <data name="Manage.Retired" xml:space="preserve">
+    <value>Tidak aktif</value>
+  </data>
+  <data name="Manage.RoomAdded" xml:space="preserve">
+    <value>{0} ditambah ({1} tempat duduk).</value>
+  </data>
+  <data name="Manage.RoomBack" xml:space="preserve">
+    <value>{0} kembali dalam borang kelas.</value>
+  </data>
+  <data name="Manage.RoomName" xml:space="preserve">
+    <value>Nama</value>
+  </data>
+  <data name="Manage.RoomSaved" xml:space="preserve">
+    <value>{0} disimpan ({1} tempat duduk).</value>
+  </data>
+  <data name="Manage.Rooms" xml:space="preserve">
+    <value>Bilik</value>
+  </data>
+  <data name="Manage.SeatFloorHint" xml:space="preserve">
+    <value>Sekurang-kurangnya {0} tempat duduk: kelas terbesar yang masih berjalan di sini.</value>
+  </data>
+  <data name="Manage.Seats" xml:space="preserve">
+    <value>Tempat duduk</value>
+  </data>
+  <data name="Manage.SignsInAs" xml:space="preserve">
+    <value>log masuk sebagai {0}</value>
+  </data>
+  <data name="Manage.Summary" xml:space="preserve">
+    <value>{0} guru · {1} bilik digunakan. Penyahaktifan hanya boleh dibuat apabila tiada lagi kelas yang berjalan dengannya.</value>
+  </data>
+  <data name="Manage.TeacherBack" xml:space="preserve">
+    <value>{0} aktif semula dan boleh diberi kelas lagi.</value>
+  </data>
+  <data name="Manage.TeacherBackSignIn" xml:space="preserve">
+    <value>{0} aktif semula; {1} boleh log masuk semula.</value>
+  </data>
+  <data name="Manage.TeacherName" xml:space="preserve">
+    <value>Nama</value>
+  </data>
+  <data name="Manage.TeacherRetiredSignIn" xml:space="preserve">
+    <value>{0} telah dinyahaktifkan dan tidak lagi ditawarkan untuk kelas; {1} tidak lagi boleh log masuk.</value>
+  </data>
+  <data name="Manage.Teachers" xml:space="preserve">
+    <value>Guru</value>
+  </data>
+  <data name="Manage.Title" xml:space="preserve">
+    <value>Guru dan bilik</value>
+  </data>
+  <data name="Nav.Main" xml:space="preserve">
+    <value>Utama</value>
+  </data>
+  <data name="Nav.MyTimetable" xml:space="preserve">
+    <value>Jadual waktu saya</value>
+  </data>
+  <data name="Nav.NewClass" xml:space="preserve">
+    <value>Kelas baharu</value>
+  </data>
+  <data name="Nav.Staff" xml:space="preserve">
+    <value>Kakitangan</value>
+  </data>
+  <data name="Nav.Students" xml:space="preserve">
+    <value>Pelajar</value>
+  </data>
+  <data name="Nav.TeachersRooms" xml:space="preserve">
+    <value>Guru &amp; bilik</value>
+  </data>
+  <data name="Nav.Timetable" xml:space="preserve">
+    <value>Jadual waktu</value>
+  </data>
+  <data name="Rule.PasswordMax" xml:space="preserve">
+    <value>Gunakan tidak lebih daripada {0} aksara.</value>
+  </data>
+  <data name="Rule.PasswordMin" xml:space="preserve">
+    <value>Gunakan sekurang-kurangnya {0} aksara.</value>
+  </data>
+  <data name="Rule.PasswordNotUserName" xml:space="preserve">
+    <value>Kata laluan tidak boleh sama dengan nama pengguna.</value>
+  </data>
+  <data name="Rule.UserNameChars" xml:space="preserve">
+    <value>Gunakan huruf, digit, titik, sengkang dan garis bawah sahaja (tanpa ruang).</value>
+  </data>
+  <data name="Rule.UserNameLength" xml:space="preserve">
+    <value>Gunakan {0} hingga {1} aksara.</value>
+  </data>
+  <data name="Rule.UserNameStart" xml:space="preserve">
+    <value>Mulakan dengan huruf atau digit.</value>
+  </data>
+  <data name="Staff.Accounts" xml:space="preserve">
+    <value>Akaun</value>
+  </data>
+  <data name="Staff.AddHeading" xml:space="preserve">
+    <value>Tambah akaun log masuk guru</value>
+  </data>
+  <data name="Staff.AddSignIn" xml:space="preserve">
+    <value>Tambah akaun log masuk</value>
+  </data>
+  <data name="Staff.AddTeacherFirst" xml:space="preserve">
+    <value>Tambah guru di {0} dahulu.</value>
+  </data>
+  <data name="Staff.AllHaveSignIn" xml:space="preserve">
+    <value>Setiap guru yang aktif sudah mempunyai akaun log masuk.</value>
+  </data>
+  <data name="Staff.DisplayName" xml:space="preserve">
+    <value>Nama yang dilihat kakitangan</value>
+  </data>
+  <data name="Staff.FirstPassword" xml:space="preserve">
+    <value>Kata laluan pertama</value>
+  </data>
+  <data name="Staff.Gone" xml:space="preserve">
+    <value>Akaun itu telah dipadam sebentar tadi; senarai dimuat semula.</value>
+  </data>
+  <data name="Staff.Keep" xml:space="preserve">
+    <value>Kekalkan</value>
+  </data>
+  <data name="Staff.Locked" xml:space="preserve">
+    <value>Dikunci kerana kata laluan salah</value>
+  </data>
+  <data name="Staff.NewPasswordFor" xml:space="preserve">
+    <value>Kata laluan baharu untuk {0}</value>
+  </data>
+  <data name="Staff.PasswordHint" xml:space="preserve">
+    <value>Sekurang-kurangnya {0} aksara. Serahkan kepada guru secara bersemuka.</value>
+  </data>
+  <data name="Staff.PasswordSet" xml:space="preserve">
+    <value>Kata laluan baharu ditetapkan untuk {0}. Sesi mereka yang masih terbuka telah ditamatkan.</value>
+  </data>
+  <data name="Staff.PickTeacher" xml:space="preserve">
+    <value>Pilih guru…</value>
+  </data>
+  <data name="Staff.ResetOther" xml:space="preserve">
+    <value>Menamatkan sesi {0} yang masih terbuka dan membuka kunci akaun.</value>
+  </data>
+  <data name="Staff.ResetPassword" xml:space="preserve">
+    <value>Set semula kata laluan</value>
+  </data>
+  <data name="Staff.ResetSelf" xml:space="preserve">
+    <value>Ini akaun anda sendiri: anda akan dilog keluar dan perlu log masuk semula dengan kata laluan baharu.</value>
+  </data>
+  <data name="Staff.RoleAdmin" xml:space="preserve">
+    <value>Pentadbir</value>
+  </data>
+  <data name="Staff.RoleTeacher" xml:space="preserve">
+    <value>Guru: {0}</value>
+  </data>
+  <data name="Staff.SetPassword" xml:space="preserve">
+    <value>Tetapkan kata laluan</value>
+  </data>
+  <data name="Staff.SignInAdded" xml:space="preserve">
+    <value>Akaun log masuk {0} ditambah untuk {1}.</value>
+  </data>
+  <data name="Staff.Summary" xml:space="preserve">
+    <value>{0} daripada {1} akaun didayakan. Akaun pentadbir datang daripada tetapan pelayan; di sini anda menambah akaun log masuk untuk guru.</value>
+  </data>
+  <data name="Staff.Teacher" xml:space="preserve">
+    <value>Guru</value>
+  </data>
+  <data name="Staff.TeacherRetired" xml:space="preserve">
+    <value>Guru tidak aktif</value>
+  </data>
+  <data name="Staff.Title" xml:space="preserve">
+    <value>Akaun kakitangan</value>
+  </data>
+  <data name="Staff.TurnOff" xml:space="preserve">
+    <value>Nyahdayakan</value>
+  </data>
+  <data name="Staff.TurnOn" xml:space="preserve">
+    <value>Dayakan</value>
+  </data>
+  <data name="Staff.TurnedOff" xml:space="preserve">
+    <value>Dinyahdayakan</value>
+  </data>
+  <data name="Staff.TurnedOffDone" xml:space="preserve">
+    <value>{0} telah dinyahdayakan dan dilog keluar di semua peranti.</value>
+  </data>
+  <data name="Staff.TurnedOnDone" xml:space="preserve">
+    <value>{0} didayakan semula.</value>
+  </data>
+  <data name="Staff.UserNameExample" xml:space="preserve">
+    <value>cth. farid</value>
+  </data>
+  <data name="Staff.YesTurnOff" xml:space="preserve">
+    <value>Ya, nyahdayakan {0}</value>
+  </data>
+  <data name="Staff.You" xml:space="preserve">
+    <value>(anda)</value>
+  </data>
+  <data name="StaffRule.DisplayName" xml:space="preserve">
+    <value>Berikan nama yang dilihat kakitangan, 1 hingga {0} aksara.</value>
+  </data>
+  <data name="StaffRule.HasSignIn" xml:space="preserve">
+    <value>{0} sudah mempunyai akaun log masuk; set semula kata laluannya sahaja.</value>
+  </data>
+  <data name="StaffRule.LastAdmin" xml:space="preserve">
+    <value>{0} ialah satu-satunya pentadbir aktif; dayakan pentadbir lain dahulu.</value>
+  </data>
+  <data name="StaffRule.NotSelf" xml:space="preserve">
+    <value>Anda tidak boleh menyahdayakan akaun yang sedang anda gunakan; minta pentadbir lain.</value>
+  </data>
+  <data name="StaffRule.PickTeacher" xml:space="preserve">
+    <value>Pilih guru daripada senarai.</value>
+  </data>
+  <data name="StaffRule.SignsInAs" xml:space="preserve">
+    <value>{0} sudah log masuk sebagai {1}; set semula kata laluan itu sahaja.</value>
+  </data>
+  <data name="StaffRule.TeacherRetired" xml:space="preserve">
+    <value>{0} tidak aktif; aktifkan semula dahulu.</value>
+  </data>
+  <data name="StaffRule.UserNameTaken" xml:space="preserve">
+    <value>Nama pengguna {0} sudah digunakan.</value>
+  </data>
+  <data name="Timetable.ChangeWeek" xml:space="preserve">
+    <value>Tukar minggu</value>
+  </data>
+  <data name="Timetable.ClassesOn" xml:space="preserve">
+    <value>Kelas pada {0}</value>
+  </data>
+  <data name="Timetable.Day" xml:space="preserve">
+    <value>Hari</value>
+  </data>
+  <data name="Timetable.NewClass" xml:space="preserve">
+    <value>+ Kelas baharu</value>
+  </data>
+  <data name="Timetable.NewClassIn" xml:space="preserve">
+    <value>Kelas baharu di {0}</value>
+  </data>
+  <data name="Timetable.Next" xml:space="preserve">
+    <value>Seterusnya →</value>
+  </data>
+  <data name="Timetable.NoClassesOn" xml:space="preserve">
+    <value>Tiada kelas pada {0}.</value>
+  </data>
+  <data name="Timetable.NoRooms" xml:space="preserve">
+    <value>Belum ada bilik. Tambah bilik melalui API (POST /api/rooms) untuk memulakan jadual waktu.</value>
+  </data>
+  <data name="Timetable.Previous" xml:space="preserve">
+    <value>← Sebelumnya</value>
+  </data>
+  <data name="Timetable.Saved" xml:space="preserve">
+    <value>{0} disimpan, {1} {2}–{3}.</value>
+  </data>
+  <data name="Timetable.Seats" xml:space="preserve">
+    <value>{0} tempat duduk</value>
+  </data>
+  <data name="Timetable.ThisWeek" xml:space="preserve">
+    <value>Minggu ini</value>
+  </data>
+  <data name="Timetable.WeekOf" xml:space="preserve">
+    <value>Minggu {0}</value>
+  </data>
+</root>

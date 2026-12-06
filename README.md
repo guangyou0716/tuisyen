@@ -84,6 +84,32 @@ sign-in, own password reset, reset, zero console errors, phone width).
 ![Teachers and rooms: a refused seat cut](docs/admin-manage.png)
 ![Staff accounts](docs/admin-staff.png)
 
+## Languages: English, Bahasa Melayu, 简体中文
+
+The header has **EN / BM / 中文** buttons. The choice is kept in the standard ASP.NET Core culture
+cookie for a year; without it the browser's language decides (any `ms-*` → BM; `zh-CN`, `zh-MY` or
+a plain `zh` → 简体中文; Traditional-only and everything else → English).
+
+- Standard ASP.NET Core localization: `IStringLocalizer<Text>` with
+  [`Text.resx`](src/Tuisyen.Api/Localization/Text.resx), `Text.ms.resx` and `Text.zh-Hans.resx`;
+  `UseRequestLocalization` runs first in the pipeline, and the Blazor Server circuit keeps the
+  language of the page that started it.
+- Server messages are translated too, in the pages and in API problem answers (they follow the
+  cookie or `Accept-Language`): name / seat / sign-in rules, "still teaches 5 classes", last-admin
+  and duplicate refusals, the wrong-password answer. `Tuisyen.Core` stays dependency-free and
+  answers in English; [`CoreText`](src/Tuisyen.Api/Localization/CoreText.cs) maps each of its fixed
+  sentences to a key.
+- Dates: still Malaysia time (UTC+8); day and month names come from the language (`Isn 7 Dis`,
+  `周一`), Chinese uses its own order (`2027年1月11日起的一周`), times stay 24-hour `16:00–17:30`.
+  Class, teacher, room and student names are data and are never translated.
+- First slice (I20-8): the header and sign-in, timetable, teachers and rooms, staff accounts and
+  "not for this account" pages. Still English for now: the class form, roster, students and
+  attendance screens with their messages, and the browser-only demo.
+
+| BM: timetable | 中文: sign-in on a phone | 中文: teachers and rooms on a phone |
+| --- | --- | --- |
+| ![Timetable in Bahasa Melayu: Jadual waktu, Minggu 7 Dis 2026, day tabs Isn to Ahd](docs/i18n-ms-timetable.png) | ![Staff sign-in in Simplified Chinese on a 390 px phone](docs/i18n-zh-login-phone.png) | ![Teachers and rooms in Simplified Chinese on a 390 px phone](docs/i18n-zh-manage-phone.png) |
+
 ## Staff sign-in
 
 | Sign-in (wrong password) | Signed in: name and Sign out in the header |
@@ -402,6 +428,13 @@ dotnet test
   not), the room seat floor (rename not applied either), all field problems at once with nothing
   written, one sign-in per teacher, self / last-admin refusals, typed passwords never stored, and the
   saved `localStorage` shape round-tripping.
+- Language tests (`LocalizationTests`): every key in all three resource files with the same `{n}`
+  placeholders (and actually translated: no English left in BM, Chinese characters in every 中文
+  string); every key the code asks for exists; every `Tuisyen.Core` rule message has a translation;
+  the culture cookie and `Accept-Language` pick the page language; the switcher needs its
+  antiforgery field, refuses unknown languages, sets an HttpOnly SameSite=Lax cookie and returns
+  only to local pages; signed-in pages and API / service messages come back in BM and 中文 with
+  culture dates.
 - The `tools/ui-check*.mjs` scripts sign in through the real form first ([`tools/sign-in.mjs`](tools/sign-in.mjs));
   run the app with `Seed__DemoPassword` and pass the same value as `DEMO_PASSWORD`.
 - [`tools/ui-check-sign-in.mjs`](tools/ui-check-sign-in.mjs): a staff page while signed out → the
@@ -429,6 +462,11 @@ dotnet test
   class: enrol into the full class (→ position 4), accept the open offer, withdraw a student (two
   clicks) → the seat is offered to the first in the queue with a 48-hour deadline; then add a
   student with a new guardian (a missing name is caught first). No console errors.
+- [`tools/ui-check-i18n.mjs`](tools/ui-check-i18n.mjs): for EN, BM and 中文: switch on the sign-in
+  page, sign in, timetable / teachers and rooms / staff accounts at 1280 and 390 px (page language,
+  headings, a refused retire answered in that language, no sideways scrolling, header controls on
+  screen), a teacher's own timetable and "not for this account"; a `zh-CN` browser gets Chinese.
+  No console errors. Takes the language screenshots above.
 - [`tools/ui-check.mjs`](tools/ui-check.mjs): headless-Chromium walk-through of the interactive
   form against a running Development app (fill in a clashing class → 2 clashes listed and Save
   disabled → move it to a free slot → "Fits" → save → highlighted on the timetable; no console
@@ -456,12 +494,15 @@ tests/...             xUnit v3 tests for Core, Api (incl. DemoIsolationTests) an
 4. Attendance per session (present / absent / late) and make-up class credits, race-safe:
    ✅ API (4a) and the tablet attendance screen with make-up booking (4b).
 5. Staff sign-in with admin / teacher roles: ✅ backend, API rules and sign-in page (5a), teacher
-   screens for their own classes (5b). Next: EN / BM / 简体中文.
+   screens for their own classes (5b).
 6. ✅ Browser-only demo (Blazor WebAssembly + Core rules + localStorage) on Cloudflare; a retired
    teacher's account no longer signs in.
 7. Admin management: ✅ API (7a) for editing / retiring teachers and rooms and for staff accounts
    (add a teacher's sign-in, reset a password, turn off / on), the Blazor screens (7b), and the same
    screens in the browser demo (7c).
+8. EN / BM / 简体中文: ✅ first slice (8a: framework, switcher, header, sign-in, timetable, admin
+   screens, their server messages). Next: class form, roster, students, attendance; then the
+   browser demo.
 
 Out of scope: fees and payments, real SMS / WhatsApp / email sending, real student data.
 
