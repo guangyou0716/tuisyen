@@ -13,6 +13,153 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Attendance.BadDate" xml:space="preserve">
+    <value>“{0}”不是日期（请使用 YYYY-MM-DD 格式）。</value>
+  </data>
+  <data name="Attendance.Book" xml:space="preserve">
+    <value>预约</value>
+  </data>
+  <data name="Attendance.BookMakeUp" xml:space="preserve">
+    <value>预约补课</value>
+  </data>
+  <data name="Attendance.Booked" xml:space="preserve">
+    <value>已为 {0} 预约 {2}的 {1}。</value>
+  </data>
+  <data name="Attendance.CancelMakeUp" xml:space="preserve">
+    <value>取消补课</value>
+  </data>
+  <data name="Attendance.Cancelled" xml:space="preserve">
+    <value>{0} 的补课已取消，额度可以再次预约。</value>
+  </data>
+  <data name="Attendance.ChoicesFor" xml:space="preserve">
+    <value>{0} 可选的补课时段</value>
+  </data>
+  <data name="Attendance.ChoicesUntil" xml:space="preserve">
+    <value>同科目同年级、有空名额，截至 {0}：</value>
+  </data>
+  <data name="Attendance.Close" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="Attendance.CreditBooked" xml:space="preserve">
+    <value>已预约补课：{0}，{1}</value>
+  </data>
+  <data name="Attendance.CreditExpired" xml:space="preserve">
+    <value>补课额度已于 {0}过期</value>
+  </data>
+  <data name="Attendance.CreditUntil" xml:space="preserve">
+    <value>补课额度有效期至 {0}</value>
+  </data>
+  <data name="Attendance.CreditUsed" xml:space="preserve">
+    <value>已补课：{0}，{1}</value>
+  </data>
+  <data name="Attendance.EnrolStudents" xml:space="preserve">
+    <value>为学生报名</value>
+  </data>
+  <data name="Attendance.Free.Many" xml:space="preserve">
+    <value>{0} 个空名额</value>
+  </data>
+  <data name="Attendance.Free.One" xml:space="preserve">
+    <value>1 个空名额</value>
+  </data>
+  <data name="Attendance.GoLatest" xml:space="preserve">
+    <value>前往最近一节课</value>
+  </data>
+  <data name="Attendance.Gone" xml:space="preserve">
+    <value>该项已不存在。下方名单已是最新。</value>
+  </data>
+  <data name="Attendance.Guests.Many" xml:space="preserve">
+    <value>{0} 名补课学生</value>
+  </data>
+  <data name="Attendance.Guests.One" xml:space="preserve">
+    <value>1 名补课学生</value>
+  </data>
+  <data name="Attendance.Latest" xml:space="preserve">
+    <value>{0}（最近）</value>
+  </data>
+  <data name="Attendance.MakeUpBadge" xml:space="preserve">
+    <value>补课</value>
+  </data>
+  <data name="Attendance.MarkWho" xml:space="preserve">
+    <value>为 {0} 点名</value>
+  </data>
+  <data name="Attendance.MarkedAbsent" xml:space="preserve">
+    <value>{0}：缺席。</value>
+  </data>
+  <data name="Attendance.MarkedAbsentCredit" xml:space="preserve">
+    <value>{0}：缺席，已可预约一次补课。</value>
+  </data>
+  <data name="Attendance.MarkedLate" xml:space="preserve">
+    <value>{0}：迟到。</value>
+  </data>
+  <data name="Attendance.MarkedPresent" xml:space="preserve">
+    <value>{0}：出席。</value>
+  </data>
+  <data name="Attendance.NextSession" xml:space="preserve">
+    <value>下一节课：{0}</value>
+  </data>
+  <data name="Attendance.NoChoices" xml:space="preserve">
+    <value>在补课额度到期（{0}）前，没有同科目同年级且有空名额的课。</value>
+  </data>
+  <data name="Attendance.NoSessions" xml:space="preserve">
+    <value>这个班级还没有课。</value>
+  </data>
+  <data name="Attendance.NobodyEnrolled" xml:space="preserve">
+    <value>这个班级还没有学生报名。</value>
+  </data>
+  <data name="Attendance.NotYet" xml:space="preserve">
+    <value>这节课在 {0}。当天才能点名；在此之前，这里显示会来上课的学生。</value>
+  </data>
+  <data name="Attendance.NotYours" xml:space="preserve">
+    <value>不是你的班级：老师只能查看自己任教的班级并为其点名。</value>
+  </data>
+  <data name="Attendance.OptionFree" xml:space="preserve">
+    <value>空 {0} 个</value>
+  </data>
+  <data name="Attendance.PageTitle" xml:space="preserve">
+    <value>{0} 考勤</value>
+  </data>
+  <data name="Attendance.PreviousSession" xml:space="preserve">
+    <value>上一节课：{0}</value>
+  </data>
+  <data name="Attendance.RestDone.Many" xml:space="preserve">
+    <value>已将 {0} 名学生标记为出席。</value>
+  </data>
+  <data name="Attendance.RestDone.One" xml:space="preserve">
+    <value>已将 1 名学生标记为出席。</value>
+  </data>
+  <data name="Attendance.RestPresent" xml:space="preserve">
+    <value>其余标记为出席</value>
+  </data>
+  <data name="Attendance.RosterLink" xml:space="preserve">
+    <value>学生名单</value>
+  </data>
+  <data name="Attendance.SessionDate" xml:space="preserve">
+    <value>上课日期</value>
+  </data>
+  <data name="Attendance.SumAbsent" xml:space="preserve">
+    <value>{0} 人缺席</value>
+  </data>
+  <data name="Attendance.SumLate" xml:space="preserve">
+    <value>{0} 人迟到</value>
+  </data>
+  <data name="Attendance.SumPresent" xml:space="preserve">
+    <value>{0} 人出席</value>
+  </data>
+  <data name="Attendance.SumUnmarked" xml:space="preserve">
+    <value>{0} 人未点名</value>
+  </data>
+  <data name="Attendance.Summary" xml:space="preserve">
+    <value>统计</value>
+  </data>
+  <data name="Attendance.Title" xml:space="preserve">
+    <value>考勤</value>
+  </data>
+  <data name="Attendance.WentWrong" xml:space="preserve">
+    <value>出了点问题。下方名单已是最新。</value>
+  </data>
+  <data name="Attendance.YesCancel" xml:space="preserve">
+    <value>确定取消预约</value>
+  </data>
   <data name="Auth.Throttled" xml:space="preserve">
     <value>此设备登录失败次数过多，请等几分钟再试。</value>
   </data>
@@ -223,6 +370,51 @@
   <data name="Denied.Title" xml:space="preserve">
     <value>此账号无权访问</value>
   </data>
+  <data name="Enrol.AddedMeanwhile" xml:space="preserve">
+    <value>{0} 刚刚已被其他人加入 {1}。</value>
+  </data>
+  <data name="Enrol.Already.Enrolled" xml:space="preserve">
+    <value>{0} 已报名 {1}。</value>
+  </data>
+  <data name="Enrol.Already.Offered" xml:space="preserve">
+    <value>{0} 已获得 {1} 的名额邀请。</value>
+  </data>
+  <data name="Enrol.Already.Waiting" xml:space="preserve">
+    <value>{0} 已在候补 {1} 的名额。</value>
+  </data>
+  <data name="Enrol.AlreadyEnrolledIn" xml:space="preserve">
+    <value>已报名 {0}。</value>
+  </data>
+  <data name="Enrol.CannotChange" xml:space="preserve">
+    <value>这个 {0} 的名额已无法再更改。</value>
+  </data>
+  <data name="Enrol.ClassEnded" xml:space="preserve">
+    <value>{0} 已于 {1}结束；请选择仍在上课的班级。</value>
+  </data>
+  <data name="Enrol.EndedDeclined" xml:space="preserve">
+    <value>{0} 的名额邀请已被拒绝，无法再更改。</value>
+  </data>
+  <data name="Enrol.EndedWithdrawn" xml:space="preserve">
+    <value>这个 {0} 的名额已退出，无法再更改。</value>
+  </data>
+  <data name="Enrol.EnrolledNoOffer" xml:space="preserve">
+    <value>已报名 {0}，没有需要答复的邀请。</value>
+  </data>
+  <data name="Enrol.OfferExpired" xml:space="preserve">
+    <value>{0} 的名额邀请在答复前已过期，名额已转给他人。如仍有兴趣，请重新加入候补名单。</value>
+  </data>
+  <data name="Enrol.PickStudent" xml:space="preserve">
+    <value>请从列表中选择学生。</value>
+  </data>
+  <data name="Enrol.StillWaiting" xml:space="preserve">
+    <value>仍在候补 {0} 的名额，还没有需要答复的邀请。</value>
+  </data>
+  <data name="Format.DayDate" xml:space="preserve">
+    <value>{1}{0}</value>
+  </data>
+  <data name="Format.DayTime" xml:space="preserve">
+    <value>{1}{0} {2}</value>
+  </data>
   <data name="Layout.DemoNote" xml:space="preserve">
     <value>演示中心 · 虚构数据</value>
   </data>
@@ -255,6 +447,39 @@
   </data>
   <data name="Login.UserName" xml:space="preserve">
     <value>用户名</value>
+  </data>
+  <data name="MakeUp.AfterExpiry" xml:space="preserve">
+    <value>额度将于 {0}到期；请选择更早的课。</value>
+  </data>
+  <data name="MakeUp.AlreadyBookedThere" xml:space="preserve">
+    <value>{0} 已预约 {1}。</value>
+  </data>
+  <data name="MakeUp.AlreadyInClass" xml:space="preserve">
+    <value>{0} 已在 {1} 有名额；请选择其他班级。</value>
+  </data>
+  <data name="MakeUp.CreditBooked" xml:space="preserve">
+    <value>这个额度已预约；如要改期，请先取消该预约。</value>
+  </data>
+  <data name="MakeUp.CreditExpired" xml:space="preserve">
+    <value>这个额度已于 {0}到期。</value>
+  </data>
+  <data name="MakeUp.CreditVoid" xml:space="preserve">
+    <value>因缺席记录已更正，这个额度已作废。</value>
+  </data>
+  <data name="MakeUp.DifferentCourse" xml:space="preserve">
+    <value>{0} 与 {1} 的科目和年级不同；补课必须是同一课程。</value>
+  </data>
+  <data name="MakeUp.Full" xml:space="preserve">
+    <value>{0}已满；请选择其他课。</value>
+  </data>
+  <data name="MakeUp.InThePast" xml:space="preserve">
+    <value>{0}已经过去。</value>
+  </data>
+  <data name="MakeUp.NotASession" xml:space="preserve">
+    <value>{0} 在 {1}不上课。</value>
+  </data>
+  <data name="MakeUp.StudentInactive" xml:space="preserve">
+    <value>这名学生已不再在读。</value>
   </data>
   <data name="Manage.AddRoom" xml:space="preserve">
     <value>添加教室</value>
@@ -364,6 +589,15 @@
   <data name="Manage.Title" xml:space="preserve">
     <value>老师与教室</value>
   </data>
+  <data name="Mark.Absent" xml:space="preserve">
+    <value>缺席</value>
+  </data>
+  <data name="Mark.Late" xml:space="preserve">
+    <value>迟到</value>
+  </data>
+  <data name="Mark.Present" xml:space="preserve">
+    <value>出席</value>
+  </data>
   <data name="Nav.Main" xml:space="preserve">
     <value>主菜单</value>
   </data>
@@ -384,6 +618,159 @@
   </data>
   <data name="Nav.Timetable" xml:space="preserve">
     <value>课表</value>
+  </data>
+  <data name="Roster.Accept" xml:space="preserve">
+    <value>接受</value>
+  </data>
+  <data name="Roster.AnswerBy" xml:space="preserve">
+    <value>请于 {0} 前答复（{1}）</value>
+  </data>
+  <data name="Roster.AttendanceLink" xml:space="preserve">
+    <value>考勤</value>
+  </data>
+  <data name="Roster.BackToTimetable" xml:space="preserve">
+    <value>返回课表</value>
+  </data>
+  <data name="Roster.BackToYours" xml:space="preserve">
+    <value>返回你的课表</value>
+  </data>
+  <data name="Roster.Class" xml:space="preserve">
+    <value>班级</value>
+  </data>
+  <data name="Roster.Decline" xml:space="preserve">
+    <value>拒绝</value>
+  </data>
+  <data name="Roster.DoneAccepted" xml:space="preserve">
+    <value>{0} 已接受名额，报名成功。</value>
+  </data>
+  <data name="Roster.DoneDeclined" xml:space="preserve">
+    <value>{0} 已拒绝；名额将给候补的下一位。</value>
+  </data>
+  <data name="Roster.DoneEnrolled" xml:space="preserve">
+    <value>{0} 已报名。</value>
+  </data>
+  <data name="Roster.DoneRemoved" xml:space="preserve">
+    <value>{0} 已从候补名单中移除。</value>
+  </data>
+  <data name="Roster.DoneWaiting" xml:space="preserve">
+    <value>班级已满：{0} 已加入候补名单，排第 {1} 位。</value>
+  </data>
+  <data name="Roster.DoneWithdrew" xml:space="preserve">
+    <value>{0} 已退出；名额将给候补的下一位。</value>
+  </data>
+  <data name="Roster.DueNow" xml:space="preserve">
+    <value>已到期</value>
+  </data>
+  <data name="Roster.Enrol" xml:space="preserve">
+    <value>报名</value>
+  </data>
+  <data name="Roster.EnrolHeading" xml:space="preserve">
+    <value>为学生报名</value>
+  </data>
+  <data name="Roster.EnrolHint.Full" xml:space="preserve">
+    <value>班级已满：学生将排在候补名单第 {0} 位。</value>
+  </data>
+  <data name="Roster.EnrolHint.Many" xml:space="preserve">
+    <value>还有 {0} 个空名额：学生会立即获得名额。</value>
+  </data>
+  <data name="Roster.EnrolHint.One" xml:space="preserve">
+    <value>还有 1 个空名额：学生会立即获得名额。</value>
+  </data>
+  <data name="Roster.Enrolled" xml:space="preserve">
+    <value>已报名</value>
+  </data>
+  <data name="Roster.EveryoneIn" xml:space="preserve">
+    <value>所有学生都已在这个班级中。</value>
+  </data>
+  <data name="Roster.Gone" xml:space="preserve">
+    <value>该名额或班级已不存在。下方列表已是最新。</value>
+  </data>
+  <data name="Roster.GuestSeats.Many" xml:space="preserve">
+    <value>有 {0} 个名额留给即将到来那节课的补课学生；那节课结束后，新学生才能使用。</value>
+  </data>
+  <data name="Roster.GuestSeats.One" xml:space="preserve">
+    <value>有 1 个名额留给即将到来那节课的补课学生；那节课结束后，新学生才能使用。</value>
+  </data>
+  <data name="Roster.HoursLeft" xml:space="preserve">
+    <value>还剩 {0} 小时</value>
+  </data>
+  <data name="Roster.Joined" xml:space="preserve">
+    <value>{0} 加入</value>
+  </data>
+  <data name="Roster.MinutesLeft" xml:space="preserve">
+    <value>还剩 {0} 分钟</value>
+  </data>
+  <data name="Roster.NoOffers" xml:space="preserve">
+    <value>目前没有待确认的邀请。名额空出时，候补第一位的学生会获得 {0} 小时的确认期。</value>
+  </data>
+  <data name="Roster.NobodyWaiting" xml:space="preserve">
+    <value>没有人在候补。</value>
+  </data>
+  <data name="Roster.NobodyYet" xml:space="preserve">
+    <value>还没有人。</value>
+  </data>
+  <data name="Roster.NotYours" xml:space="preserve">
+    <value>不是你的班级：老师只能查看自己任教的班级。</value>
+  </data>
+  <data name="Roster.Offers" xml:space="preserve">
+    <value>名额邀请</value>
+  </data>
+  <data name="Roster.PageTitle" xml:space="preserve">
+    <value>{0} 学生名单</value>
+  </data>
+  <data name="Roster.Position" xml:space="preserve">
+    <value>第 {0} 位</value>
+  </data>
+  <data name="Roster.Remove" xml:space="preserve">
+    <value>移除</value>
+  </data>
+  <data name="Roster.Seats" xml:space="preserve">
+    <value>名额</value>
+  </data>
+  <data name="Roster.SeatsHeld" xml:space="preserve">
+    <value>已占 {0} / {1} 个名额</value>
+  </data>
+  <data name="Roster.Student" xml:space="preserve">
+    <value>学生</value>
+  </data>
+  <data name="Roster.StudentOption" xml:space="preserve">
+    <value>{0}（{1}）</value>
+  </data>
+  <data name="Roster.StudentsLink" xml:space="preserve">
+    <value>学生与监护人 →</value>
+  </data>
+  <data name="Roster.SumEnrolled" xml:space="preserve">
+    <value>{0} 人已报名</value>
+  </data>
+  <data name="Roster.SumFree" xml:space="preserve">
+    <value>{1} 个名额中空 {0} 个</value>
+  </data>
+  <data name="Roster.SumOffered.Many" xml:space="preserve">
+    <value>{0} 个名额待确认</value>
+  </data>
+  <data name="Roster.SumOffered.One" xml:space="preserve">
+    <value>{0} 个名额待确认</value>
+  </data>
+  <data name="Roster.SumWaiting" xml:space="preserve">
+    <value>{0} 人候补</value>
+  </data>
+  <data name="Roster.TimetableLink" xml:space="preserve">
+    <value>← 课表</value>
+  </data>
+  <data name="Roster.Waiting" xml:space="preserve">
+    <value>候补名单</value>
+  </data>
+  <data name="Roster.WentWrong" xml:space="preserve">
+    <value>出了点问题。下方列表已是最新。</value>
+  </data>
+  <data name="Roster.Withdraw" xml:space="preserve">
+    <value>退出</value>
+  </data>
+  <data name="Roster.YesRemove" xml:space="preserve">
+    <value>确定移除 {0}</value>
+  </data>
+  <data name="Roster.YesWithdraw" xml:space="preserve">
+    <value>确定让 {0} 退出</value>
   </data>
   <data name="Rule.DayRange" xml:space="preserve">
     <value>星期须为星期一至星期日。</value>
@@ -423,6 +810,42 @@
   </data>
   <data name="Rule.UserNameStart" xml:space="preserve">
     <value>须以字母或数字开头。</value>
+  </data>
+  <data name="Session.BookedMeanwhile" xml:space="preserve">
+    <value>这名学生刚刚已用另一个额度预约了那节课。</value>
+  </data>
+  <data name="Session.ChangedMeanwhile" xml:space="preserve">
+    <value>这个预约刚被其他人修改；请重新加载后再试。</value>
+  </data>
+  <data name="Session.CreditBookedFor" xml:space="preserve">
+    <value>这次缺席的补课额度已预约在 {0}。请先取消该预约，再更正点名。</value>
+  </data>
+  <data name="Session.MakeUpHappened" xml:space="preserve">
+    <value>{0}的补课已经上过或已点名，无法取消。</value>
+  </data>
+  <data name="Session.MarkedMeanwhile" xml:space="preserve">
+    <value>有人同时为这名学生点名了；请重新加载名单。</value>
+  </data>
+  <data name="Session.NotASession" xml:space="preserve">
+    <value>{0} 在 {1}不上课；该班级每{2}上课。</value>
+  </data>
+  <data name="Session.NotBooked" xml:space="preserve">
+    <value>这个额度没有预约任何课，因此无需取消。</value>
+  </data>
+  <data name="Session.NotOnList" xml:space="preserve">
+    <value>这名学生不在 {1}的 {0} 名单上。</value>
+  </data>
+  <data name="Session.NotYet" xml:space="preserve">
+    <value>{0}的课还没开始；当天才能点名。</value>
+  </data>
+  <data name="Session.PickClass" xml:space="preserve">
+    <value>请从列表中选择班级。</value>
+  </data>
+  <data name="Session.PickMark" xml:space="preserve">
+    <value>请选择出席、缺席或迟到。</value>
+  </data>
+  <data name="Session.When" xml:space="preserve">
+    <value>{1}的 {0}</value>
   </data>
   <data name="Staff.Accounts" xml:space="preserve">
     <value>账号</value>
@@ -546,6 +969,84 @@
   </data>
   <data name="StaffRule.UserNameTaken" xml:space="preserve">
     <value>用户名 {0} 已被占用。</value>
+  </data>
+  <data name="Student.Duplicate" xml:space="preserve">
+    <value>{0} 名下已有名为 {1} 的学生。</value>
+  </data>
+  <data name="Student.GuardianNameRule" xml:space="preserve">
+    <value>请输入监护人姓名，1 至 {0} 个字符。</value>
+  </data>
+  <data name="Student.LevelRule" xml:space="preserve">
+    <value>请输入就读年级（例如“Form 4”），1 至 {0} 个字符。</value>
+  </data>
+  <data name="Student.NameRule" xml:space="preserve">
+    <value>请输入学生姓名，1 至 {0} 个字符。</value>
+  </data>
+  <data name="Student.PhoneRule" xml:space="preserve">
+    <value>电话号码只能填写数字，例如 012-345 6789 或 +60 12-345 6789（也可以留空）。</value>
+  </data>
+  <data name="Student.PickGuardian" xml:space="preserve">
+    <value>请从列表中选择监护人（请先添加监护人）。</value>
+  </data>
+  <data name="Students.Add" xml:space="preserve">
+    <value>添加学生</value>
+  </data>
+  <data name="Students.AddHeading" xml:space="preserve">
+    <value>添加学生</value>
+  </data>
+  <data name="Students.Added" xml:space="preserve">
+    <value>已添加 {0}（{1}），监护人 {2}。</value>
+  </data>
+  <data name="Students.All" xml:space="preserve">
+    <value>全部学生</value>
+  </data>
+  <data name="Students.Guardian" xml:space="preserve">
+    <value>监护人</value>
+  </data>
+  <data name="Students.GuardianFailed" xml:space="preserve">
+    <value>无法添加监护人。请检查各栏后再试。</value>
+  </data>
+  <data name="Students.GuardianNameExample" xml:space="preserve">
+    <value>例如：Lim 家长（演示）</value>
+  </data>
+  <data name="Students.Name" xml:space="preserve">
+    <value>姓名</value>
+  </data>
+  <data name="Students.NewGuardianName" xml:space="preserve">
+    <value>新监护人姓名</value>
+  </data>
+  <data name="Students.NewGuardianOption" xml:space="preserve">
+    <value>新监护人…</value>
+  </data>
+  <data name="Students.NoMatch" xml:space="preserve">
+    <value>没有符合的学生。</value>
+  </data>
+  <data name="Students.None" xml:space="preserve">
+    <value>还没有学生。请在右侧添加。</value>
+  </data>
+  <data name="Students.Phone" xml:space="preserve">
+    <value>电话</value>
+  </data>
+  <data name="Students.SchoolYear" xml:space="preserve">
+    <value>就读年级</value>
+  </data>
+  <data name="Students.Search" xml:space="preserve">
+    <value>搜索</value>
+  </data>
+  <data name="Students.SearchHint" xml:space="preserve">
+    <value>姓名</value>
+  </data>
+  <data name="Students.StudentName" xml:space="preserve">
+    <value>学生姓名</value>
+  </data>
+  <data name="Students.StudentNameExample" xml:space="preserve">
+    <value>例如：Aiman（演示）</value>
+  </data>
+  <data name="Students.Summary" xml:space="preserve">
+    <value>{0} 名学生 · {1} 位监护人。本演示中请只使用虚构的名字。</value>
+  </data>
+  <data name="Students.Title" xml:space="preserve">
+    <value>学生</value>
   </data>
   <data name="Timetable.ChangeWeek" xml:space="preserve">
     <value>切换周次</value>

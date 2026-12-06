@@ -1,8 +1,10 @@
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using Npgsql;
 using Tuisyen.Api.Classes;
 using Tuisyen.Api.Data;
+using Tuisyen.Api.Localization;
 
 namespace Tuisyen.Api.Enrolments;
 
@@ -14,7 +16,7 @@ public abstract record AddOutcome<T>
 }
 
 /// <summary>Guardians and students (synthetic data only in this repo).</summary>
-public sealed partial class StudentService(TuisyenDb db)
+public sealed partial class StudentService(TuisyenDb db, IStringLocalizer<Text> text)
 {
     public const int NameMax = 80;
     public const int SchoolLevelMax = 40;
@@ -65,7 +67,7 @@ public sealed partial class StudentService(TuisyenDb db)
             .Select(g => new NamedRef(g.Id, g.Name)).SingleOrDefaultAsync(ct);
         if (guardian is null)
         {
-            problems["guardianId"] = ["Pick a guardian from the list (add the guardian first)."];
+            problems["guardianId"] = [text["Student.PickGuardian"]];
         }
 
         if (problems.Count > 0)
@@ -81,41 +83,41 @@ public sealed partial class StudentService(TuisyenDb db)
         }
         catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
         {
-            return new AddOutcome<StudentView>.Duplicate($"{guardian!.Name} already has a student called {name}.");
+            return new AddOutcome<StudentView>.Duplicate(text["Student.Duplicate", guardian!.Name, name!]);
         }
 
         return new AddOutcome<StudentView>.Added(new StudentView(student.Id, student.Name, student.SchoolLevel, guardian!));
     }
 
     /// <summary>Guardian name and phone problems (no database needed).</summary>
-    public static Dictionary<string, string[]> CheckGuardianFields(string? name, string? phone)
+    public Dictionary<string, string[]> CheckGuardianFields(string? name, string? phone)
     {
         var problems = new Dictionary<string, string[]>();
         if (Clean(name, NameMax) is null)
         {
-            problems["name"] = [$"Give the guardian's name in 1 to {NameMax} characters."];
+            problems["name"] = [text["Student.GuardianNameRule", NameMax]];
         }
 
         if (!string.IsNullOrWhiteSpace(phone) && !IsPhone(phone.Trim()))
         {
-            problems["phone"] = ["Write the phone number with digits only, e.g. 012-345 6789 or +60 12-345 6789 (or leave it empty)."];
+            problems["phone"] = [text["Student.PhoneRule"]];
         }
 
         return problems;
     }
 
     /// <summary>Name and school-year problems (no database needed).</summary>
-    public static Dictionary<string, string[]> CheckStudentFields(string? name, string? schoolLevel)
+    public Dictionary<string, string[]> CheckStudentFields(string? name, string? schoolLevel)
     {
         var problems = new Dictionary<string, string[]>();
         if (Clean(name, NameMax) is null)
         {
-            problems["name"] = [$"Give the student's name in 1 to {NameMax} characters."];
+            problems["name"] = [text["Student.NameRule", NameMax]];
         }
 
         if (Clean(schoolLevel, SchoolLevelMax) is null)
         {
-            problems["schoolLevel"] = [$"Give the school year (for example \"Form 4\") in 1 to {SchoolLevelMax} characters."];
+            problems["schoolLevel"] = [text["Student.LevelRule", SchoolLevelMax]];
         }
 
         return problems;

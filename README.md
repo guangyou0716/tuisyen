@@ -11,7 +11,7 @@ All data in this repo is synthetic (made-up "Teacher Aina (demo)" style names, n
 > form that checks for clashes as you type, students / guardians, enrolment with a waiting list and
 > timed seat offers, attendance with make-up credits, staff sign-in with admin / teacher roles,
 > teacher screens for their own classes, admin screens for teachers, rooms and staff accounts; plus a
-> browser-only demo. Next: EN / BM / 简体中文.
+> browser-only demo; the staff UI in English, Bahasa Melayu and 简体中文. Next: the demo in BM / 中文.
 > See [Roadmap](#roadmap).
 
 ## Try it: browser-only demo
@@ -104,13 +104,17 @@ a plain `zh` → 简体中文; Traditional-only and everything else → English)
   Class, teacher, room and student names are data and are never translated.
 - Translated so far: the header and sign-in, timetable, teachers and rooms, staff accounts and
   "not for this account" pages (I20-8a); the class form with its live clash check and the class
-  rule messages (opening hours, 5-minute marks, "would never meet", seats, double-booking) (I20-8b-1).
-  Still English for now: the roster, students and attendance screens with their messages, and the
-  browser-only demo.
+  rule messages (opening hours, 5-minute marks, "would never meet", seats, double-booking) (I20-8b-1);
+  the roster, students and attendance screens (front desk and teacher) with their enrolment,
+  attendance and make-up messages (I20-8b-2). Still English for now: the browser-only demo (I20-8c).
+- API problem `title`s stay short English codes for API clients; the `detail` and field messages are
+  translated. The pages show only the translated detail.
 
 | BM: timetable | 中文: sign-in on a phone | 中文: teachers and rooms on a phone |
 | --- | --- | --- |
 | ![Timetable in Bahasa Melayu: Jadual waktu, Minggu 7 Dis 2026, day tabs Isn to Ahd](docs/i18n-ms-timetable.png) | ![Staff sign-in in Simplified Chinese on a 390 px phone](docs/i18n-zh-login-phone.png) | ![Teachers and rooms in Simplified Chinese on a 390 px phone](docs/i18n-zh-manage-phone.png) |
+| **BM: attendance on a phone** | **中文: class form on a phone** | |
+| ![Attendance sheet in Bahasa Melayu on a 390 px phone: Hadir, Lewat, Tidak hadir buttons and make-up credits](docs/i18n-ms-attendance-phone.png) | ![New class form in Simplified Chinese on a 390 px phone with a translated field error](docs/i18n-zh-class-form-phone.png) | |
 
 ## Staff sign-in
 
@@ -469,7 +473,10 @@ dotnet test
   page, sign in, timetable / teachers and rooms / staff accounts at 1280 and 390 px (page language,
   headings, a refused retire answered in that language, no sideways scrolling, header controls on
   screen), the class form (a class's edit page says it fits; a new class in the same room and time
-  shows the live clash panel and a field error in that language; never saved), a teacher's own timetable and "not for this account"; a `zh-CN` browser gets Chinese.
+  shows the live clash panel and a field error in that language; never saved), the roster and
+  attendance of a class (headings, mark buttons, no English left; "Book make-up" opens the session
+  choices in that language), the students page (an empty Add student shows translated field errors),
+  a teacher's own timetable and attendance sheet and "not for this account"; a `zh-CN` browser gets Chinese.
   No console errors. Takes the language screenshots above.
 - [`tools/ui-check.mjs`](tools/ui-check.mjs): headless-Chromium walk-through of the interactive
   form against a running Development app (fill in a clashing class → 2 clashes listed and Save
@@ -505,8 +512,8 @@ tests/...             xUnit v3 tests for Core, Api (incl. DemoIsolationTests) an
    (add a teacher's sign-in, reset a password, turn off / on), the Blazor screens (7b), and the same
    screens in the browser demo (7c).
 8. EN / BM / 简体中文: ✅ first slice (8a: framework, switcher, header, sign-in, timetable, admin
-   screens, their server messages; 8b-1: class form and clash check). Next: roster, students,
-   attendance; then the browser demo.
+   screens, their server messages; 8b-1: class form and clash check; 8b-2: roster, students,
+   attendance and their messages). Next: the browser demo (8c, needs a redeploy).
 
 Out of scope: fees and payments, real SMS / WhatsApp / email sending, real student data.
 

@@ -1,9 +1,11 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using Npgsql;
 using Tuisyen.Api.Classes;
 using Tuisyen.Api.Data;
 using Tuisyen.Api.Enrolments;
+using Tuisyen.Api.Localization;
 using Tuisyen.Core;
 
 namespace Tuisyen.Api.Sessions;
@@ -19,7 +21,7 @@ namespace Tuisyen.Api.Sessions;
 /// credit take turns on the credit lock, so a credit is spent at most once.
 /// </para>
 /// </summary>
-public sealed class SessionService(TuisyenDb db, EnrolmentService places, TimeProvider clock, IOptions<MakeUpSettings> settings)
+public sealed class SessionService(TuisyenDb db, EnrolmentService places, TimeProvider clock, IOptions<MakeUpSettings> settings, IStringLocalizer<Text> text)
 {
     private const int PastDates = 8;
     private const int ComingDates = 4;
@@ -71,7 +73,7 @@ public sealed class SessionService(TuisyenDb db, EnrolmentService places, TimePr
         {
             return new SessionOutcome<SheetRow>.Invalid(new Dictionary<string, string[]>
             {
-                ["mark"] = ["Pick Present, Absent or Late."],
+                ["mark"] = [text["Session.PickMark"]],
             });
         }
 
@@ -94,7 +96,7 @@ public sealed class SessionService(TuisyenDb db, EnrolmentService places, TimePr
             await tx.CommitAsync(ct);
             return new SessionOutcome<SheetRow>.Invalid(new Dictionary<string, string[]>
             {
-                ["date"] = [$"The session on {date:d MMM yyyy} has not happened yet; attendance can be taken on the day."],
+                ["date"] = [text["Session.NotYet", CentreFormat.Date(date)]],
             });
         }
 
@@ -109,7 +111,7 @@ public sealed class SessionService(TuisyenDb db, EnrolmentService places, TimePr
                 await tx.CommitAsync(ct);
                 return new SessionOutcome<SheetRow>.Invalid(new Dictionary<string, string[]>
                 {
-                    ["studentId"] = [$"This student is not on the list for {cls.Name} on {date:d MMM yyyy}."],
+                    ["studentId"] = [text["Session.NotOnList", cls.Name, CentreFormat.Date(date)]],
                 });
             }
 
@@ -131,7 +133,7 @@ public sealed class SessionService(TuisyenDb db, EnrolmentService places, TimePr
                 var booking = await BookingTextAsync(credit!, ct);
                 return new SessionOutcome<SheetRow>.Conflict(
                     "Make-up already booked",
-                    $"This absence's make-up credit is booked for {booking}. Cancel that booking first, then correct the mark.");
+                    text["Session.CreditBookedFor", booking]);
             case CreditEffect.Earn when credit is null:
                 db.MakeUpCredits.Add(new MakeUpCredit
                 {
@@ -164,7 +166,7 @@ public sealed class SessionService(TuisyenDb db, EnrolmentService places, TimePr
         {
             // Backstop for writers that skip the class lock (another tool, manual SQL).
             await tx.RollbackAsync(ct);
-            return new SessionOutcome<SheetRow>.Conflict("Marked just now", "Someone else marked this student at the same moment; reload the sheet.");
+            return new SessionOutcome<SheetRow>.Conflict("Marked just now", text["Session.MarkedMeanwhile"]);
         }
 
         await tx.CommitAsync(ct);
@@ -249,7 +251,7 @@ public sealed class SessionService(TuisyenDb db, EnrolmentService places, TimePr
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         if (await places.LockAndSettleAsync(input.ClassId, ct) is null)
         {
-            return new SessionOutcome<CreditView>.Invalid(new Dictionary<string, string[]> { ["classId"] = ["Pick a class from the list."] });
+            return new SessionOutcome<CreditView>.Invalid(new Dictionary<string, string[]> { ["classId"] = [text["Session.PickClass"]] });
         }
 
         await db.Database.ExecuteSqlAsync($"SELECT 1 FROM makeup_credits WHERE id = {creditId} FOR UPDATE", ct);
@@ -289,7 +291,7 @@ public sealed class SessionService(TuisyenDb db, EnrolmentService places, TimePr
         catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: TuisyenDb.OneBookingPerSessionIndex })
         {
             await tx.RollbackAsync(ct);
-            return new SessionOutcome<CreditView>.Conflict("Already booked", "This student was booked into that session just now with another credit.");
+            return new SessionOutcome<CreditView>.Conflict("Already booked", text["Session.BookedMeanwhile"]);
         }
 
         await tx.CommitAsync(ct);
@@ -307,7 +309,7 @@ public sealed class SessionService(TuisyenDb db, EnrolmentService places, TimePr
 
         if (before is not { Status: CreditStatus.Booked, BookedClassId: { } classId })
         {
-            return new SessionOutcome<CreditView>.Conflict("Not booked", "This credit is not booked into a session, so there is nothing to cancel.");
+            return new SessionOutcome<CreditView>.Conflict("Not booked", text["Session.NotBooked"]);
         }
 
         await using var tx = await db.Database.BeginTransactionAsync(ct);
@@ -317,7 +319,7 @@ public sealed class SessionService(TuisyenDb db, EnrolmentService places, TimePr
         if (credit.Status != CreditStatus.Booked || credit.BookedClassId != classId)
         {
             await tx.RollbackAsync(ct);
-            return new SessionOutcome<CreditView>.Conflict("Changed just now", "This booking was changed by someone else a moment ago; reload and try again.");
+            return new SessionOutcome<CreditView>.Conflict("Changed just now", text["Session.ChangedMeanwhile"]);
         }
 
         var date = credit.BookedOn!.Value;
@@ -325,7 +327,7 @@ public sealed class SessionService(TuisyenDb db, EnrolmentService places, TimePr
         if (date < Today || marked)
         {
             await tx.RollbackAsync(ct);
-            return new SessionOutcome<CreditView>.Conflict("Make-up already happened", $"The make-up session on {date:d MMM yyyy} has already been held or marked; it cannot be cancelled.");
+            return new SessionOutcome<CreditView>.Conflict("Make-up already happened", text["Session.MakeUpHappened", CentreFormat.Date(date)]);
         }
 
         credit.Status = CreditStatus.Open;
@@ -338,33 +340,39 @@ public sealed class SessionService(TuisyenDb db, EnrolmentService places, TimePr
         return new SessionOutcome<CreditView>.Done((await CreditViewsAsync(db.MakeUpCredits.Where(c => c.Id == creditId), ct)).Single());
     }
 
-    private static SessionOutcome<CreditView> Refused(MakeUpRefusal refusal, MakeUpCredit credit, ClassFacts target, DateOnly date)
+    private SessionOutcome<CreditView> Refused(MakeUpRefusal refusal, MakeUpCredit credit, ClassFacts target, DateOnly date)
     {
-        var when = $"{target.Name} on {date:d MMM yyyy}";
-        Dictionary<string, string[]> Field(string key, string text) => new() { [key] = [text] };
+        var when = When(target.Name, date);
+        static Dictionary<string, string[]> Field(string key, string message) => new() { [key] = [message] };
         return refusal switch
         {
             MakeUpRefusal.CreditNotOpen => new SessionOutcome<CreditView>.Conflict("Credit not available", credit.Status switch
             {
-                CreditStatus.Booked => "This credit is already booked; cancel that booking first to move it.",
-                CreditStatus.Void => "This credit was cancelled because the absence was corrected.",
-                _ => "This student is no longer active.",
+                CreditStatus.Booked => text["MakeUp.CreditBooked"],
+                CreditStatus.Void => text["MakeUp.CreditVoid"],
+                _ => text["MakeUp.StudentInactive"],
             }),
-            MakeUpRefusal.CreditExpired => new SessionOutcome<CreditView>.Conflict("Credit expired", $"This credit ran out on {credit.ExpiresOn:d MMM yyyy}."),
-            MakeUpRefusal.DifferentCourse => new SessionOutcome<CreditView>.Invalid(Field("classId", $"{target.Name} is not the same subject and level as {credit.FromClass.Name}; a make-up must be the same course.")),
-            MakeUpRefusal.NotASession => new SessionOutcome<CreditView>.Invalid(Field("date", $"{target.Name} does not meet on {date:dddd d MMM yyyy}.")),
-            MakeUpRefusal.InThePast => new SessionOutcome<CreditView>.Invalid(Field("date", $"{when} is in the past.")),
-            MakeUpRefusal.AfterExpiry => new SessionOutcome<CreditView>.Invalid(Field("date", $"The credit runs out on {credit.ExpiresOn:d MMM yyyy}; pick an earlier session.")),
-            MakeUpRefusal.AlreadyInClass => new SessionOutcome<CreditView>.Conflict("Already in this class", $"{credit.Student.Name} has a seat in {target.Name}; pick another class."),
-            MakeUpRefusal.AlreadyBookedThere => new SessionOutcome<CreditView>.Conflict("Already booked", $"{credit.Student.Name} is already booked into {when}."),
-            _ => new SessionOutcome<CreditView>.Conflict("No free seat", $"{when} is full; pick another session."),
+            MakeUpRefusal.CreditExpired => new SessionOutcome<CreditView>.Conflict("Credit expired", text["MakeUp.CreditExpired", CentreFormat.Date(credit.ExpiresOn)]),
+            MakeUpRefusal.DifferentCourse => new SessionOutcome<CreditView>.Invalid(Field("classId", text["MakeUp.DifferentCourse", target.Name, credit.FromClass.Name])),
+            MakeUpRefusal.NotASession => new SessionOutcome<CreditView>.Invalid(Field("date", text["MakeUp.NotASession", target.Name, WeekdayDate(date)])),
+            MakeUpRefusal.InThePast => new SessionOutcome<CreditView>.Invalid(Field("date", text["MakeUp.InThePast", when])),
+            MakeUpRefusal.AfterExpiry => new SessionOutcome<CreditView>.Invalid(Field("date", text["MakeUp.AfterExpiry", CentreFormat.Date(credit.ExpiresOn)])),
+            MakeUpRefusal.AlreadyInClass => new SessionOutcome<CreditView>.Conflict("Already in this class", text["MakeUp.AlreadyInClass", credit.Student.Name, target.Name]),
+            MakeUpRefusal.AlreadyBookedThere => new SessionOutcome<CreditView>.Conflict("Already booked", text["MakeUp.AlreadyBookedThere", credit.Student.Name, when]),
+            _ => new SessionOutcome<CreditView>.Conflict("No free seat", text["MakeUp.Full", when]),
         };
     }
 
-    private static Dictionary<string, string[]>? NotASession(ClassFacts cls, DateOnly date) =>
+    private Dictionary<string, string[]>? NotASession(ClassFacts cls, DateOnly date) =>
         MakeUp.IsSession(cls.Day, cls.FirstSession, cls.LastSession, date)
             ? null
-            : new Dictionary<string, string[]> { ["date"] = [$"{cls.Name} does not meet on {date:dddd d MMM yyyy}; it meets on {cls.Day}s."] };
+            : new Dictionary<string, string[]> { ["date"] = [text["Session.NotASession", cls.Name, WeekdayDate(date), CentreFormat.Weekday(cls.Day)]] };
+
+    /// <summary>"Form 4 Add Maths on 13 Jan 2027" / "2027年1月13日的 Form 4 Add Maths".</summary>
+    private string When(string className, DateOnly date) => text["Session.When", className, CentreFormat.Date(date)];
+
+    /// <summary>"Tuesday 19 Jan 2027" / "Selasa 19 Jan 2027" / "2027年1月19日星期二".</summary>
+    private string WeekdayDate(DateOnly date) => text["Format.DayDate", CentreFormat.Weekday(date.DayOfWeek), CentreFormat.Date(date)];
 
     private Task<ClassFacts?> FactsAsync(int classId, CancellationToken ct) =>
         db.Classes.AsNoTracking().Where(c => c.Id == classId)
@@ -374,7 +382,7 @@ public sealed class SessionService(TuisyenDb db, EnrolmentService places, TimePr
     private async Task<string> BookingTextAsync(MakeUpCredit credit, CancellationToken ct)
     {
         var name = await db.Classes.Where(c => c.Id == credit.BookedClassId).Select(c => c.Name).SingleAsync(ct);
-        return $"{name} on {credit.BookedOn:d MMM yyyy}";
+        return When(name, credit.BookedOn!.Value);
     }
 
     private async Task<SessionSheet> BuildSheetAsync(ClassFacts cls, DateOnly date, CancellationToken ct)

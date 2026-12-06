@@ -1,8 +1,10 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using Npgsql;
 using Tuisyen.Api.Classes;
 using Tuisyen.Api.Data;
+using Tuisyen.Api.Localization;
 using Tuisyen.Core;
 
 namespace Tuisyen.Api.Enrolments;
@@ -23,7 +25,7 @@ public sealed record ClassSeats(int Id, string Name, int Capacity, DateOnly? End
 /// enrolling into the last seat at the same moment take turns: one gets the seat, the other joins
 /// the queue. The rules themselves are in <see cref="WaitingList"/>.
 /// </summary>
-public sealed class EnrolmentService(TuisyenDb db, TimeProvider clock, IOptions<OfferOptions> options)
+public sealed class EnrolmentService(TuisyenDb db, TimeProvider clock, IOptions<OfferOptions> options, IStringLocalizer<Text> text)
 {
     private TimeSpan OfferFor => TimeSpan.FromHours(options.Value.Hours);
 
@@ -69,13 +71,13 @@ public sealed class EnrolmentService(TuisyenDb db, TimeProvider clock, IOptions<
             .Select(s => new { s.Name, s.IsActive }).SingleOrDefaultAsync(ct);
         if (student is null || !student.IsActive)
         {
-            problems["studentId"] = ["Pick a student from the list."];
+            problems["studentId"] = [text["Enrol.PickStudent"]];
         }
 
         var today = CentreClock.Today(clock);
         if (cls.EndsOn is { } ends && ends < today)
         {
-            problems["class"] = [$"{cls.Name} ended on {ends:d MMM yyyy}; pick a class that is still running."];
+            problems["class"] = [text["Enrol.ClassEnded", cls.Name, CentreFormat.Date(ends)]];
         }
 
         if (problems.Count > 0)
@@ -90,7 +92,7 @@ public sealed class EnrolmentService(TuisyenDb db, TimeProvider clock, IOptions<
             await tx.CommitAsync(ct); // keep what settling changed
             return new PlaceOutcome.Conflict(
                 "Already in this class",
-                $"{student!.Name} is already {Describe(already.Status)} {cls.Name}.",
+                Already(already.Status, student!.Name, cls.Name),
                 await PlaceAsync(classId, already.Id, ct));
         }
 
@@ -110,7 +112,7 @@ public sealed class EnrolmentService(TuisyenDb db, TimeProvider clock, IOptions<
         {
             // Backstop for writers that skip the class lock (another tool, manual SQL).
             await tx.RollbackAsync(ct);
-            return new PlaceOutcome.Conflict("Already in this class", $"{student!.Name} was added to {cls.Name} just now by someone else.", null);
+            return new PlaceOutcome.Conflict("Already in this class", text["Enrol.AddedMeanwhile", student!.Name, cls.Name], null);
         }
 
         await tx.CommitAsync(ct);
@@ -238,22 +240,23 @@ public sealed class EnrolmentService(TuisyenDb db, TimeProvider clock, IOptions<
         _ => "Already ended",
     };
 
-    private static string CannotDetail(EnrolmentStatus now, EnrolmentStatus wanted, string className) => (now, wanted) switch
+    private string CannotDetail(EnrolmentStatus now, EnrolmentStatus wanted, string className) => (now, wanted) switch
     {
-        (EnrolmentStatus.Expired, _) => $"The offer for a seat in {className} ran out before it was answered; the seat has moved on. Join the waiting list again if still interested.",
-        (EnrolmentStatus.Enrolled, EnrolmentStatus.Enrolled) => $"Already enrolled in {className}.",
-        (EnrolmentStatus.Waiting, _) => $"Still waiting for a seat in {className}; there is no offer to answer yet.",
-        _ => $"This place in {className} is {Describe(now)}; nothing more can change.",
+        (EnrolmentStatus.Expired, _) => text["Enrol.OfferExpired", className],
+        (EnrolmentStatus.Enrolled, EnrolmentStatus.Enrolled) => text["Enrol.AlreadyEnrolledIn", className],
+        (EnrolmentStatus.Enrolled, _) => text["Enrol.EnrolledNoOffer", className],
+        (EnrolmentStatus.Waiting, _) => text["Enrol.StillWaiting", className],
+        (EnrolmentStatus.Withdrawn, _) => text["Enrol.EndedWithdrawn", className],
+        (EnrolmentStatus.Declined, _) => text["Enrol.EndedDeclined", className],
+        _ => text["Enrol.CannotChange", className],
     };
 
-    private static string Describe(EnrolmentStatus status) => status switch
+    /// <summary>"Aiman is already enrolled in Form 4 Add Maths." for a live place.</summary>
+    private string Already(EnrolmentStatus status, string student, string className) => status switch
     {
-        EnrolmentStatus.Waiting => "waiting for a seat in",
-        EnrolmentStatus.Offered => "holding an offer for",
-        EnrolmentStatus.Enrolled => "enrolled in",
-        EnrolmentStatus.Withdrawn => "withdrawn from",
-        EnrolmentStatus.Declined => "declined for",
-        _ => "expired for",
+        EnrolmentStatus.Waiting => text["Enrol.Already.Waiting", student, className],
+        EnrolmentStatus.Offered => text["Enrol.Already.Offered", student, className],
+        _ => text["Enrol.Already.Enrolled", student, className],
     };
 
     private Task<List<Enrolment>> LivePlacesAsync(int classId, CancellationToken ct) =>

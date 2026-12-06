@@ -13,6 +13,153 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Attendance.BadDate" xml:space="preserve">
+    <value>"{0}" bukan tarikh (gunakan YYYY-MM-DD).</value>
+  </data>
+  <data name="Attendance.Book" xml:space="preserve">
+    <value>Tempah</value>
+  </data>
+  <data name="Attendance.BookMakeUp" xml:space="preserve">
+    <value>Tempah kelas ganti</value>
+  </data>
+  <data name="Attendance.Booked" xml:space="preserve">
+    <value>{0} telah ditempah ke {1} pada {2}.</value>
+  </data>
+  <data name="Attendance.CancelMakeUp" xml:space="preserve">
+    <value>Batalkan kelas ganti</value>
+  </data>
+  <data name="Attendance.Cancelled" xml:space="preserve">
+    <value>Kelas ganti {0} telah dibatalkan; kredit boleh ditempah semula.</value>
+  </data>
+  <data name="Attendance.ChoicesFor" xml:space="preserve">
+    <value>Sesi kelas ganti untuk {0}</value>
+  </data>
+  <data name="Attendance.ChoicesUntil" xml:space="preserve">
+    <value>Subjek dan tahap yang sama, ada tempat kosong, sehingga {0}:</value>
+  </data>
+  <data name="Attendance.Close" xml:space="preserve">
+    <value>Tutup</value>
+  </data>
+  <data name="Attendance.CreditBooked" xml:space="preserve">
+    <value>Kelas ganti ditempah: {0}, {1}</value>
+  </data>
+  <data name="Attendance.CreditExpired" xml:space="preserve">
+    <value>Kredit kelas ganti tamat {0}</value>
+  </data>
+  <data name="Attendance.CreditUntil" xml:space="preserve">
+    <value>Kredit kelas ganti sehingga {0}</value>
+  </data>
+  <data name="Attendance.CreditUsed" xml:space="preserve">
+    <value>Kelas ganti digunakan: {0}, {1}</value>
+  </data>
+  <data name="Attendance.EnrolStudents" xml:space="preserve">
+    <value>Daftarkan pelajar</value>
+  </data>
+  <data name="Attendance.Free.Many" xml:space="preserve">
+    <value>{0} tempat kosong</value>
+  </data>
+  <data name="Attendance.Free.One" xml:space="preserve">
+    <value>1 tempat kosong</value>
+  </data>
+  <data name="Attendance.GoLatest" xml:space="preserve">
+    <value>Pergi ke sesi terkini</value>
+  </data>
+  <data name="Attendance.Gone" xml:space="preserve">
+    <value>Item itu tidak wujud lagi. Senarai di bawah adalah terkini.</value>
+  </data>
+  <data name="Attendance.Guests.Many" xml:space="preserve">
+    <value>{0} pelajar ganti</value>
+  </data>
+  <data name="Attendance.Guests.One" xml:space="preserve">
+    <value>1 pelajar ganti</value>
+  </data>
+  <data name="Attendance.Latest" xml:space="preserve">
+    <value>{0} (terkini)</value>
+  </data>
+  <data name="Attendance.MakeUpBadge" xml:space="preserve">
+    <value>Kelas ganti</value>
+  </data>
+  <data name="Attendance.MarkWho" xml:space="preserve">
+    <value>Tanda {0}</value>
+  </data>
+  <data name="Attendance.MarkedAbsent" xml:space="preserve">
+    <value>{0}: tidak hadir.</value>
+  </data>
+  <data name="Attendance.MarkedAbsentCredit" xml:space="preserve">
+    <value>{0}: tidak hadir, kredit kelas ganti sedia untuk ditempah.</value>
+  </data>
+  <data name="Attendance.MarkedLate" xml:space="preserve">
+    <value>{0}: lewat.</value>
+  </data>
+  <data name="Attendance.MarkedPresent" xml:space="preserve">
+    <value>{0}: hadir.</value>
+  </data>
+  <data name="Attendance.NextSession" xml:space="preserve">
+    <value>Sesi seterusnya, {0}</value>
+  </data>
+  <data name="Attendance.NoChoices" xml:space="preserve">
+    <value>Tiada sesi bagi subjek dan tahap yang sama mempunyai tempat kosong sebelum kredit tamat ({0}).</value>
+  </data>
+  <data name="Attendance.NoSessions" xml:space="preserve">
+    <value>Kelas ini belum mempunyai sesi.</value>
+  </data>
+  <data name="Attendance.NobodyEnrolled" xml:space="preserve">
+    <value>Belum ada pelajar yang berdaftar dalam kelas ini.</value>
+  </data>
+  <data name="Attendance.NotYet" xml:space="preserve">
+    <value>Sesi ini pada {0}. Kehadiran boleh diambil pada hari itu; sehingga itu, senarai ini menunjukkan siapa yang akan datang.</value>
+  </data>
+  <data name="Attendance.NotYours" xml:space="preserve">
+    <value>Bukan kelas anda: guru hanya melihat dan menanda kelas yang mereka ajar.</value>
+  </data>
+  <data name="Attendance.OptionFree" xml:space="preserve">
+    <value>{0} kosong</value>
+  </data>
+  <data name="Attendance.PageTitle" xml:space="preserve">
+    <value>Kehadiran {0}</value>
+  </data>
+  <data name="Attendance.PreviousSession" xml:space="preserve">
+    <value>Sesi sebelumnya, {0}</value>
+  </data>
+  <data name="Attendance.RestDone.Many" xml:space="preserve">
+    <value>{0} pelajar ditanda hadir.</value>
+  </data>
+  <data name="Attendance.RestDone.One" xml:space="preserve">
+    <value>1 pelajar ditanda hadir.</value>
+  </data>
+  <data name="Attendance.RestPresent" xml:space="preserve">
+    <value>Tandakan selebihnya hadir</value>
+  </data>
+  <data name="Attendance.RosterLink" xml:space="preserve">
+    <value>Senarai pelajar</value>
+  </data>
+  <data name="Attendance.SessionDate" xml:space="preserve">
+    <value>Tarikh sesi</value>
+  </data>
+  <data name="Attendance.SumAbsent" xml:space="preserve">
+    <value>{0} tidak hadir</value>
+  </data>
+  <data name="Attendance.SumLate" xml:space="preserve">
+    <value>{0} lewat</value>
+  </data>
+  <data name="Attendance.SumPresent" xml:space="preserve">
+    <value>{0} hadir</value>
+  </data>
+  <data name="Attendance.SumUnmarked" xml:space="preserve">
+    <value>{0} belum ditanda</value>
+  </data>
+  <data name="Attendance.Summary" xml:space="preserve">
+    <value>Ringkasan</value>
+  </data>
+  <data name="Attendance.Title" xml:space="preserve">
+    <value>Kehadiran</value>
+  </data>
+  <data name="Attendance.WentWrong" xml:space="preserve">
+    <value>Berlaku masalah. Senarai di bawah adalah terkini.</value>
+  </data>
+  <data name="Attendance.YesCancel" xml:space="preserve">
+    <value>Ya, batalkan tempahan</value>
+  </data>
   <data name="Auth.Throttled" xml:space="preserve">
     <value>Terlalu banyak cubaan log masuk yang salah dari peranti ini; tunggu beberapa minit dan cuba lagi.</value>
   </data>
@@ -223,6 +370,51 @@
   <data name="Denied.Title" xml:space="preserve">
     <value>Bukan untuk akaun ini</value>
   </data>
+  <data name="Enrol.AddedMeanwhile" xml:space="preserve">
+    <value>{0} baru sahaja ditambah ke {1} oleh orang lain.</value>
+  </data>
+  <data name="Enrol.Already.Enrolled" xml:space="preserve">
+    <value>{0} sudah berdaftar dalam {1}.</value>
+  </data>
+  <data name="Enrol.Already.Offered" xml:space="preserve">
+    <value>{0} sudah memegang tawaran untuk {1}.</value>
+  </data>
+  <data name="Enrol.Already.Waiting" xml:space="preserve">
+    <value>{0} sudah menunggu tempat dalam {1}.</value>
+  </data>
+  <data name="Enrol.AlreadyEnrolledIn" xml:space="preserve">
+    <value>Sudah berdaftar dalam {0}.</value>
+  </data>
+  <data name="Enrol.CannotChange" xml:space="preserve">
+    <value>Tempat dalam {0} ini tidak boleh diubah lagi.</value>
+  </data>
+  <data name="Enrol.ClassEnded" xml:space="preserve">
+    <value>{0} telah tamat pada {1}; pilih kelas yang masih berjalan.</value>
+  </data>
+  <data name="Enrol.EndedDeclined" xml:space="preserve">
+    <value>Tawaran tempat dalam {0} telah ditolak; tiada apa-apa lagi boleh diubah.</value>
+  </data>
+  <data name="Enrol.EndedWithdrawn" xml:space="preserve">
+    <value>Tempat dalam {0} ini telah ditarik balik; tiada apa-apa lagi boleh diubah.</value>
+  </data>
+  <data name="Enrol.EnrolledNoOffer" xml:space="preserve">
+    <value>Sudah berdaftar dalam {0}; tiada tawaran untuk dijawab.</value>
+  </data>
+  <data name="Enrol.OfferExpired" xml:space="preserve">
+    <value>Tawaran tempat dalam {0} telah tamat sebelum dijawab; tempat itu sudah diberikan kepada orang lain. Sertai senarai menunggu semula jika masih berminat.</value>
+  </data>
+  <data name="Enrol.PickStudent" xml:space="preserve">
+    <value>Pilih pelajar daripada senarai.</value>
+  </data>
+  <data name="Enrol.StillWaiting" xml:space="preserve">
+    <value>Masih menunggu tempat dalam {0}; belum ada tawaran untuk dijawab.</value>
+  </data>
+  <data name="Format.DayDate" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="Format.DayTime" xml:space="preserve">
+    <value>{0} {1}, {2}</value>
+  </data>
   <data name="Layout.DemoNote" xml:space="preserve">
     <value>Pusat demo · data rekaan</value>
   </data>
@@ -255,6 +447,39 @@
   </data>
   <data name="Login.UserName" xml:space="preserve">
     <value>Nama pengguna</value>
+  </data>
+  <data name="MakeUp.AfterExpiry" xml:space="preserve">
+    <value>Kredit tamat pada {0}; pilih sesi yang lebih awal.</value>
+  </data>
+  <data name="MakeUp.AlreadyBookedThere" xml:space="preserve">
+    <value>{0} sudah ditempah ke {1}.</value>
+  </data>
+  <data name="MakeUp.AlreadyInClass" xml:space="preserve">
+    <value>{0} sudah mempunyai tempat dalam {1}; pilih kelas lain.</value>
+  </data>
+  <data name="MakeUp.CreditBooked" xml:space="preserve">
+    <value>Kredit ini sudah ditempah; batalkan tempahan itu dahulu untuk memindahkannya.</value>
+  </data>
+  <data name="MakeUp.CreditExpired" xml:space="preserve">
+    <value>Kredit ini telah tamat pada {0}.</value>
+  </data>
+  <data name="MakeUp.CreditVoid" xml:space="preserve">
+    <value>Kredit ini telah dibatalkan kerana ketidakhadiran itu telah dibetulkan.</value>
+  </data>
+  <data name="MakeUp.DifferentCourse" xml:space="preserve">
+    <value>{0} bukan subjek dan tahap yang sama dengan {1}; kelas ganti mestilah kursus yang sama.</value>
+  </data>
+  <data name="MakeUp.Full" xml:space="preserve">
+    <value>{0} sudah penuh; pilih sesi lain.</value>
+  </data>
+  <data name="MakeUp.InThePast" xml:space="preserve">
+    <value>{0} sudah berlalu.</value>
+  </data>
+  <data name="MakeUp.NotASession" xml:space="preserve">
+    <value>{0} tidak berjalan pada {1}.</value>
+  </data>
+  <data name="MakeUp.StudentInactive" xml:space="preserve">
+    <value>Pelajar ini tidak aktif lagi.</value>
   </data>
   <data name="Manage.AddRoom" xml:space="preserve">
     <value>Tambah bilik</value>
@@ -364,6 +589,15 @@
   <data name="Manage.Title" xml:space="preserve">
     <value>Guru dan bilik</value>
   </data>
+  <data name="Mark.Absent" xml:space="preserve">
+    <value>Tidak hadir</value>
+  </data>
+  <data name="Mark.Late" xml:space="preserve">
+    <value>Lewat</value>
+  </data>
+  <data name="Mark.Present" xml:space="preserve">
+    <value>Hadir</value>
+  </data>
   <data name="Nav.Main" xml:space="preserve">
     <value>Utama</value>
   </data>
@@ -384,6 +618,159 @@
   </data>
   <data name="Nav.Timetable" xml:space="preserve">
     <value>Jadual waktu</value>
+  </data>
+  <data name="Roster.Accept" xml:space="preserve">
+    <value>Terima</value>
+  </data>
+  <data name="Roster.AnswerBy" xml:space="preserve">
+    <value>Jawab sebelum {0} ({1})</value>
+  </data>
+  <data name="Roster.AttendanceLink" xml:space="preserve">
+    <value>Kehadiran</value>
+  </data>
+  <data name="Roster.BackToTimetable" xml:space="preserve">
+    <value>Kembali ke jadual waktu</value>
+  </data>
+  <data name="Roster.BackToYours" xml:space="preserve">
+    <value>Kembali ke jadual waktu anda</value>
+  </data>
+  <data name="Roster.Class" xml:space="preserve">
+    <value>Kelas</value>
+  </data>
+  <data name="Roster.Decline" xml:space="preserve">
+    <value>Tolak</value>
+  </data>
+  <data name="Roster.DoneAccepted" xml:space="preserve">
+    <value>{0} menerima tempat itu dan telah didaftarkan.</value>
+  </data>
+  <data name="Roster.DoneDeclined" xml:space="preserve">
+    <value>{0} menolak; tempat itu diberikan kepada pelajar seterusnya dalam giliran.</value>
+  </data>
+  <data name="Roster.DoneEnrolled" xml:space="preserve">
+    <value>{0} telah didaftarkan.</value>
+  </data>
+  <data name="Roster.DoneRemoved" xml:space="preserve">
+    <value>{0} telah dikeluarkan daripada senarai menunggu.</value>
+  </data>
+  <data name="Roster.DoneWaiting" xml:space="preserve">
+    <value>Kelas sudah penuh: {0} menyertai senarai menunggu di kedudukan {1}.</value>
+  </data>
+  <data name="Roster.DoneWithdrew" xml:space="preserve">
+    <value>{0} telah menarik diri; tempat itu diberikan kepada pelajar seterusnya dalam giliran.</value>
+  </data>
+  <data name="Roster.DueNow" xml:space="preserve">
+    <value>tamat sekarang</value>
+  </data>
+  <data name="Roster.Enrol" xml:space="preserve">
+    <value>Daftar</value>
+  </data>
+  <data name="Roster.EnrolHeading" xml:space="preserve">
+    <value>Daftarkan pelajar</value>
+  </data>
+  <data name="Roster.EnrolHint.Full" xml:space="preserve">
+    <value>Kelas sudah penuh: pelajar menyertai senarai menunggu di kedudukan {0}.</value>
+  </data>
+  <data name="Roster.EnrolHint.Many" xml:space="preserve">
+    <value>{0} tempat kosong: pelajar terus mendapat tempat.</value>
+  </data>
+  <data name="Roster.EnrolHint.One" xml:space="preserve">
+    <value>1 tempat kosong: pelajar terus mendapat tempat.</value>
+  </data>
+  <data name="Roster.Enrolled" xml:space="preserve">
+    <value>Berdaftar</value>
+  </data>
+  <data name="Roster.EveryoneIn" xml:space="preserve">
+    <value>Semua pelajar sudah berada dalam kelas ini.</value>
+  </data>
+  <data name="Roster.Gone" xml:space="preserve">
+    <value>Tempat atau kelas itu tidak wujud lagi. Senarai di bawah adalah terkini.</value>
+  </data>
+  <data name="Roster.GuestSeats.Many" xml:space="preserve">
+    <value>{0} tempat dikhaskan untuk pelajar ganti pada sesi akan datang; pelajar baharu mendapatnya selepas sesi itu berlalu.</value>
+  </data>
+  <data name="Roster.GuestSeats.One" xml:space="preserve">
+    <value>1 tempat dikhaskan untuk pelajar ganti pada sesi akan datang; pelajar baharu mendapatnya selepas sesi itu berlalu.</value>
+  </data>
+  <data name="Roster.HoursLeft" xml:space="preserve">
+    <value>tinggal {0} jam</value>
+  </data>
+  <data name="Roster.Joined" xml:space="preserve">
+    <value>menyertai {0}</value>
+  </data>
+  <data name="Roster.MinutesLeft" xml:space="preserve">
+    <value>tinggal {0} minit</value>
+  </data>
+  <data name="Roster.NoOffers" xml:space="preserve">
+    <value>Tiada tawaran terbuka. Apabila ada tempat kosong, pelajar pertama dalam giliran mendapat tawaran selama {0} jam.</value>
+  </data>
+  <data name="Roster.NobodyWaiting" xml:space="preserve">
+    <value>Tiada sesiapa yang menunggu.</value>
+  </data>
+  <data name="Roster.NobodyYet" xml:space="preserve">
+    <value>Belum ada sesiapa.</value>
+  </data>
+  <data name="Roster.NotYours" xml:space="preserve">
+    <value>Bukan kelas anda: guru hanya melihat kelas yang mereka ajar.</value>
+  </data>
+  <data name="Roster.Offers" xml:space="preserve">
+    <value>Tawaran tempat</value>
+  </data>
+  <data name="Roster.PageTitle" xml:space="preserve">
+    <value>Senarai {0}</value>
+  </data>
+  <data name="Roster.Position" xml:space="preserve">
+    <value>Kedudukan {0}</value>
+  </data>
+  <data name="Roster.Remove" xml:space="preserve">
+    <value>Keluarkan</value>
+  </data>
+  <data name="Roster.Seats" xml:space="preserve">
+    <value>Tempat duduk</value>
+  </data>
+  <data name="Roster.SeatsHeld" xml:space="preserve">
+    <value>{0} daripada {1} tempat diisi</value>
+  </data>
+  <data name="Roster.Student" xml:space="preserve">
+    <value>Pelajar</value>
+  </data>
+  <data name="Roster.StudentOption" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="Roster.StudentsLink" xml:space="preserve">
+    <value>Pelajar dan penjaga →</value>
+  </data>
+  <data name="Roster.SumEnrolled" xml:space="preserve">
+    <value>{0} berdaftar</value>
+  </data>
+  <data name="Roster.SumFree" xml:space="preserve">
+    <value>{0} kosong daripada {1}</value>
+  </data>
+  <data name="Roster.SumOffered.Many" xml:space="preserve">
+    <value>{0} tempat ditawarkan</value>
+  </data>
+  <data name="Roster.SumOffered.One" xml:space="preserve">
+    <value>{0} tempat ditawarkan</value>
+  </data>
+  <data name="Roster.SumWaiting" xml:space="preserve">
+    <value>{0} menunggu</value>
+  </data>
+  <data name="Roster.TimetableLink" xml:space="preserve">
+    <value>← Jadual waktu</value>
+  </data>
+  <data name="Roster.Waiting" xml:space="preserve">
+    <value>Senarai menunggu</value>
+  </data>
+  <data name="Roster.WentWrong" xml:space="preserve">
+    <value>Berlaku masalah. Senarai di bawah adalah terkini.</value>
+  </data>
+  <data name="Roster.Withdraw" xml:space="preserve">
+    <value>Tarik diri</value>
+  </data>
+  <data name="Roster.YesRemove" xml:space="preserve">
+    <value>Ya, keluarkan {0}</value>
+  </data>
+  <data name="Roster.YesWithdraw" xml:space="preserve">
+    <value>Ya, tarik diri {0}</value>
   </data>
   <data name="Rule.DayRange" xml:space="preserve">
     <value>Hari mestilah Isnin hingga Ahad.</value>
@@ -423,6 +810,42 @@
   </data>
   <data name="Rule.UserNameStart" xml:space="preserve">
     <value>Mulakan dengan huruf atau digit.</value>
+  </data>
+  <data name="Session.BookedMeanwhile" xml:space="preserve">
+    <value>Pelajar ini baru sahaja ditempah ke sesi itu dengan kredit lain.</value>
+  </data>
+  <data name="Session.ChangedMeanwhile" xml:space="preserve">
+    <value>Tempahan ini baru sahaja diubah oleh orang lain; muat semula dan cuba lagi.</value>
+  </data>
+  <data name="Session.CreditBookedFor" xml:space="preserve">
+    <value>Kredit kelas ganti bagi ketidakhadiran ini telah ditempah untuk {0}. Batalkan tempahan itu dahulu, kemudian betulkan tanda.</value>
+  </data>
+  <data name="Session.MakeUpHappened" xml:space="preserve">
+    <value>Sesi kelas ganti pada {0} sudah berlangsung atau ditanda; ia tidak boleh dibatalkan.</value>
+  </data>
+  <data name="Session.MarkedMeanwhile" xml:space="preserve">
+    <value>Orang lain menanda pelajar ini pada masa yang sama; muat semula senarai.</value>
+  </data>
+  <data name="Session.NotASession" xml:space="preserve">
+    <value>{0} tidak berjalan pada {1}; kelas ini berjalan setiap hari {2}.</value>
+  </data>
+  <data name="Session.NotBooked" xml:space="preserve">
+    <value>Kredit ini tidak ditempah ke mana-mana sesi, jadi tiada apa untuk dibatalkan.</value>
+  </data>
+  <data name="Session.NotOnList" xml:space="preserve">
+    <value>Pelajar ini tiada dalam senarai {0} pada {1}.</value>
+  </data>
+  <data name="Session.NotYet" xml:space="preserve">
+    <value>Sesi pada {0} belum berlangsung; kehadiran boleh diambil pada hari itu.</value>
+  </data>
+  <data name="Session.PickClass" xml:space="preserve">
+    <value>Pilih kelas daripada senarai.</value>
+  </data>
+  <data name="Session.PickMark" xml:space="preserve">
+    <value>Pilih Hadir, Tidak hadir atau Lewat.</value>
+  </data>
+  <data name="Session.When" xml:space="preserve">
+    <value>{0} pada {1}</value>
   </data>
   <data name="Staff.Accounts" xml:space="preserve">
     <value>Akaun</value>
@@ -546,6 +969,84 @@
   </data>
   <data name="StaffRule.UserNameTaken" xml:space="preserve">
     <value>Nama pengguna {0} sudah digunakan.</value>
+  </data>
+  <data name="Student.Duplicate" xml:space="preserve">
+    <value>{0} sudah mempunyai pelajar bernama {1}.</value>
+  </data>
+  <data name="Student.GuardianNameRule" xml:space="preserve">
+    <value>Berikan nama penjaga dalam 1 hingga {0} aksara.</value>
+  </data>
+  <data name="Student.LevelRule" xml:space="preserve">
+    <value>Berikan tahun persekolahan (contohnya "Tingkatan 4") dalam 1 hingga {0} aksara.</value>
+  </data>
+  <data name="Student.NameRule" xml:space="preserve">
+    <value>Berikan nama pelajar dalam 1 hingga {0} aksara.</value>
+  </data>
+  <data name="Student.PhoneRule" xml:space="preserve">
+    <value>Tulis nombor telefon dengan digit sahaja, cth. 012-345 6789 atau +60 12-345 6789 (atau biarkan kosong).</value>
+  </data>
+  <data name="Student.PickGuardian" xml:space="preserve">
+    <value>Pilih penjaga daripada senarai (tambah penjaga dahulu).</value>
+  </data>
+  <data name="Students.Add" xml:space="preserve">
+    <value>Tambah pelajar</value>
+  </data>
+  <data name="Students.AddHeading" xml:space="preserve">
+    <value>Tambah pelajar</value>
+  </data>
+  <data name="Students.Added" xml:space="preserve">
+    <value>{0} ({1}) ditambah, penjaga {2}.</value>
+  </data>
+  <data name="Students.All" xml:space="preserve">
+    <value>Semua pelajar</value>
+  </data>
+  <data name="Students.Guardian" xml:space="preserve">
+    <value>Penjaga</value>
+  </data>
+  <data name="Students.GuardianFailed" xml:space="preserve">
+    <value>Penjaga tidak dapat ditambah. Semak ruangan dan cuba lagi.</value>
+  </data>
+  <data name="Students.GuardianNameExample" xml:space="preserve">
+    <value>cth. Penjaga Lim (demo)</value>
+  </data>
+  <data name="Students.Name" xml:space="preserve">
+    <value>Nama</value>
+  </data>
+  <data name="Students.NewGuardianName" xml:space="preserve">
+    <value>Nama penjaga baharu</value>
+  </data>
+  <data name="Students.NewGuardianOption" xml:space="preserve">
+    <value>Penjaga baharu…</value>
+  </data>
+  <data name="Students.NoMatch" xml:space="preserve">
+    <value>Tiada pelajar yang sepadan.</value>
+  </data>
+  <data name="Students.None" xml:space="preserve">
+    <value>Belum ada pelajar. Tambah di sebelah kanan.</value>
+  </data>
+  <data name="Students.Phone" xml:space="preserve">
+    <value>Telefon</value>
+  </data>
+  <data name="Students.SchoolYear" xml:space="preserve">
+    <value>Tahun persekolahan</value>
+  </data>
+  <data name="Students.Search" xml:space="preserve">
+    <value>Cari</value>
+  </data>
+  <data name="Students.SearchHint" xml:space="preserve">
+    <value>Nama</value>
+  </data>
+  <data name="Students.StudentName" xml:space="preserve">
+    <value>Nama pelajar</value>
+  </data>
+  <data name="Students.StudentNameExample" xml:space="preserve">
+    <value>cth. Aiman (demo)</value>
+  </data>
+  <data name="Students.Summary" xml:space="preserve">
+    <value>{0} pelajar · {1} penjaga. Gunakan nama rekaan sahaja dalam demo ini.</value>
+  </data>
+  <data name="Students.Title" xml:space="preserve">
+    <value>Pelajar</value>
   </data>
   <data name="Timetable.ChangeWeek" xml:space="preserve">
     <value>Tukar minggu</value>
