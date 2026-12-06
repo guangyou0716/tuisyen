@@ -1,7 +1,9 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using Npgsql;
 using Tuisyen.Api.Data;
 using Tuisyen.Api.Enrolments;
+using Tuisyen.Api.Localization;
 using Tuisyen.Core;
 
 namespace Tuisyen.Api.Classes;
@@ -15,7 +17,7 @@ public abstract record SaveOutcome
     public sealed record Stale : SaveOutcome;
 }
 
-public sealed class ClassService(TuisyenDb db, EnrolmentService enrolments)
+public sealed class ClassService(TuisyenDb db, EnrolmentService enrolments, IStringLocalizer<Text> text)
 {
     public const int NameMax = 120;
 
@@ -264,47 +266,47 @@ public sealed class ClassService(TuisyenDb db, EnrolmentService enrolments)
         var name = input.Name?.Trim() ?? "";
         if (name.Length == 0 || name.Length > NameMax)
         {
-            Add("name", $"Give the class a name of 1 to {NameMax} characters.");
+            Add("name", text["Class.NameRule", NameMax]);
         }
 
         var level = input.Level?.Trim() ?? "";
         if (level.Length == 0 || level.Length > LevelMax)
         {
-            Add("level", $"Give the level (for example \"Form 4\") in 1 to {LevelMax} characters.");
+            Add("level", text["Class.LevelRule", LevelMax]);
         }
 
         if (!await db.Subjects.AnyAsync(s => s.Id == input.SubjectId, ct))
         {
-            Add("subjectId", "Pick a subject from the list.");
+            Add("subjectId", text["Class.PickSubject"]);
         }
 
         var teacher = await db.Teachers.AsNoTracking().SingleOrDefaultAsync(t => t.Id == input.TeacherId, ct);
         if (teacher is null)
         {
-            Add("teacherId", "Pick a teacher from the list.");
+            Add("teacherId", text["Class.PickTeacher"]);
         }
         else if (!teacher.IsActive)
         {
-            Add("teacherId", $"{teacher.Name} is no longer teaching here.");
+            Add("teacherId", text["Class.TeacherGone", teacher.Name]);
         }
 
         var room = await db.Rooms.AsNoTracking().SingleOrDefaultAsync(r => r.Id == input.RoomId, ct);
         if (room is null)
         {
-            Add("roomId", "Pick a room from the list.");
+            Add("roomId", text["Class.PickRoom"]);
         }
         else if (!room.IsActive)
         {
-            Add("roomId", $"{room.Name} is not in use any more.");
+            Add("roomId", text["Class.RoomGone", room.Name]);
         }
 
         if (input.Capacity < 1)
         {
-            Add("capacity", "A class needs at least 1 seat.");
+            Add("capacity", text["Class.MinSeat"]);
         }
         else if (room is not null && input.Capacity > room.Seats)
         {
-            Add("capacity", $"{room.Name} has only {room.Seats} seats.");
+            Add("capacity", text["Class.RoomSeats", room.Name, room.Seats]);
         }
         else if (editingId > 0)
         {
@@ -313,22 +315,22 @@ public sealed class ClassService(TuisyenDb db, EnrolmentService enrolments)
             var guests = await enrolments.GuestSeatsAsync(editingId, ct);
             if (input.Capacity < held)
             {
-                Add("capacity", $"{held} students hold seats (enrolled or offered); keep at least {held} seats or withdraw someone first.");
+                Add("capacity", text["Class.HeldSeats", held]);
             }
             else if (input.Capacity < held + guests)
             {
-                Add("capacity", $"{held} students hold seats and {guests} make-up guest{(guests == 1 ? " is" : "s are")} booked into one coming session; keep at least {held + guests} seats or cancel a make-up first.");
+                Add("capacity", guests == 1 ? text["Class.GuestSeats.One", held, held + guests] : text["Class.GuestSeats.Many", held, guests, held + guests]);
             }
         }
 
         foreach (var p in SlotRules.Check(new WeeklySlot(input.Day, input.Start, input.End)))
         {
-            Add("time", p);
+            Add("time", CoreText.Localize(text, p));
         }
 
         foreach (var p in SlotRules.Check(new DateSpan(input.StartsOn, input.EndsOn), input.Day))
         {
-            Add("dates", p);
+            Add("dates", CoreText.Localize(text, p));
         }
 
         return problems;

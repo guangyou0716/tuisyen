@@ -46,6 +46,150 @@
   <data name="Catalog.TeacherTaken" xml:space="preserve">
     <value>Sudah ada guru bernama {0}.</value>
   </data>
+  <data name="Class.Clash" xml:space="preserve">
+    <value>Guru atau bilik ini sudah ditempah pada masa itu.</value>
+  </data>
+  <data name="Class.ClashRace" xml:space="preserve">
+    <value>Seseorang baru sahaja menempah guru atau bilik ini pada masa yang sama. Muat semula dan cuba lagi.</value>
+  </data>
+  <data name="Class.GuestSeats.Many" xml:space="preserve">
+    <value>{0} pelajar memegang tempat dan {1} pelajar ganti ditempah ke dalam satu sesi akan datang; kekalkan sekurang-kurangnya {2} tempat atau batalkan kelas ganti dahulu.</value>
+  </data>
+  <data name="Class.GuestSeats.One" xml:space="preserve">
+    <value>{0} pelajar memegang tempat dan 1 pelajar ganti ditempah ke dalam satu sesi akan datang; kekalkan sekurang-kurangnya {1} tempat atau batalkan kelas ganti dahulu.</value>
+  </data>
+  <data name="Class.HeldSeats" xml:space="preserve">
+    <value>{0} pelajar memegang tempat (berdaftar atau ditawarkan); kekalkan sekurang-kurangnya {0} tempat atau tarik keluar seseorang dahulu.</value>
+  </data>
+  <data name="Class.LevelRule" xml:space="preserve">
+    <value>Berikan tahap (contohnya "Tingkatan 4") dalam 1 hingga {0} aksara.</value>
+  </data>
+  <data name="Class.MinSeat" xml:space="preserve">
+    <value>Sebuah kelas memerlukan sekurang-kurangnya 1 tempat duduk.</value>
+  </data>
+  <data name="Class.NameRule" xml:space="preserve">
+    <value>Berikan kelas nama sepanjang 1 hingga {0} aksara.</value>
+  </data>
+  <data name="Class.PickRoom" xml:space="preserve">
+    <value>Pilih bilik daripada senarai.</value>
+  </data>
+  <data name="Class.PickSubject" xml:space="preserve">
+    <value>Pilih subjek daripada senarai.</value>
+  </data>
+  <data name="Class.PickTeacher" xml:space="preserve">
+    <value>Pilih guru daripada senarai.</value>
+  </data>
+  <data name="Class.RoomGone" xml:space="preserve">
+    <value>{0} tidak digunakan lagi.</value>
+  </data>
+  <data name="Class.RoomSeats" xml:space="preserve">
+    <value>{0} hanya mempunyai {1} tempat duduk.</value>
+  </data>
+  <data name="Class.Stale" xml:space="preserve">
+    <value>Kelas ini telah diubah selepas anda membukanya. Muat semula dan buat perubahan anda sekali lagi.</value>
+  </data>
+  <data name="Class.TeacherGone" xml:space="preserve">
+    <value>{0} tidak lagi mengajar di sini.</value>
+  </data>
+  <data name="ClassForm.Back" xml:space="preserve">
+    <value>← Kembali ke jadual waktu</value>
+  </data>
+  <data name="ClassForm.CheckEmpty" xml:space="preserve">
+    <value>Isi guru, bilik dan masa untuk menyemak pertindihan.</value>
+  </data>
+  <data name="ClassForm.CheckTitle" xml:space="preserve">
+    <value>Semakan jadual waktu</value>
+  </data>
+  <data name="ClassForm.Choose" xml:space="preserve">
+    <value>Pilih…</value>
+  </data>
+  <data name="ClassForm.ClashHead" xml:space="preserve">
+    <value>Bertindih dengan {0}:</value>
+  </data>
+  <data name="ClassForm.ClashedOnSave" xml:space="preserve">
+    <value>Seseorang baru sahaja menempah guru atau bilik ini. Lihat semakan di sebelah kanan.</value>
+  </data>
+  <data name="ClassForm.Day" xml:space="preserve">
+    <value>Hari</value>
+  </data>
+  <data name="ClassForm.EditTitle" xml:space="preserve">
+    <value>Sunting kelas</value>
+  </data>
+  <data name="ClassForm.Ends" xml:space="preserve">
+    <value>Tamat</value>
+  </data>
+  <data name="ClassForm.FirstDate" xml:space="preserve">
+    <value>Tarikh pertama</value>
+  </data>
+  <data name="ClassForm.Fits" xml:space="preserve">
+    <value>Muat. Tiada guru atau bilik yang bertindih.</value>
+  </data>
+  <data name="ClassForm.FixFirst" xml:space="preserve">
+    <value>Betulkan ruangan yang ditandakan dahulu.</value>
+  </data>
+  <data name="ClassForm.Intro" xml:space="preserve">
+    <value>Semakan di sebelah kanan dikemas kini semasa anda mengisi borang. Tiada apa-apa disimpan sehingga anda menekan Simpan.</value>
+  </data>
+  <data name="ClassForm.LastDate" xml:space="preserve">
+    <value>Tarikh akhir</value>
+  </data>
+  <data name="ClassForm.Level" xml:space="preserve">
+    <value>Tahap</value>
+  </data>
+  <data name="ClassForm.LevelExample" xml:space="preserve">
+    <value>Tingkatan 4</value>
+  </data>
+  <data name="ClassForm.Name" xml:space="preserve">
+    <value>Nama kelas</value>
+  </data>
+  <data name="ClassForm.NameExample" xml:space="preserve">
+    <value>Tingkatan 4 Matematik Tambahan</value>
+  </data>
+  <data name="ClassForm.NewTitle" xml:space="preserve">
+    <value>Kelas baharu</value>
+  </data>
+  <data name="ClassForm.NotFound" xml:space="preserve">
+    <value>Kelas ini tidak wujud (lagi).</value>
+  </data>
+  <data name="ClassForm.Optional" xml:space="preserve">
+    <value>(pilihan)</value>
+  </data>
+  <data name="ClassForm.Room" xml:space="preserve">
+    <value>Bilik</value>
+  </data>
+  <data name="ClassForm.RoomOption" xml:space="preserve">
+    <value>{0} ({1} tempat duduk)</value>
+  </data>
+  <data name="ClassForm.RosterLink" xml:space="preserve">
+    <value>Senarai pelajar &amp; senarai menunggu</value>
+  </data>
+  <data name="ClassForm.SameRoom" xml:space="preserve">
+    <value>bilik yang sama: {0}</value>
+  </data>
+  <data name="ClassForm.SameTeacher" xml:space="preserve">
+    <value>guru yang sama: {0}</value>
+  </data>
+  <data name="ClassForm.Save" xml:space="preserve">
+    <value>Simpan kelas</value>
+  </data>
+  <data name="ClassForm.Saving" xml:space="preserve">
+    <value>Menyimpan…</value>
+  </data>
+  <data name="ClassForm.Seats" xml:space="preserve">
+    <value>Tempat duduk</value>
+  </data>
+  <data name="ClassForm.StaleOnSave" xml:space="preserve">
+    <value>Orang lain telah mengubah kelas ini selepas anda membukanya. Muat semula halaman untuk melihat perubahan itu, kemudian sunting semula.</value>
+  </data>
+  <data name="ClassForm.Starts" xml:space="preserve">
+    <value>Mula</value>
+  </data>
+  <data name="ClassForm.Subject" xml:space="preserve">
+    <value>Subjek</value>
+  </data>
+  <data name="ClassForm.Teacher" xml:space="preserve">
+    <value>Guru</value>
+  </data>
   <data name="Common.Cancel" xml:space="preserve">
     <value>Batal</value>
   </data>
@@ -241,6 +385,24 @@
   <data name="Nav.Timetable" xml:space="preserve">
     <value>Jadual waktu</value>
   </data>
+  <data name="Rule.DayRange" xml:space="preserve">
+    <value>Hari mestilah Isnin hingga Ahad.</value>
+  </data>
+  <data name="Rule.EndAfterStart" xml:space="preserve">
+    <value>Kelas mesti tamat selepas ia bermula.</value>
+  </data>
+  <data name="Rule.EndBeforeStart" xml:space="preserve">
+    <value>Tarikh akhir tidak boleh sebelum tarikh mula.</value>
+  </data>
+  <data name="Rule.Length" xml:space="preserve">
+    <value>Sebuah kelas mestilah {0} hingga {1} minit.</value>
+  </data>
+  <data name="Rule.NeverMeets" xml:space="preserve">
+    <value>Kelas ini tidak akan pernah berjalan: tiada hari {0} antara {1} dan {2}.</value>
+  </data>
+  <data name="Rule.OpeningHours" xml:space="preserve">
+    <value>Kelas mestilah antara {0} dan {1}.</value>
+  </data>
   <data name="Rule.PasswordMax" xml:space="preserve">
     <value>Gunakan tidak lebih daripada {0} aksara.</value>
   </data>
@@ -249,6 +411,9 @@
   </data>
   <data name="Rule.PasswordNotUserName" xml:space="preserve">
     <value>Kata laluan tidak boleh sama dengan nama pengguna.</value>
+  </data>
+  <data name="Rule.TimeGrid" xml:space="preserve">
+    <value>Masa mestilah pada setiap {0} minit (contohnya 16:00 atau 16:05).</value>
   </data>
   <data name="Rule.UserNameChars" xml:space="preserve">
     <value>Gunakan huruf, digit, titik, sengkang dan garis bawah sahaja (tanpa ruang).</value>

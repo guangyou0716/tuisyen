@@ -46,6 +46,150 @@
   <data name="Catalog.TeacherTaken" xml:space="preserve">
     <value>There is already a teacher called {0}.</value>
   </data>
+  <data name="Class.Clash" xml:space="preserve">
+    <value>This teacher or room is already booked at that time.</value>
+  </data>
+  <data name="Class.ClashRace" xml:space="preserve">
+    <value>Someone booked this teacher or room at the same time just now. Reload and try again.</value>
+  </data>
+  <data name="Class.GuestSeats.Many" xml:space="preserve">
+    <value>{0} students hold seats and {1} make-up guests are booked into one coming session; keep at least {2} seats or cancel a make-up first.</value>
+  </data>
+  <data name="Class.GuestSeats.One" xml:space="preserve">
+    <value>{0} students hold seats and 1 make-up guest is booked into one coming session; keep at least {1} seats or cancel a make-up first.</value>
+  </data>
+  <data name="Class.HeldSeats" xml:space="preserve">
+    <value>{0} students hold seats (enrolled or offered); keep at least {0} seats or withdraw someone first.</value>
+  </data>
+  <data name="Class.LevelRule" xml:space="preserve">
+    <value>Give the level (for example "Form 4") in 1 to {0} characters.</value>
+  </data>
+  <data name="Class.MinSeat" xml:space="preserve">
+    <value>A class needs at least 1 seat.</value>
+  </data>
+  <data name="Class.NameRule" xml:space="preserve">
+    <value>Give the class a name of 1 to {0} characters.</value>
+  </data>
+  <data name="Class.PickRoom" xml:space="preserve">
+    <value>Pick a room from the list.</value>
+  </data>
+  <data name="Class.PickSubject" xml:space="preserve">
+    <value>Pick a subject from the list.</value>
+  </data>
+  <data name="Class.PickTeacher" xml:space="preserve">
+    <value>Pick a teacher from the list.</value>
+  </data>
+  <data name="Class.RoomGone" xml:space="preserve">
+    <value>{0} is not in use any more.</value>
+  </data>
+  <data name="Class.RoomSeats" xml:space="preserve">
+    <value>{0} has only {1} seats.</value>
+  </data>
+  <data name="Class.Stale" xml:space="preserve">
+    <value>This class was changed after you opened it. Reload it and make your change again.</value>
+  </data>
+  <data name="Class.TeacherGone" xml:space="preserve">
+    <value>{0} is no longer teaching here.</value>
+  </data>
+  <data name="ClassForm.Back" xml:space="preserve">
+    <value>← Back to timetable</value>
+  </data>
+  <data name="ClassForm.CheckEmpty" xml:space="preserve">
+    <value>Fill in the teacher, room and time to check for clashes.</value>
+  </data>
+  <data name="ClassForm.CheckTitle" xml:space="preserve">
+    <value>Timetable check</value>
+  </data>
+  <data name="ClassForm.Choose" xml:space="preserve">
+    <value>Choose…</value>
+  </data>
+  <data name="ClassForm.ClashHead" xml:space="preserve">
+    <value>Double-booked with {0}:</value>
+  </data>
+  <data name="ClassForm.ClashedOnSave" xml:space="preserve">
+    <value>Someone booked this teacher or room a moment ago. See the check on the right.</value>
+  </data>
+  <data name="ClassForm.Day" xml:space="preserve">
+    <value>Day</value>
+  </data>
+  <data name="ClassForm.EditTitle" xml:space="preserve">
+    <value>Edit class</value>
+  </data>
+  <data name="ClassForm.Ends" xml:space="preserve">
+    <value>Ends</value>
+  </data>
+  <data name="ClassForm.FirstDate" xml:space="preserve">
+    <value>First date</value>
+  </data>
+  <data name="ClassForm.Fits" xml:space="preserve">
+    <value>Fits. No teacher or room is double-booked.</value>
+  </data>
+  <data name="ClassForm.FixFirst" xml:space="preserve">
+    <value>Fix the highlighted fields first.</value>
+  </data>
+  <data name="ClassForm.Intro" xml:space="preserve">
+    <value>The check on the right updates as you fill in the form. Nothing is saved until you press Save.</value>
+  </data>
+  <data name="ClassForm.LastDate" xml:space="preserve">
+    <value>Last date</value>
+  </data>
+  <data name="ClassForm.Level" xml:space="preserve">
+    <value>Level</value>
+  </data>
+  <data name="ClassForm.LevelExample" xml:space="preserve">
+    <value>Form 4</value>
+  </data>
+  <data name="ClassForm.Name" xml:space="preserve">
+    <value>Class name</value>
+  </data>
+  <data name="ClassForm.NameExample" xml:space="preserve">
+    <value>Form 4 Add Maths</value>
+  </data>
+  <data name="ClassForm.NewTitle" xml:space="preserve">
+    <value>New class</value>
+  </data>
+  <data name="ClassForm.NotFound" xml:space="preserve">
+    <value>This class does not exist (any more).</value>
+  </data>
+  <data name="ClassForm.Optional" xml:space="preserve">
+    <value>(optional)</value>
+  </data>
+  <data name="ClassForm.Room" xml:space="preserve">
+    <value>Room</value>
+  </data>
+  <data name="ClassForm.RoomOption" xml:space="preserve">
+    <value>{0} ({1} seats)</value>
+  </data>
+  <data name="ClassForm.RosterLink" xml:space="preserve">
+    <value>Roster &amp; waiting list</value>
+  </data>
+  <data name="ClassForm.SameRoom" xml:space="preserve">
+    <value>same room: {0}</value>
+  </data>
+  <data name="ClassForm.SameTeacher" xml:space="preserve">
+    <value>same teacher: {0}</value>
+  </data>
+  <data name="ClassForm.Save" xml:space="preserve">
+    <value>Save class</value>
+  </data>
+  <data name="ClassForm.Saving" xml:space="preserve">
+    <value>Saving…</value>
+  </data>
+  <data name="ClassForm.Seats" xml:space="preserve">
+    <value>Seats</value>
+  </data>
+  <data name="ClassForm.StaleOnSave" xml:space="preserve">
+    <value>Someone else changed this class after you opened it. Reload the page to see their change, then edit again.</value>
+  </data>
+  <data name="ClassForm.Starts" xml:space="preserve">
+    <value>Starts</value>
+  </data>
+  <data name="ClassForm.Subject" xml:space="preserve">
+    <value>Subject</value>
+  </data>
+  <data name="ClassForm.Teacher" xml:space="preserve">
+    <value>Teacher</value>
+  </data>
   <data name="Common.Cancel" xml:space="preserve">
     <value>Cancel</value>
   </data>
@@ -241,6 +385,24 @@
   <data name="Nav.Timetable" xml:space="preserve">
     <value>Timetable</value>
   </data>
+  <data name="Rule.DayRange" xml:space="preserve">
+    <value>Day must be Monday to Sunday.</value>
+  </data>
+  <data name="Rule.EndAfterStart" xml:space="preserve">
+    <value>The class must end after it starts.</value>
+  </data>
+  <data name="Rule.EndBeforeStart" xml:space="preserve">
+    <value>The end date cannot be before the start date.</value>
+  </data>
+  <data name="Rule.Length" xml:space="preserve">
+    <value>A class must be {0} to {1} minutes long.</value>
+  </data>
+  <data name="Rule.NeverMeets" xml:space="preserve">
+    <value>The class would never meet: there is no {0} between {1} and {2}.</value>
+  </data>
+  <data name="Rule.OpeningHours" xml:space="preserve">
+    <value>Classes must be between {0} and {1}.</value>
+  </data>
   <data name="Rule.PasswordMax" xml:space="preserve">
     <value>Use at most {0} characters.</value>
   </data>
@@ -249,6 +411,9 @@
   </data>
   <data name="Rule.PasswordNotUserName" xml:space="preserve">
     <value>The password cannot be the user name.</value>
+  </data>
+  <data name="Rule.TimeGrid" xml:space="preserve">
+    <value>Times must be on a {0}-minute mark (for example 16:00 or 16:05).</value>
   </data>
   <data name="Rule.UserNameChars" xml:space="preserve">
     <value>Use only letters, digits, dots, dashes and underscores (no spaces).</value>
