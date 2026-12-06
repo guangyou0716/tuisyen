@@ -1,7 +1,7 @@
 @page "/credits"
 @inherits SignedIn
 
-<PageTitle>Make-up credits &middot; tuisyen demo</PageTitle>
+<PageTitle>@D["Title", D["Credits.Title"]]</PageTitle>
 
 @if (Centre.User is not null && !Allowed)
 {
@@ -12,13 +12,13 @@ else if (Allowed)
     var credits = Centre.OpenCredits();
     <div class="toolbar">
         <div>
-            <h1>Make-up credits</h1>
-            <p class="sub">An absence earns one credit, valid for @DemoCentre.CreditDays days. Book it into a session of the same subject and level that has a free seat.</p>
+            <h1>@D["Credits.Title"]</h1>
+            <p class="sub">@D["Credits.Intro", DemoCentre.CreditDays]</p>
         </div>
     </div>
     @if (credits.Count == 0)
     {
-        <p class="empty">No open or booked credits. Mark a student absent on an attendance sheet to earn one.</p>
+        <p class="empty">@D["Credits.None"]</p>
     }
     <ul class="marklist">
         @foreach (var c in credits)
@@ -26,7 +26,7 @@ else if (Allowed)
             <li class="markrow">
                 <span class="who">
                     <strong>@c.Student</strong>
-                    <span class="meta">Missed @c.FromClass on @Fmt.D(c.Credit.AbsentOn, "ddd d MMM")</span>
+                    <span class="meta">@D["Credits.Missed", c.FromClass, Fmt.DayDate(c.Credit.AbsentOn)]</span>
                     <CreditLine Credit="c" />
                 </span>
             </li>

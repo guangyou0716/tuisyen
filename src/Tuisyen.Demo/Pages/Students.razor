@@ -1,7 +1,7 @@
 @page "/students"
 @inherits SignedIn
 
-<PageTitle>Students &middot; tuisyen demo</PageTitle>
+<PageTitle>@D["Title", L["Students.Title"]]</PageTitle>
 
 @if (Centre.User is not null && !Allowed)
 {
@@ -14,8 +14,8 @@ else if (Allowed)
         .OrderBy(s => s.Name, StringComparer.Ordinal).ToList();
     <div class="toolbar">
         <div>
-            <h1>Students &amp; guardians</h1>
-            <p class="sub">@Centre.State.Students.Count students, @Centre.State.Guardians.Count guardians. All names are made up.</p>
+            <h1>@D["Students.Heading"]</h1>
+            <p class="sub">@L["Students.Summary", Centre.State.Students.Count, Centre.State.Guardians.Count]</p>
         </div>
     </div>
     @if (message is not null)
@@ -24,9 +24,10 @@ else if (Allowed)
     }
     <div class="rosterlayout">
         <section class="card">
-            <label class="search">Search name or guardian <input @bind="search" @bind:event="oninput" type="search" /></label>
+            <label class="search">@D["Students.SearchLabel"] <input @bind="search" @bind:event="oninput" type="search" /></label>
+            <div class="tablescroll">
             <table class="list">
-                <thead><tr><th>Student</th><th>Level</th><th>Guardian</th><th>Classes</th></tr></thead>
+                <thead><tr><th>@L["Students.Name"]</th><th>@L["Students.SchoolYear"]</th><th>@L["Students.Guardian"]</th><th>@D["Students.Classes"]</th></tr></thead>
                 <tbody>
                     @foreach (var s in shown)
                     {
@@ -37,22 +38,23 @@ else if (Allowed)
                             <td>
                                 @foreach (var (place, cls) in Centre.PlacesOf(s.Id))
                                 {
-                                    <a class="chip" href="@($"/classes/{cls.Id}/roster")">@cls.Name@(place.Status == EnrolmentStatus.Enrolled ? "" : $" ({place.Status.ToString().ToLowerInvariant()})")</a>
+                                    <a class="chip" href="@($"/classes/{cls.Id}/roster")">@cls.Name@(PlaceNote(place.Status))</a>
                                 }
                             </td>
                         </tr>
                     }
                 </tbody>
             </table>
+            </div>
         </section>
         <aside class="card enrolpanel">
-            <h2>Add a student</h2>
+            <h2>@L["Students.AddHeading"]</h2>
             <form class="form single" @onsubmit="Add">
-                <label>Name <input @bind="name" maxlength="80" placeholder="Siti (demo)" /></label>
-                <label>School level <input @bind="level" maxlength="20" placeholder="Form 1" /></label>
-                <label>Guardian
+                <label>@L["Students.StudentName"] <input @bind="name" maxlength="80" placeholder="@L["Students.StudentNameExample"]" /></label>
+                <label>@L["Students.SchoolYear"] <input @bind="level" maxlength="20" placeholder="@L["ClassForm.LevelExample"]" /></label>
+                <label>@L["Students.Guardian"]
                     <select @bind="guardianId">
-                        <option value="0">New guardian&hellip;</option>
+                        <option value="0">@L["Students.NewGuardianOption"]</option>
                         @foreach (var g in Centre.State.Guardians.OrderBy(g => g.Name, StringComparer.Ordinal))
                         {
                             <option value="@g.Id">@g.Name</option>
@@ -61,10 +63,10 @@ else if (Allowed)
                 </label>
                 @if (guardianId == 0)
                 {
-                    <label>New guardian's name <input @bind="guardian" maxlength="80" placeholder="Guardian (demo)" /></label>
+                    <label>@L["Students.NewGuardianName"] <input @bind="guardian" maxlength="80" placeholder="@L["Students.GuardianNameExample"]" /></label>
                 }
-                <p class="hint">Use made-up names only: this demo keeps what you type in this browser.</p>
-                <button type="submit" class="btn primary">Add student</button>
+                <p class="hint">@D["Students.MadeUpOnly"]</p>
+                <button type="submit" class="btn primary">@L["Students.Add"]</button>
             </form>
         </aside>
     </div>
@@ -82,11 +84,19 @@ else if (Allowed)
     private string? message;
     private bool messageOk;
 
+    /// <summary>" (waiting)" / " (offered)" after a class chip; nothing for an enrolled place.</summary>
+    private static string PlaceNote(EnrolmentStatus status) => status switch
+    {
+        EnrolmentStatus.Waiting => D["Students.PlaceWaiting"],
+        EnrolmentStatus.Offered => D["Students.PlaceOffered"],
+        _ => "",
+    };
+
     private void Add()
     {
         var outcome = Centre.AddStudent(name, level, guardianId == 0 ? null : guardianId, guardian, out var added);
         messageOk = outcome.Ok;
-        message = outcome.Error ?? $"Added {added!.Name}. Enrol them from a class roster.";
+        message = outcome.Error ?? D["Students.AddedEnrolNext", added!.Name];
         if (added is not null)
         {
             addedId = added.Id;

@@ -6,6 +6,8 @@
   <PropertyGroup>
     <IsPackable>false</IsPackable>
     <OutputType>Exe</OutputType>
+    <!-- The demo speaks English, Bahasa Melayu and Simplified Chinese: day and month names need ICU culture data. -->
+    <InvariantGlobalization>false</InvariantGlobalization>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
@@ -16,9 +18,22 @@
     <Using Include="Xunit" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Localization (IStringLocalizer) and MarkupString, as the demo has them from its packages. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\..\src\Tuisyen.Core\Tuisyen.Core.csproj" />
     <Compile Include="..\..\src\Tuisyen.Demo\Centre\Model.cs" Link="Demo\Model.cs" />
     <Compile Include="..\..\src\Tuisyen.Demo\Centre\Seed.cs" Link="Demo\Seed.cs" />
     <Compile Include="..\..\src\Tuisyen.Demo\Centre\DemoAdmin.cs" Link="Demo\DemoAdmin.cs" />
+    <Compile Include="..\..\src\Tuisyen.Demo\Localization\*.cs" Link="Demo\Localization\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\Tuisyen.Demo\Ui\Fmt.cs" Link="Demo\Fmt.cs" />
+    <Compile Include="..\..\src\Tuisyen.Api\Localization\Text.cs" Link="Demo\Localization\Text.cs" />
+    <Compile Include="..\..\src\Tuisyen.Api\Localization\CoreText.cs" Link="Demo\Localization\CoreText.cs" />
+    <Compile Include="..\..\src\Tuisyen.Api\Localization\CentreFormat.cs" Link="Demo\Localization\CentreFormat.cs" />
+    <EmbeddedResource Include="..\..\src\Tuisyen.Api\Localization\Text*.resx" Link="Demo\Localization\%(Filename)%(Extension)"
+                      ManifestResourceName="Tuisyen.Api.Localization.%(Filename)" />
+    <EmbeddedResource Include="..\..\src\Tuisyen.Demo\Localization\DemoText*.resx" Link="Demo\Localization\%(Filename)%(Extension)"
+                      ManifestResourceName="Tuisyen.Demo.Localization.%(Filename)" />
   </ItemGroup>
 </Project>

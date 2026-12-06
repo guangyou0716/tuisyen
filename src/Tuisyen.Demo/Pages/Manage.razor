@@ -180,7 +180,7 @@ else if (Allowed)
 
     private static string ClassCount(int n) => n switch { 0 => "no coming classes", 1 => "1 coming class", _ => $"{n} coming classes" };
 
-    private static string LastText(DateOnly? last) => last is { } d ? $"last session {Fmt.D(d, "d MMM yyyy")}" : "no end date";
+    private static string LastText(DateOnly? last) => last is { } d ? L["Manage.LastSession", CentreFormat.Date(d)] : L["Manage.NoEndDate"];
 
     private string? RowClass(bool active, string key) =>
         string.Join(' ', new[] { active ? null : "retired", key == justChanged ? "just-added" : null }.Where(c => c is not null)) is { Length: > 0 } c ? c : null;

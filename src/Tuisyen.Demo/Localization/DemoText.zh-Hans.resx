@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Attendance.Coming" xml:space="preserve">
+    <value>{0}（未开始）</value>
+  </data>
+  <data name="Attendance.Heading" xml:space="preserve">
+    <value>考勤：{0}</value>
+  </data>
+  <data name="Attendance.Today" xml:space="preserve">
+    <value>{0}（今天）</value>
+  </data>
+  <data name="Banner.Body" xml:space="preserve">
+    <value>这里没有真正的服务器：一切都在这个浏览器里运行，虚构的数据只保存在这台设备上（localStorage）。这里的登录只是演示，并不提供安全保护。</value>
+  </data>
+  <data name="Banner.Lead" xml:space="preserve">
+    <value>仅在浏览器中运行的演示。</value>
+  </data>
+  <data name="Banner.Reset" xml:space="preserve">
+    <value>重置演示</value>
+  </data>
+  <data name="Banner.ResetDone" xml:space="preserve">
+    <value>演示已重置：虚构的中心已恢复到初始状态。</value>
+  </data>
+  <data name="Credit.Void" xml:space="preserve">
+    <value>补课额度已取消（缺席记录已更正）</value>
+  </data>
+  <data name="Credits.Intro" xml:space="preserve">
+    <value>每次缺席可获得一个补课额度，有效期 {0} 天。可预约到同科目同年级、还有空名额的课。</value>
+  </data>
+  <data name="Credits.Missed" xml:space="preserve">
+    <value>{1}缺席了 {0}</value>
+  </data>
+  <data name="Credits.None" xml:space="preserve">
+    <value>目前没有可用或已预约的补课额度。在考勤表上把学生标记为缺席即可获得一个。</value>
+  </data>
+  <data name="Credits.Title" xml:space="preserve">
+    <value>补课额度</value>
+  </data>
+  <data name="FrontDesk.Body" xml:space="preserve">
+    <value>此页面仅供前台（管理员账号）使用。老师可以打开{0}，为自己任教的班级记录考勤。</value>
+  </data>
+  <data name="FrontDesk.Title" xml:space="preserve">
+    <value>仅限前台</value>
+  </data>
+  <data name="Layout.Skip" xml:space="preserve">
+    <value>跳到正文</value>
+  </data>
+  <data name="Login.Accounts" xml:space="preserve">
+    <value>演示账号（公开，仅供演示）：前台 {0}，老师 {1} 和 {2}。所有账号的密码（包括你在“员工”页面添加的登录账号）：{3}。</value>
+  </data>
+  <data name="Login.PasswordStays" xml:space="preserve">
+    <value>密码已更改：请重新登录。（在演示中密码仍然是 {0}。）</value>
+  </data>
+  <data name="Login.Wrong" xml:space="preserve">
+    <value>用户名或密码错误。</value>
+  </data>
+  <data name="MakeUp.PickCredit" xml:space="preserve">
+    <value>请选择补课额度和课节。</value>
+  </data>
+  <data name="Nav.MakeUps" xml:space="preserve">
+    <value>补课</value>
+  </data>
+  <data name="NotFound.Body" xml:space="preserve">
+    <value>这个地址没有内容。</value>
+  </data>
+  <data name="NotFound.Title" xml:space="preserve">
+    <value>找不到页面</value>
+  </data>
+  <data name="NotYours.Body" xml:space="preserve">
+    <value>这个班级不存在，或属于其他老师。</value>
+  </data>
+  <data name="NotYours.Title" xml:space="preserve">
+    <value>不是你的班级</value>
+  </data>
+  <data name="Roster.AddToWaiting" xml:space="preserve">
+    <value>加入候补名单</value>
+  </data>
+  <data name="Roster.DoneJoined" xml:space="preserve">
+    <value>{0} 已加入候补名单。</value>
+  </data>
+  <data name="Roster.EnrolHint.Queue" xml:space="preserve">
+    <value>这个班级已满或已有人在候补，学生会排到候补名单末尾。</value>
+  </data>
+  <data name="Student.PickOrNewGuardian" xml:space="preserve">
+    <value>请选择一位监护人，或输入 1 到 {0} 个字符的新监护人姓名。</value>
+  </data>
+  <data name="Students.AddedEnrolNext" xml:space="preserve">
+    <value>已添加 {0}。请在班级的学生名单中为其报名。</value>
+  </data>
+  <data name="Students.Classes" xml:space="preserve">
+    <value>班级</value>
+  </data>
+  <data name="Students.Heading" xml:space="preserve">
+    <value>学生与监护人</value>
+  </data>
+  <data name="Students.MadeUpOnly" xml:space="preserve">
+    <value>请只使用虚构的名字：本演示会把你输入的内容保存在这个浏览器中。</value>
+  </data>
+  <data name="Students.PlaceOffered" xml:space="preserve">
+    <value>（已获名额）</value>
+  </data>
+  <data name="Students.PlaceWaiting" xml:space="preserve">
+    <value>（候补中）</value>
+  </data>
+  <data name="Students.SearchLabel" xml:space="preserve">
+    <value>搜索姓名或监护人</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>{0} · tuisyen 演示</value>
+  </data>
+</root>

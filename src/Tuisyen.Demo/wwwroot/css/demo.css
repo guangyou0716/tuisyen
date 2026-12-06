@@ -13,4 +13,16 @@
 .signin code { background: #eef1f6; padding: 0 .3rem; border-radius: 4px; }
 #blazor-error-ui { display: none; position: fixed; bottom: 0; left: 0; right: 0; padding: .7rem 1.25rem; background: var(--bad-bg); color: var(--bad); z-index: 20; }
 #blazor-error-ui .dismiss { float: right; background: none; border: 0; font-size: 1.2rem; cursor: pointer; }
+/*
+  The demo's header carries one more link (Make-ups) and the EN / BM / 中文 switcher: below 1280 px the "demo centre"
+  note gives way, and the header wraps (languages and sign-out on a second row) instead of pushing the page sideways.
+*/
+.topbar { flex-wrap: wrap; row-gap: .5rem; }
+.topbar .signout .who { white-space: nowrap; }
+@media (max-width: 1279px) { .topbar .demo-note { display: none; } .topbar .langs { margin-left: auto; } }
+@media (max-width: 860px) { .topbar nav { order: 3; width: 100%; flex-wrap: wrap; } }
+/* Long column headings (BM) must not push a phone page sideways: the students table scrolls inside its card. */
+.tablescroll { overflow-x: auto; }
+.list th { overflow-wrap: anywhere; }
+@media (max-width: 860px) { .rosterlayout { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 560px) { .demobanner { padding: .5rem 1rem; } }

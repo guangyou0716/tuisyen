@@ -10,15 +10,34 @@
     <BlazorEnableTimeZoneSupport>false</BlazorEnableTimeZoneSupport>
     <!-- Cloudflare compresses on the fly; the pre-compressed copies would only double the file count. -->
     <CompressionEnabled>false</CompressionEnabled>
+    <!--
+      English / Bahasa Melayu / Simplified Chinese (same words as the server's Text.resx): day and month names need ICU,
+      and the visitor may pick any of the three whatever the browser's language, so load the full ICU data (icudt.dat,
+      about 1.5 MB, ~0.45 MB compressed) instead of the browser-locale shard.
+    -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <BlazorWebAssemblyLoadAllGlobalizationData>true</BlazorWebAssemblyLoadAllGlobalizationData>
+    <SatelliteResourceLanguages>en;ms;zh-Hans</SatelliteResourceLanguages>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Extensions.Localization" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Tuisyen.Core\Tuisyen.Core.csproj" />
     <!-- Same day-grid maths as the real timetable page (one source file, linked one way: demo -> api). -->
     <Compile Include="..\Tuisyen.Api\Components\TimetableLayout.cs" Link="Ui\TimetableLayout.cs" />
+    <!--
+      The server's words and their formatting, linked one way (demo -> api): Text.resx (+ ms, zh-Hans) keeps its
+      manifest name Tuisyen.Api.Localization.Text, so IStringLocalizer<Text> finds it here too. Demo-only words are in
+      Localization/DemoText*.resx.
+    -->
+    <Compile Include="..\Tuisyen.Api\Localization\Text.cs" Link="Localization\Text.cs" />
+    <Compile Include="..\Tuisyen.Api\Localization\CoreText.cs" Link="Localization\CoreText.cs" />
+    <Compile Include="..\Tuisyen.Api\Localization\CentreFormat.cs" Link="Localization\CentreFormat.cs" />
+    <EmbeddedResource Include="..\Tuisyen.Api\Localization\Text.resx;..\Tuisyen.Api\Localization\Text.ms.resx;..\Tuisyen.Api\Localization\Text.zh-Hans.resx"
+                      Link="Localization\%(Filename)%(Extension)" ManifestResourceName="Tuisyen.Api.Localization.%(Filename)" />
     <!-- Same stylesheet as the real app. -->
     <Content Include="..\Tuisyen.Api\wwwroot\app.css" Link="wwwroot\app.css" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>

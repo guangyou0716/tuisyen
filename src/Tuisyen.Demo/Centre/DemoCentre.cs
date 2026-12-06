@@ -1,7 +1,8 @@
-using System.Globalization;
 using System.Text.Json;
 using Microsoft.JSInterop;
+using Tuisyen.Api.Localization;
 using Tuisyen.Core;
+using static Tuisyen.Demo.Localization.Words;
 
 namespace Tuisyen.Demo.Centre;
 
@@ -28,6 +29,7 @@ public enum CreditState
     Expired,
 }
 
+/// <summary>A make-up credit as the pages show it; <see cref="Booking"/> is the booked class's name (the date is <c>Credit.BookedOn</c>).</summary>
 public sealed record CreditView(CreditRow Credit, string Student, string FromClass, CreditState State, string? Booking);
 
 public sealed record SheetRow(StudentRow Student, bool IsMakeUp, AttendanceMark? Mark, CreditView? Credit);
@@ -151,65 +153,69 @@ public sealed class DemoCentre(IJSRuntime js)
 
         if (d.Name.Trim().Length is 0 or > NameMax)
         {
-            Add("name", $"Give the class a name of 1 to {NameMax} characters.");
+            Add("name", L["Class.NameRule", NameMax]);
         }
 
         if (d.Level.Trim().Length is 0 or > LevelMax)
         {
-            Add("level", $"Give the level (for example \"Form 4\") in 1 to {LevelMax} characters.");
+            Add("level", L["Class.LevelRule", LevelMax]);
         }
 
         if (State.Subjects.All(s => s.Id != d.SubjectId))
         {
-            Add("subjectId", "Pick a subject from the list.");
+            Add("subjectId", L["Class.PickSubject"]);
         }
 
         var teacher = State.Teachers.FirstOrDefault(t => t.Id == d.TeacherId);
         if (teacher is null)
         {
-            Add("teacherId", "Pick a teacher from the list.");
+            Add("teacherId", L["Class.PickTeacher"]);
         }
         else if (!teacher.IsActive)
         {
-            Add("teacherId", $"{teacher.Name} is no longer teaching here.");
+            Add("teacherId", L["Class.TeacherGone", teacher.Name]);
         }
 
         var room = Room(d.RoomId);
         if (room is null)
         {
-            Add("roomId", "Pick a room from the list.");
+            Add("roomId", L["Class.PickRoom"]);
         }
         else if (!room.IsActive)
         {
-            Add("roomId", $"{room.Name} is not in use any more.");
+            Add("roomId", L["Class.RoomGone", room.Name]);
         }
 
         if (d.Capacity < 1)
         {
-            Add("capacity", "A class needs at least 1 seat.");
+            Add("capacity", L["Class.MinSeat"]);
         }
         else if (room is not null && d.Capacity > room.Seats)
         {
-            Add("capacity", $"{room.Name} has only {room.Seats} seats.");
+            Add("capacity", L["Class.RoomSeats", room.Name, room.Seats]);
         }
         else if (editingId > 0)
         {
             var held = State.Enrolments.Count(e => e.ClassId == editingId && WaitingList.HoldsSeat(e.Status));
             var guests = GuestSeats(editingId);
-            if (d.Capacity < held + guests)
+            if (d.Capacity < held)
             {
-                Add("capacity", $"{held} students hold seats and {guests} make-up guests are booked into one coming session; keep at least {held + guests} seats.");
+                Add("capacity", L["Class.HeldSeats", held]);
+            }
+            else if (d.Capacity < held + guests)
+            {
+                Add("capacity", guests == 1 ? L["Class.GuestSeats.One", held, held + guests] : L["Class.GuestSeats.Many", held, guests, held + guests]);
             }
         }
 
         foreach (var p in SlotRules.Check(new WeeklySlot(d.Day, d.Start, d.End)))
         {
-            Add("time", p);
+            Add("time", CoreText.Localize(L, p));
         }
 
         foreach (var p in SlotRules.Check(new DateSpan(d.StartsOn, d.EndsOn), d.Day))
         {
-            Add("dates", p);
+            Add("dates", CoreText.Localize(L, p));
         }
 
         IReadOnlyList<ClashView> clashes = [];
@@ -268,12 +274,12 @@ public sealed class DemoCentre(IJSRuntime js)
         level = level?.Trim() ?? "";
         if (name.Length is 0 or > NameMax)
         {
-            return new($"Give the student a name of 1 to {NameMax} characters.");
+            return new(L["Student.NameRule", NameMax]);
         }
 
         if (level.Length is 0 or > LevelMax)
         {
-            return new("Give the school level, for example \"Form 1\".");
+            return new(L["Student.LevelRule", LevelMax]);
         }
 
         int gid;
@@ -288,7 +294,7 @@ public sealed class DemoCentre(IJSRuntime js)
         }
         else
         {
-            return new("Pick a guardian or type a new guardian's name.");
+            return new(D["Student.PickOrNewGuardian", NameMax]);
         }
 
         added = new StudentRow { Id = State.NewId(), Name = name, SchoolLevel = level, GuardianId = gid };
@@ -336,25 +342,30 @@ public sealed class DemoCentre(IJSRuntime js)
         RequireAdmin();
         if (Class(classId) is not { } cls)
         {
-            return new("Pick a class.");
+            return new(L["Session.PickClass"]);
         }
 
         SettleClass(classId);
         if (Student(studentId) is not { } student)
         {
-            return new("Pick a student from the list.");
+            return new(L["Enrol.PickStudent"]);
         }
 
         if (cls.EndsOn is { } ends && ends < Today)
         {
-            return new($"{cls.Name} ended on {ends.ToString("d MMM yyyy", CultureInfo.InvariantCulture)}.");
+            return new(L["Enrol.ClassEnded", cls.Name, CentreFormat.Date(ends)]);
         }
 
         var live = State.Enrolments.Where(e => e.ClassId == classId && WaitingList.IsLive(e.Status)).ToList();
-        if (live.Any(e => e.StudentId == studentId))
+        if (live.FirstOrDefault(e => e.StudentId == studentId) is { } existing)
         {
             Save();
-            return new($"{student.Name} is already in {cls.Name} (or on its waiting list).");
+            return new(existing.Status switch
+            {
+                EnrolmentStatus.Waiting => L["Enrol.Already.Waiting", student.Name, cls.Name],
+                EnrolmentStatus.Offered => L["Enrol.Already.Offered", student.Name, cls.Name],
+                _ => L["Enrol.Already.Enrolled", student.Name, cls.Name],
+            });
         }
 
         var status = WaitingList.Join(MakeUp.PermanentSeats(cls.Capacity, GuestSeats(classId)), live.Select(e => e.ToPlace()));
@@ -374,16 +385,24 @@ public sealed class DemoCentre(IJSRuntime js)
         RequireAdmin();
         if (State.Enrolments.FirstOrDefault(e => e.Id == placeId) is not { } place)
         {
-            return new("That place no longer exists.");
+            return new(L["Roster.Gone"]);
         }
 
         SettleClass(place.ClassId);
         if (!WaitingList.CanMove(place.Status, to))
         {
             Save();
-            return new(place.Status == EnrolmentStatus.Expired
-                ? "The offer ran out before it was answered; the seat has moved on."
-                : $"This place is {place.Status.ToString().ToLowerInvariant()}; that change is not allowed.");
+            var className = Class(place.ClassId)?.Name ?? "?";
+            return new((place.Status, to) switch
+            {
+                (EnrolmentStatus.Expired, _) => L["Enrol.OfferExpired", className],
+                (EnrolmentStatus.Enrolled, EnrolmentStatus.Enrolled) => L["Enrol.AlreadyEnrolledIn", className],
+                (EnrolmentStatus.Enrolled, _) => L["Enrol.EnrolledNoOffer", className],
+                (EnrolmentStatus.Waiting, _) => L["Enrol.StillWaiting", className],
+                (EnrolmentStatus.Withdrawn, _) => L["Enrol.EndedWithdrawn", className],
+                (EnrolmentStatus.Declined, _) => L["Enrol.EndedDeclined", className],
+                _ => L["Enrol.CannotChange", className],
+            });
         }
 
         place.Status = to;
@@ -461,17 +480,17 @@ public sealed class DemoCentre(IJSRuntime js)
     {
         if (Class(classId) is not { } cls || !MaySee(cls))
         {
-            return new("Not your class.");
+            return new(L["Attendance.NotYours"]);
         }
 
         if (!cls.MeetsOn(date))
         {
-            return new($"{cls.Name} does not meet on that date.");
+            return new(NotASession(cls, date));
         }
 
         if (date > Today)
         {
-            return new("This session has not happened yet; attendance can be taken on the day.");
+            return new(L["Session.NotYet", CentreFormat.Date(date)]);
         }
 
         var row = State.Attendance.FirstOrDefault(a => a.ClassId == classId && a.SessionDate == date && a.StudentId == studentId);
@@ -481,7 +500,7 @@ public sealed class DemoCentre(IJSRuntime js)
             var guest = !enrolled && State.Credits.Any(c => c.StudentId == studentId && c.Status == CreditStatus.Booked && c.BookedClassId == classId && c.BookedOn == date);
             if (!enrolled && !guest)
             {
-                return new("This student is not on the list for this session.");
+                return new(L["Session.NotOnList", cls.Name, CentreFormat.Date(date)]);
             }
 
             row = new AttendanceRow { Id = State.NewId(), ClassId = classId, StudentId = studentId, SessionDate = date, IsMakeUp = guest };
@@ -497,7 +516,7 @@ public sealed class DemoCentre(IJSRuntime js)
                     State.Attendance.Remove(row);
                 }
 
-                return new($"This absence's make-up credit is booked for {BookingText(credit!)}. Cancel that booking first, then correct the mark.");
+                return new(L["Session.CreditBookedFor", BookingText(credit!)]);
             case CreditEffect.Earn when credit is null:
                 State.Credits.Add(new CreditRow
                 {
@@ -556,7 +575,7 @@ public sealed class DemoCentre(IJSRuntime js)
         RequireAdmin();
         if (State.Credits.FirstOrDefault(c => c.Id == creditId) is not { } credit || Class(classId) is not { } target)
         {
-            return new("Pick a credit and a session.");
+            return new(D["MakeUp.PickCredit"]);
         }
 
         SettleClass(classId);
@@ -576,17 +595,19 @@ public sealed class DemoCentre(IJSRuntime js)
         if (refusal != MakeUpRefusal.None)
         {
             Save();
+            var when = L["Session.When", target.Name, CentreFormat.Date(date)];
+            var student = Student(credit.StudentId)?.Name ?? "?";
             return new(refusal switch
             {
-                MakeUpRefusal.CreditNotOpen => "This credit is not open (already booked or cancelled).",
-                MakeUpRefusal.CreditExpired => "This credit has run out.",
-                MakeUpRefusal.DifferentCourse => "A make-up must be the same subject and level.",
-                MakeUpRefusal.NotASession => $"{target.Name} does not meet on that date.",
-                MakeUpRefusal.InThePast => "That session is in the past.",
-                MakeUpRefusal.AfterExpiry => "That session is after the credit runs out.",
-                MakeUpRefusal.AlreadyInClass => "The student already has a seat in that class.",
-                MakeUpRefusal.AlreadyBookedThere => "The student is already booked into that session.",
-                _ => "That session is full.",
+                MakeUpRefusal.CreditNotOpen => credit.Status == CreditStatus.Void ? L["MakeUp.CreditVoid"] : L["MakeUp.CreditBooked"],
+                MakeUpRefusal.CreditExpired => L["MakeUp.CreditExpired", CentreFormat.Date(credit.ExpiresOn)],
+                MakeUpRefusal.DifferentCourse => L["MakeUp.DifferentCourse", target.Name, missed.Name],
+                MakeUpRefusal.NotASession => L["MakeUp.NotASession", target.Name, WeekdayDate(date)],
+                MakeUpRefusal.InThePast => L["MakeUp.InThePast", when],
+                MakeUpRefusal.AfterExpiry => L["MakeUp.AfterExpiry", CentreFormat.Date(credit.ExpiresOn)],
+                MakeUpRefusal.AlreadyInClass => L["MakeUp.AlreadyInClass", student, target.Name],
+                MakeUpRefusal.AlreadyBookedThere => L["MakeUp.AlreadyBookedThere", student, when],
+                _ => L["MakeUp.Full", when],
             });
         }
 
@@ -602,12 +623,12 @@ public sealed class DemoCentre(IJSRuntime js)
         RequireAdmin();
         if (State.Credits.FirstOrDefault(c => c.Id == creditId) is not { Status: CreditStatus.Booked, BookedClassId: { } classId, BookedOn: { } date } credit)
         {
-            return new("This credit is not booked into a session.");
+            return new(L["Session.NotBooked"]);
         }
 
         if (date < Today || State.Attendance.Any(a => a.ClassId == classId && a.SessionDate == date && a.StudentId == credit.StudentId))
         {
-            return new("That make-up has already been held or marked; it cannot be cancelled.");
+            return new(L["Session.MakeUpHappened", CentreFormat.Date(date)]);
         }
 
         credit.Status = CreditStatus.Open;
@@ -634,10 +655,20 @@ public sealed class DemoCentre(IJSRuntime js)
             CreditStatus.Void => CreditState.Void,
             _ => c.ExpiresOn < Today ? CreditState.Expired : CreditState.Open,
         },
-        c.Status == CreditStatus.Booked ? BookingText(c) : null);
+        c.Status == CreditStatus.Booked ? Class(c.BookedClassId ?? 0)?.Name ?? "?" : null);
 
+    /// <summary>"Form 4 Add Maths on 13 Jan 2027", in the current language.</summary>
     private string BookingText(CreditRow c) =>
-        $"{Class(c.BookedClassId ?? 0)?.Name} on {c.BookedOn?.ToString("ddd d MMM", CultureInfo.InvariantCulture)}";
+        L["Session.When", Class(c.BookedClassId ?? 0)?.Name ?? "?", c.BookedOn is { } d ? CentreFormat.Date(d) : "?"];
+
+    /// <summary>"Form 4 Add Maths does not meet on Wednesday 13 Jan 2027; it meets on Mondays." (same sentence as the server).</summary>
+    public static string NotASession(ClassRow cls, DateOnly date)
+    {
+        ArgumentNullException.ThrowIfNull(cls);
+        return L["Session.NotASession", cls.Name, WeekdayDate(date), CentreFormat.Weekday(cls.Day)];
+    }
+
+    private static string WeekdayDate(DateOnly date) => L["Format.DayDate", CentreFormat.Weekday(date.DayOfWeek), CentreFormat.Date(date)];
 
     // ---------- admin: teachers, rooms, staff accounts (rules in DemoAdmin, decisions from Tuisyen.Core) ----------
 

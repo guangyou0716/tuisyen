@@ -1,2 +1,2 @@
-<h1>Front desk only</h1>
-<p class="sub">This page is for the front-desk (admin) account. Teachers can open <a href="/">My timetable</a> and take attendance for their own classes.</p>
+<h1>@D["FrontDesk.Title"]</h1>
+<p class="sub">@CentreFormat.Markup(D["FrontDesk.Body"], new MarkupString($"<a href=\"/\">{System.Net.WebUtility.HtmlEncode(L["Nav.MyTimetable"])}</a>"))</p>
