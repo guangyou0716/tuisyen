@@ -33,6 +33,15 @@
   <data name="Banner.ResetDone" xml:space="preserve">
     <value>演示已重置：虚构的中心已恢复到初始状态。</value>
   </data>
+  <data name="ClassForm.ClashRule" xml:space="preserve">
+    <value>如果同一位老师或同一间教室在同一天的重叠时间被安排，并且至少有一个共同日期，就算冲突。</value>
+  </data>
+  <data name="ClassForm.FieldsNeed.Many" xml:space="preserve">
+    <value>请填写表单；还有 {0} 个栏位需要处理。</value>
+  </data>
+  <data name="ClassForm.FieldsNeed.One" xml:space="preserve">
+    <value>请填写表单；还有 1 个栏位需要处理。</value>
+  </data>
   <data name="Credit.Void" xml:space="preserve">
     <value>补课额度已取消（缺席记录已更正）</value>
   </data>
@@ -92,6 +101,24 @@
   </data>
   <data name="Roster.EnrolHint.Queue" xml:space="preserve">
     <value>这个班级已满或已有人在候补，学生会排到候补名单末尾。</value>
+  </data>
+  <data name="Staff.DemoPasswords" xml:space="preserve">
+    <value>演示：你在这里输入的密码会按真实规则检查，然后被丢弃。所有演示账号（包括新添加的）都用 {0} 登录。真正的服务器只保存密码的哈希值。</value>
+  </data>
+  <data name="Staff.DemoResetOther" xml:space="preserve">
+    <value>在真正的服务器上，这会结束 {0} 所有已登录的会话，并解除锁定。</value>
+  </data>
+  <data name="Staff.DemoResetSelf" xml:space="preserve">
+    <value>这是你自己的账号：你会被退出登录，需要重新登录。</value>
+  </data>
+  <data name="Staff.DemoSummary" xml:space="preserve">
+    <value>{1} 个账号中有 {0} 个已开启。在真正的服务器上，管理员账号来自服务器设置；你可以在这里为老师添加登录账号。</value>
+  </data>
+  <data name="Staff.DemoTurnedOffDone" xml:space="preserve">
+    <value>{0} 已关闭，不能再登录。</value>
+  </data>
+  <data name="Staff.PasswordAccepted" xml:space="preserve">
+    <value>{0} 的新密码已通过检查（演示：不会保存；{0} 仍然用演示密码登录）。</value>
   </data>
   <data name="Student.PickOrNewGuardian" xml:space="preserve">
     <value>请选择一位监护人，或输入 1 到 {0} 个字符的新监护人姓名。</value>

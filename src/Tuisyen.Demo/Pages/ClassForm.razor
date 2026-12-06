@@ -2,7 +2,7 @@
 @page "/classes/{Id:int}"
 @inherits SignedIn
 
-<PageTitle>@(Id is null ? "New class" : "Edit class") &middot; tuisyen demo</PageTitle>
+<PageTitle>@D["Title", Heading]</PageTitle>
 
 @if (Centre.User is not null && !Allowed)
 {
@@ -12,38 +12,38 @@ else if (Allowed)
 {
     <div class="toolbar">
         <div>
-            <h1>@(Id is null ? "New class" : "Edit class")</h1>
-            <p class="sub">The check on the right updates as you fill in the form. Nothing is saved until you press Save.</p>
+            <h1>@Heading</h1>
+            <p class="sub">@L["ClassForm.Intro"]</p>
         </div>
         <div class="weeknav">
             @if (Id is { } rid && !notFound)
             {
-                <a class="btn ghost" href="@($"/classes/{rid}/roster")">Roster &amp; waiting list</a>
-                <a class="btn ghost" href="@($"/classes/{rid}/attendance")">Attendance</a>
+                <a class="btn ghost" href="@($"/classes/{rid}/roster")">@L["ClassForm.RosterLink"]</a>
+                <a class="btn ghost" href="@($"/classes/{rid}/attendance")">@L["Roster.AttendanceLink"]</a>
             }
-            <a class="btn ghost" href="/">&larr; Back to timetable</a>
+            <a class="btn ghost" href="/">@L["ClassForm.Back"]</a>
         </div>
     </div>
 
     @if (notFound)
     {
-        <p class="notice bad" role="alert">This class does not exist (any more).</p>
+        <p class="notice bad" role="alert">@L["ClassForm.NotFound"]</p>
     }
     else
     {
         <div class="formlayout">
             <form class="card form" @onsubmit="Save">
-                <label class="wide">Class name
-                    <input @bind="name" @bind:after="Recheck" maxlength="80" placeholder="Form 4 Add Maths" />
+                <label class="wide">@L["ClassForm.Name"]
+                    <input @bind="name" @bind:after="Recheck" maxlength="80" placeholder="@L["ClassForm.NameExample"]" />
                     <FieldProblems For="name" Of="check" />
                 </label>
-                <label>Level
-                    <input @bind="level" @bind:after="Recheck" maxlength="20" placeholder="Form 4" />
+                <label>@L["ClassForm.Level"]
+                    <input @bind="level" @bind:after="Recheck" maxlength="20" placeholder="@L["ClassForm.LevelExample"]" />
                     <FieldProblems For="level" Of="check" />
                 </label>
-                <label>Subject
+                <label>@L["ClassForm.Subject"]
                     <select @bind="subjectId" @bind:after="Recheck">
-                        <option value="0">Choose&hellip;</option>
+                        <option value="0">@L["ClassForm.Choose"]</option>
                         @foreach (var s in Centre.State.Subjects.OrderBy(s => s.Name, StringComparer.Ordinal))
                         {
                             <option value="@s.Id">@s.Name</option>
@@ -51,9 +51,9 @@ else if (Allowed)
                     </select>
                     <FieldProblems For="subjectId" Of="check" />
                 </label>
-                <label>Teacher
+                <label>@L["ClassForm.Teacher"]
                     <select @bind="teacherId" @bind:after="Recheck">
-                        <option value="0">Choose&hellip;</option>
+                        <option value="0">@L["ClassForm.Choose"]</option>
                         @foreach (var t in Centre.State.Teachers.Where(t => t.IsActive).OrderBy(t => t.Name, StringComparer.Ordinal))
                         {
                             <option value="@t.Id">@t.Name</option>
@@ -61,83 +61,83 @@ else if (Allowed)
                     </select>
                     <FieldProblems For="teacherId" Of="check" />
                 </label>
-                <label>Room
+                <label>@L["ClassForm.Room"]
                     <select @bind="roomId" @bind:after="Recheck">
-                        <option value="0">Choose&hellip;</option>
+                        <option value="0">@L["ClassForm.Choose"]</option>
                         @foreach (var r in Centre.State.Rooms.Where(r => r.IsActive).OrderBy(r => r.Name, StringComparer.Ordinal))
                         {
-                            <option value="@r.Id">@r.Name (@r.Seats seats)</option>
+                            <option value="@r.Id">@L["ClassForm.RoomOption", r.Name, r.Seats]</option>
                         }
                     </select>
                     <FieldProblems For="roomId" Of="check" />
                 </label>
-                <label>Seats
+                <label>@L["ClassForm.Seats"]
                     <input type="number" min="1" @bind="capacity" @bind:after="Recheck" />
                     <FieldProblems For="capacity" Of="check" />
                 </label>
-                <label>Day
+                <label>@L["ClassForm.Day"]
                     <select @bind="day" @bind:after="Recheck">
                         @foreach (var d in Days)
                         {
-                            <option value="@d">@d</option>
+                            <option value="@d">@CentreFormat.Weekday(d)</option>
                         }
                     </select>
                 </label>
                 <div class="pair">
-                    <label>Starts <input type="time" step="300" @bind="start" @bind:after="Recheck" /></label>
-                    <label>Ends <input type="time" step="300" @bind="end" @bind:after="Recheck" /></label>
+                    <label>@L["ClassForm.Starts"] <input type="time" step="300" @bind="start" @bind:after="Recheck" /></label>
+                    <label>@L["ClassForm.Ends"] <input type="time" step="300" @bind="end" @bind:after="Recheck" /></label>
                 </div>
                 <div class="wide"><FieldProblems For="time" Of="check" /></div>
                 <div class="pair">
-                    <label>First date <input type="date" @bind="startsOn" @bind:after="Recheck" /></label>
-                    <label><span>Last date <span class="hint">(optional)</span></span>
+                    <label>@L["ClassForm.FirstDate"] <input type="date" @bind="startsOn" @bind:after="Recheck" /></label>
+                    <label><span>@L["ClassForm.LastDate"] <span class="hint">@L["ClassForm.Optional"]</span></span>
                         <input type="date" @bind="endsOn" @bind:after="Recheck" />
                     </label>
                 </div>
                 <div class="wide"><FieldProblems For="dates" Of="check" /></div>
                 @if (refused)
                 {
-                    <p class="notice bad wide" role="alert">Not saved: fix the problems above first.</p>
+                    <p class="notice bad wide" role="alert">@L["ClassForm.FixFirst"]</p>
                 }
                 <div class="actions wide">
-                    <button type="submit" class="btn primary" disabled="@(!check.CanSave)">Save class</button>
-                    <a class="btn ghost" href="/">Cancel</a>
+                    <button type="submit" class="btn primary" disabled="@(!check.CanSave)">@L["ClassForm.Save"]</button>
+                    <a class="btn ghost" href="/">@L["Common.Cancel"]</a>
                 </div>
             </form>
 
             <aside class="card checkpanel" aria-live="polite">
-                <h2>Timetable check</h2>
+                <h2>@L["ClassForm.CheckTitle"]</h2>
                 @if (check.Clashes.Count > 0)
                 {
-                    <p class="clashhead">&#9888; Double-booked with @check.Clashes.Count @(check.Clashes.Count == 1 ? "class" : "classes"):</p>
+                    <p class="clashhead">&#9888; @L["ClassForm.ClashHead", check.Clashes.Count == 1 ? L["Count.Class.One"] : L["Count.Class.Many", check.Clashes.Count]]</p>
                     <ul class="clashes">
                         @foreach (var c in check.Clashes)
                         {
                             <li>
                                 <strong>@c.Other.Name</strong>
-                                <span>@c.Other.Day @Fmt.T(c.Other.Start)&ndash;@Fmt.T(c.Other.End)</span>
+                                <span>@CentreFormat.Weekday(c.Other.Day) @Fmt.T(c.Other.Start)&ndash;@Fmt.T(c.Other.End)</span>
                                 <span class="kinds">
                                     @if (c.Kind.HasFlag(ClashKind.Teacher))
                                     {
-                                        <span class="kind">same teacher: @c.Teacher</span>
+                                        <span class="kind">@L["ClassForm.SameTeacher", c.Teacher]</span>
                                     }
                                     @if (c.Kind.HasFlag(ClashKind.Room))
                                     {
-                                        <span class="kind">same room: @c.Room</span>
+                                        <span class="kind">@L["ClassForm.SameRoom", c.Room]</span>
                                     }
                                 </span>
                             </li>
                         }
                     </ul>
-                    <p class="hint">A class clashes when the same teacher or room is booked on the same day at an overlapping time, on at least one shared date.</p>
+                    <p class="hint">@D["ClassForm.ClashRule"]</p>
                 }
                 else if (check.Problems.Count > 0)
                 {
-                    <p class="sub">Fill in the form; @check.Problems.Count @(check.Problems.Count == 1 ? "field needs" : "fields need") attention.</p>
+                    <p class="sub">@(check.Problems.Count == 1 ? D["ClassForm.FieldsNeed.One"] : D["ClassForm.FieldsNeed.Many", check.Problems.Count])</p>
                 }
                 else
                 {
-                    <p class="fits">&#10003; Fits. No teacher or room is double-booked.</p>
+                    <p class="fits">&#10003; @L["ClassForm.Fits"]</p>
                 }
             </aside>
         </div>
@@ -150,6 +150,8 @@ else if (Allowed)
     [SupplyParameterFromQuery(Name = "room")] public int? RoomQuery { get; set; }
 
     protected override bool AdminOnly => true;
+
+    private string Heading => Id is null ? L["ClassForm.NewTitle"] : L["ClassForm.EditTitle"];
 
     private static readonly DayOfWeek[] Days =
         [DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday];

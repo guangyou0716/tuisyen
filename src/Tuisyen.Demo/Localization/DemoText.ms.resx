@@ -33,6 +33,15 @@
   <data name="Banner.ResetDone" xml:space="preserve">
     <value>Demo telah diset semula: pusat rekaan kembali ke keadaan asal.</value>
   </data>
+  <data name="ClassForm.ClashRule" xml:space="preserve">
+    <value>Kelas bertembung apabila guru atau bilik yang sama ditempah pada hari yang sama dengan masa yang bertindih, sekurang-kurangnya pada satu tarikh yang dikongsi.</value>
+  </data>
+  <data name="ClassForm.FieldsNeed.Many" xml:space="preserve">
+    <value>Isi borang; {0} medan perlu diperbetulkan.</value>
+  </data>
+  <data name="ClassForm.FieldsNeed.One" xml:space="preserve">
+    <value>Isi borang; 1 medan perlu diperbetulkan.</value>
+  </data>
   <data name="Credit.Void" xml:space="preserve">
     <value>Kredit dibatalkan (ketidakhadiran dibetulkan)</value>
   </data>
@@ -92,6 +101,24 @@
   </data>
   <data name="Roster.EnrolHint.Queue" xml:space="preserve">
     <value>Kelas sudah penuh atau ada yang sedang menunggu, jadi pelajar diletakkan di hujung senarai menunggu.</value>
+  </data>
+  <data name="Staff.DemoPasswords" xml:space="preserve">
+    <value>Demo: kata laluan yang anda taip di sini disemak dengan peraturan sebenar, kemudian dibuang. Setiap akaun demo, termasuk yang baharu, log masuk dengan {0}. Pelayan sebenar hanya menyimpan cincangan (hash).</value>
+  </data>
+  <data name="Staff.DemoResetOther" xml:space="preserve">
+    <value>Pada pelayan sebenar, ini menamatkan sesi {0} yang masih terbuka dan membuka kunci akaun.</value>
+  </data>
+  <data name="Staff.DemoResetSelf" xml:space="preserve">
+    <value>Ini akaun anda sendiri: anda akan dilog keluar dan perlu log masuk semula.</value>
+  </data>
+  <data name="Staff.DemoSummary" xml:space="preserve">
+    <value>{0} daripada {1} akaun didayakan. Pada pelayan sebenar, akaun pentadbir datang daripada tetapannya; di sini anda menambah akaun log masuk untuk guru.</value>
+  </data>
+  <data name="Staff.DemoTurnedOffDone" xml:space="preserve">
+    <value>{0} telah dinyahdayakan dan tidak boleh log masuk lagi.</value>
+  </data>
+  <data name="Staff.PasswordAccepted" xml:space="preserve">
+    <value>Kata laluan baharu diterima untuk {0} (demo: tidak disimpan; {0} masih log masuk dengan kata laluan demo).</value>
   </data>
   <data name="Student.PickOrNewGuardian" xml:space="preserve">
     <value>Pilih penjaga, atau taip nama penjaga baharu sepanjang 1 hingga {0} aksara.</value>

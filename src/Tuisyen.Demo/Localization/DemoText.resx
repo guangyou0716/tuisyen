@@ -33,6 +33,15 @@
   <data name="Banner.ResetDone" xml:space="preserve">
     <value>Demo reset: the made-up centre is back to its starting state.</value>
   </data>
+  <data name="ClassForm.ClashRule" xml:space="preserve">
+    <value>A class clashes when the same teacher or room is booked on the same day at an overlapping time, on at least one shared date.</value>
+  </data>
+  <data name="ClassForm.FieldsNeed.Many" xml:space="preserve">
+    <value>Fill in the form; {0} fields need attention.</value>
+  </data>
+  <data name="ClassForm.FieldsNeed.One" xml:space="preserve">
+    <value>Fill in the form; 1 field needs attention.</value>
+  </data>
   <data name="Credit.Void" xml:space="preserve">
     <value>Credit cancelled (absence corrected)</value>
   </data>
@@ -92,6 +101,24 @@
   </data>
   <data name="Roster.EnrolHint.Queue" xml:space="preserve">
     <value>The class is full or has a queue, so the student joins the end of the waiting list.</value>
+  </data>
+  <data name="Staff.DemoPasswords" xml:space="preserve">
+    <value>Demo: passwords you type here are checked with the real rules and then thrown away. Every demo account, new ones too, signs in with {0}. The real server stores only a hash.</value>
+  </data>
+  <data name="Staff.DemoResetOther" xml:space="preserve">
+    <value>On the real server this ends {0}'s open sessions and clears a lock.</value>
+  </data>
+  <data name="Staff.DemoResetSelf" xml:space="preserve">
+    <value>This is your own account: you will be signed out and sign in again.</value>
+  </data>
+  <data name="Staff.DemoSummary" xml:space="preserve">
+    <value>{0} of {1} accounts turned on. On the real server admin accounts come from its settings; here you add sign-ins for teachers.</value>
+  </data>
+  <data name="Staff.DemoTurnedOffDone" xml:space="preserve">
+    <value>{0} is turned off and can no longer sign in.</value>
+  </data>
+  <data name="Staff.PasswordAccepted" xml:space="preserve">
+    <value>New password accepted for {0} (demo: not stored; {0} still signs in with the demo password).</value>
   </data>
   <data name="Student.PickOrNewGuardian" xml:space="preserve">
     <value>Pick a guardian, or type a new guardian's name of 1 to {0} characters.</value>

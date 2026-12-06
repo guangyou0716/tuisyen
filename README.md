@@ -11,8 +11,8 @@ All data in this repo is synthetic (made-up "Teacher Aina (demo)" style names, n
 > form that checks for clashes as you type, students / guardians, enrolment with a waiting list and
 > timed seat offers, attendance with make-up credits, staff sign-in with admin / teacher roles,
 > teacher screens for their own classes, admin screens for teachers, rooms and staff accounts; plus a
-> browser-only demo; the staff UI in English, Bahasa Melayu and 简体中文, and the demo's front-desk
-> screens too (I20-8c-1). Next: the demo's admin screens in BM / 中文.
+> browser-only demo; the staff UI and the browser demo in English, Bahasa Melayu and 简体中文
+> (I20-8). The live demo shows the build before 8c until it is redeployed.
 > See [Roadmap](#roadmap).
 
 ## Try it: browser-only demo
@@ -109,14 +109,15 @@ a plain `zh` → 简体中文; Traditional-only and everything else → English)
   rule messages (opening hours, 5-minute marks, "would never meet", seats, double-booking) (I20-8b-1);
   the roster, students and attendance screens (front desk and teacher) with their enrolment,
   attendance and make-up messages (I20-8b-2).
-- Browser-only demo (I20-8c-1): the same **EN / BM / 中文** header buttons, kept in `localStorage`
+- Browser-only demo (I20-8c): the same **EN / BM / 中文** header buttons, kept in `localStorage`
   (`tuisyen-demo-lang`, beside the demo centre's own data, which switching never resets); without a
   choice the browser's languages decide with the same mapping as the server. The demo reuses the
   server's `Text.resx` (linked, one way) plus a small `DemoText.resx` for demo-only words, and loads
   the full ICU data so day and month names work in any of the three whatever the browser's locale.
-  Translated: banner, header, sign-in, timetable, students, make-up credits, roster, attendance and
-  their messages. Still English in the demo: the class form, teachers & rooms and staff screens
-  (I20-8c-2).
+  Translated: every demo page and message (8c-1: banner, header, sign-in, timetable, students,
+  make-up credits, roster, attendance; 8c-2: class form and clash check, teachers & rooms, staff
+  accounts and their rule messages). Only the made-up data (names of people, classes, rooms) stays
+  as it was entered.
 - API problem `title`s stay short English codes for API clients; the `detail` and field messages are
   translated. The pages show only the translated detail.
 
@@ -523,7 +524,8 @@ tests/...             xUnit v3 tests for Core, Api (incl. DemoIsolationTests) an
    screens in the browser demo (7c).
 8. EN / BM / 简体中文: ✅ first slice (8a: framework, switcher, header, sign-in, timetable, admin
    screens, their server messages; 8b-1: class form and clash check; 8b-2: roster, students,
-   attendance and their messages). Next: the browser demo (8c, needs a redeploy).
+   attendance and their messages; 8c-1 / 8c-2: the browser demo, every page). The public demo
+   needs a redeploy to show it.
 
 Out of scope: fees and payments, real SMS / WhatsApp / email sending, real student data.
 
