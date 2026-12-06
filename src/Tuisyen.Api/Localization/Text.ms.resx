@@ -68,10 +68,10 @@
     <value>Item itu tidak wujud lagi. Senarai di bawah adalah terkini.</value>
   </data>
   <data name="Attendance.Guests.Many" xml:space="preserve">
-    <value>{0} pelajar ganti</value>
+    <value>{0} pelajar kelas ganti</value>
   </data>
   <data name="Attendance.Guests.One" xml:space="preserve">
-    <value>1 pelajar ganti</value>
+    <value>1 pelajar kelas ganti</value>
   </data>
   <data name="Attendance.Latest" xml:space="preserve">
     <value>{0} (terkini)</value>
@@ -200,10 +200,10 @@
     <value>Seseorang baru sahaja menempah guru atau bilik ini pada masa yang sama. Muat semula dan cuba lagi.</value>
   </data>
   <data name="Class.GuestSeats.Many" xml:space="preserve">
-    <value>{0} pelajar memegang tempat dan {1} pelajar ganti ditempah ke dalam satu sesi akan datang; kekalkan sekurang-kurangnya {2} tempat atau batalkan kelas ganti dahulu.</value>
+    <value>{0} pelajar memegang tempat dan {1} pelajar kelas ganti ditempah ke dalam satu sesi akan datang; kekalkan sekurang-kurangnya {2} tempat atau batalkan kelas ganti dahulu.</value>
   </data>
   <data name="Class.GuestSeats.One" xml:space="preserve">
-    <value>{0} pelajar memegang tempat dan 1 pelajar ganti ditempah ke dalam satu sesi akan datang; kekalkan sekurang-kurangnya {1} tempat atau batalkan kelas ganti dahulu.</value>
+    <value>{0} pelajar memegang tempat dan 1 pelajar kelas ganti ditempah ke dalam satu sesi akan datang; kekalkan sekurang-kurangnya {1} tempat atau batalkan kelas ganti dahulu.</value>
   </data>
   <data name="Class.HeldSeats" xml:space="preserve">
     <value>{0} pelajar memegang tempat (berdaftar atau ditawarkan); kekalkan sekurang-kurangnya {0} tempat atau tarik keluar seseorang dahulu.</value>
@@ -686,10 +686,10 @@
     <value>Tempat atau kelas itu tidak wujud lagi. Senarai di bawah adalah terkini.</value>
   </data>
   <data name="Roster.GuestSeats.Many" xml:space="preserve">
-    <value>{0} tempat dikhaskan untuk pelajar ganti pada sesi akan datang; pelajar baharu mendapatnya selepas sesi itu berlalu.</value>
+    <value>{0} tempat dikhaskan untuk pelajar kelas ganti pada sesi akan datang; pelajar baharu mendapatnya selepas sesi itu berlalu.</value>
   </data>
   <data name="Roster.GuestSeats.One" xml:space="preserve">
-    <value>1 tempat dikhaskan untuk pelajar ganti pada sesi akan datang; pelajar baharu mendapatnya selepas sesi itu berlalu.</value>
+    <value>1 tempat dikhaskan untuk pelajar kelas ganti pada sesi akan datang; pelajar baharu mendapatnya selepas sesi itu berlalu.</value>
   </data>
   <data name="Roster.HoursLeft" xml:space="preserve">
     <value>tinggal {0} jam</value>

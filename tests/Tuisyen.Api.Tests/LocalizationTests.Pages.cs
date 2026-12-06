@@ -115,7 +115,7 @@ public sealed partial class LocalizationTests
             var problem = await res.Content.ReadFromJsonAsync<ProblemDetails>(ApiFixture.Json);
             Assert.Equal(HttpStatusCode.Conflict, res.StatusCode);
             Assert.Equal("No free seat", problem!.Title); // titles stay English for API clients
-            Assert.Equal($"2027年1月27日的 {full.Name}已满；请选择其他课。", problem.Detail);
+            Assert.Equal($"2027年1月27日的 {full.Name} 已满；请选择其他课。", problem.Detail);
         }
 
         using (var res = await k.BookAsync(credit.Id, full.Id, Jan27))

@@ -470,10 +470,10 @@
     <value>{0} 与 {1} 的科目和年级不同；补课必须是同一课程。</value>
   </data>
   <data name="MakeUp.Full" xml:space="preserve">
-    <value>{0}已满；请选择其他课。</value>
+    <value>{0} 已满；请选择其他课。</value>
   </data>
   <data name="MakeUp.InThePast" xml:space="preserve">
-    <value>{0}已经过去。</value>
+    <value>{0} 已经过去。</value>
   </data>
   <data name="MakeUp.NotASession" xml:space="preserve">
     <value>{0} 在 {1}不上课。</value>
