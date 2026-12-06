@@ -13,6 +13,10 @@
     {
         <p class="notice ok" role="status">Signed out.</p>
     }
+    @if (PasswordChanged == 1)
+    {
+        <p class="notice ok" role="status">Your password was changed. Sign in with the new one.</p>
+    }
     @if (error is not null)
     {
         <p class="notice bad" role="alert">@error</p>
@@ -41,6 +45,9 @@
 
     [SupplyParameterFromQuery]
     private int? SignedOut { get; set; }
+
+    [SupplyParameterFromQuery]
+    private int? PasswordChanged { get; set; }
 
     private string? error;
 

@@ -186,6 +186,23 @@ h1:focus { outline: none; } /* Blazor moves focus to the page heading after navi
 .list th { color: var(--muted); font-size: .82rem; text-transform: uppercase; letter-spacing: .03em; }
 .list tr.just-added td { background: var(--ok-bg); }
 
+/* Admin: teachers, rooms, staff accounts */
+.managecols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
+.people li.retired { background: #f6f7f9; color: var(--muted); }
+.people li.just-added { border-color: var(--ok); background: var(--ok-bg); }
+.inlineedit { display: grid; gap: .5rem; flex: 1; min-width: 0; }
+.inlineedit label, .addrow label { display: grid; gap: .3rem; font-weight: 600; font-size: .9rem; }
+.inlineedit input, .addrow input { font: inherit; font-weight: 400; min-height: 38px; padding: .4rem .55rem; border: 1px solid #cfd6e2; border-radius: 8px; min-width: 0; }
+.inlineedit .rowactions { justify-content: flex-start; }
+.addrow { display: grid; gap: .5rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.addrow .btn { justify-self: start; }
+.badge.off { background: #e6e8ec; color: #4a5260; }
+.badge.warn { background: #fdecc8; color: #7a4d00; }
+.blocking { margin: .4rem 0 0; padding-left: 1.2rem; }
+@media (max-width: 860px) {
+    .managecols { grid-template-columns: 1fr; }
+}
+
 /* Attendance (tablet first: big tap targets, one row per student) */
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .notice.info { background: #eef3ff; color: #1f3b80; }
@@ -244,5 +261,5 @@ h1:focus { outline: none; } /* Blazor moves focus to the page heading after navi
 .topbar .signout { display: flex; align-items: center; gap: .5rem; margin-left: .75rem; }
 .demo-note + .signout { margin-left: .75rem; }
 @media (max-width: 860px) { .topbar .signout { margin-left: auto; } }
-@media (max-width: 560px) { .topbar { flex-wrap: wrap; } .topbar nav { order: 3; width: 100%; } .topbar .signout { margin-left: auto; } .topbar .signout .who { display: none; } }
+@media (max-width: 560px) { .topbar { flex-wrap: wrap; } .topbar nav { order: 3; width: 100%; flex-wrap: wrap; } .topbar .signout { margin-left: auto; } .topbar .signout .who { display: none; } }
 .topbar .signout .who { font-size: .85rem; color: #475569; }

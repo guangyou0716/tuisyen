@@ -75,6 +75,8 @@ public sealed partial class StaffAuthTests(ApiFixture app) : IClassFixture<ApiFi
     [InlineData("/")]
     [InlineData("/students")]
     [InlineData("/classes/1/attendance")]
+    [InlineData("/manage")]
+    [InlineData("/staff")]
     public async Task Staff_pages_send_anonymous_visitors_to_the_sign_in_page(string url)
     {
         using var c = Anonymous();
@@ -430,7 +432,7 @@ public sealed partial class StaffAuthTests(ApiFixture app) : IClassFixture<ApiFi
         await ApiFixture.UseCsrfAsync(c);
         (await SignInAsync(c, name, password)).EnsureSuccessStatusCode();
 
-        foreach (var url in new[] { "/students", "/classes/new", "/classes/1" })
+        foreach (var url in new[] { "/students", "/classes/new", "/classes/1", "/manage", "/staff" })
         {
             using var res = await c.GetAsync(new Uri(url, UriKind.Relative));
             Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);

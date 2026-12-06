@@ -68,6 +68,16 @@ attendance, make-up booking, reset, zero console errors, phone width).
 - Server-rendered timetable (fast, works without JavaScript); the form is interactive Blazor Server.
   The pages call the same `ClassService` as the API, so the screens and the API cannot disagree.
 - Works on a phone (390 px): day tabs wrap, the grid scrolls sideways.
+- **Teachers and rooms** (`/manage`, admins): rename teachers, edit a room's name and seats, add
+  either, retire and bring back. Retiring someone who still teaches is refused with links to those
+  classes; a seat cut below a class that still meets there is refused with the class named.
+- **Staff accounts** (`/staff`, admins): every account with its state (turned off, teacher retired,
+  locked after wrong passwords); add a teacher's sign-in (the teacher list only offers teachers
+  without one), reset a password (ends that account's sessions; your own resets sign you out),
+  turn off with a confirm step and turn on again. Your own row has no "Turn off".
+
+![Teachers and rooms: a refused seat cut](docs/admin-manage.png)
+![Staff accounts](docs/admin-staff.png)
 
 ## Staff sign-in
 
@@ -387,6 +397,12 @@ dotnet test
 - [`tools/ui-check-sign-in.mjs`](tools/ui-check-sign-in.mjs): a staff page while signed out → the
   sign-in form, wrong password message, admin header with Sign out, signing out, the teacher `aina`
   kept out of front-desk pages and seeing only her 5 classes in the API. No console errors.
+- [`tools/ui-check-admin.mjs`](tools/ui-check-admin.mjs) (changes data: use a throw-away database):
+  retiring a busy teacher refused with class links, add / retire / bring back / rename a teacher, a
+  seat cut refused, add a teacher's sign-in (weak password first), that teacher signs in, turned off
+  → signed out, turned on, password reset → new password works; no "Turn off" on your own row; both
+  pages at 390 px without sideways scrolling and every nav link on screen at 390 / 768 px; `aina`
+  kept out. No console errors.
 - [`tools/ui-check-teacher.mjs`](tools/ui-check-teacher.mjs): signed in as `aina`: own timetable
   blocks open attendance, marking a student present, no make-up booking, read-only roster, another
   teacher's class and the front-desk pages refused, the sheet on a 390 px phone without sideways
@@ -424,7 +440,7 @@ tests/...             xUnit v3 tests for Core and Api (incl. DemoIsolationTests)
 
 1. ✅ Backend: classes, clash rules, timetable, migrations, demo data.
 2. ✅ Blazor staff UI: weekly timetable grid (rooms × time), class form with live clash check.
-   Editing teachers and rooms: API in 7a, screens in 7b.
+   Editing teachers and rooms: ✅ (7a / 7b).
 3. Students and guardians (synthetic), enrolment with capacity, **waiting list with timed offers**
    when a seat frees up, race-safe for the last seat. ✅ API (3a) and roster / students screens (3b).
 4. Attendance per session (present / absent / late) and make-up class credits, race-safe:
@@ -434,7 +450,7 @@ tests/...             xUnit v3 tests for Core and Api (incl. DemoIsolationTests)
 6. ✅ Browser-only demo (Blazor WebAssembly + Core rules + localStorage) on Cloudflare; a retired
    teacher's account no longer signs in.
 7. Admin management: ✅ API (7a) for editing / retiring teachers and rooms and for staff accounts
-   (add a teacher's sign-in, reset a password, turn off / on). Next: the Blazor screens (7b).
+   (add a teacher's sign-in, reset a password, turn off / on), and the Blazor screens (7b).
 
 Out of scope: fees and payments, real SMS / WhatsApp / email sending, real student data.
 

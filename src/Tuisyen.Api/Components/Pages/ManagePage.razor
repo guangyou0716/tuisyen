@@ -1,0 +1,291 @@
+@page "/manage"
+@attribute [Authorize(Policy = StaffClaims.AdminPolicy)]
+@rendermode InteractiveServer
+@using Tuisyen.Api.Catalog
+@inject IServiceScopeFactory Scopes
+
+<PageTitle>Teachers and rooms &middot; tuisyen</PageTitle>
+
+<div class="toolbar">
+    <div>
+        <h1>Teachers and rooms</h1>
+        <p class="sub">@teachers.Count(t => t.IsActive) teachers &middot; @rooms.Count(r => r.IsActive) rooms in use. Retiring is only possible once no class still meets with them.</p>
+    </div>
+</div>
+
+@if (message is not null)
+{
+    <div class="@($"notice {(messageOk ? "ok" : "bad")}")" role="@(messageOk ? "status" : "alert")">
+        <p>@message</p>
+        @if (blocking.Count > 0)
+        {
+            <ul class="blocking">
+                @foreach (var c in blocking)
+                {
+                    <li><a href="@ClassLink(c.Id)">@c.Name</a> &middot; @c.Day @Fmt(c.Start)&ndash;@Fmt(c.End) &middot; @LastText(c.LastSession)</li>
+                }
+            </ul>
+        }
+    </div>
+}
+
+<div class="managecols">
+    <section class="card" aria-labelledby="teachers-h">
+        <h2 id="teachers-h">Teachers</h2>
+        <ul class="people">
+            @foreach (var t in teachers)
+            {
+                <li class="@RowClass(t.IsActive, TKey(t.Id))">
+                    @if (editing == TKey(t.Id))
+                    {
+                        <form class="inlineedit" @onsubmit="() => RenameTeacherAsync(t.Id)" @onsubmit:preventDefault>
+                            <label>Name <input @bind="editName" maxlength="@CatalogAdmin.TeacherNameMax" /></label>
+                            <Errors For="name" Of="problems" />
+                            <div class="rowactions">
+                                <button type="submit" class="btn primary small" disabled="@busy">Save</button>
+                                <button type="button" class="btn ghost small" disabled="@busy" @onclick="CancelEdit">Cancel</button>
+                            </div>
+                        </form>
+                    }
+                    else
+                    {
+                        <span class="who">
+                            <strong>@t.Name</strong>
+                            <span class="meta">
+                                @if (!t.IsActive)
+                                {
+                                    <span class="badge off">Retired</span>
+                                }
+                                @ClassCount(t.ComingClasses) &middot; @SignInText(t.AccountUserName)
+                            </span>
+                        </span>
+                        <div class="rowactions">
+                            <button class="btn ghost small" disabled="@busy" @onclick="() => StartEdit(t)">Rename</button>
+                            @if (t.IsActive)
+                            {
+                                <button class="btn ghost small" disabled="@busy" @onclick="() => SetTeacherAsync(t, false)">Retire</button>
+                            }
+                            else
+                            {
+                                <button class="btn ghost small" disabled="@busy" @onclick="() => SetTeacherAsync(t, true)">Bring back</button>
+                            }
+                        </div>
+                    }
+                </li>
+            }
+        </ul>
+        <form class="addrow" @onsubmit="AddTeacherAsync" @onsubmit:preventDefault>
+            <label>New teacher <input @bind="newTeacher" maxlength="@CatalogAdmin.TeacherNameMax" placeholder="e.g. Teacher Farid (demo)" /></label>
+            <Errors For="name" Of="addTeacherProblems" />
+            <button type="submit" class="btn small" disabled="@busy">Add teacher</button>
+        </form>
+    </section>
+
+    <section class="card" aria-labelledby="rooms-h">
+        <h2 id="rooms-h">Rooms</h2>
+        <ul class="people">
+            @foreach (var r in rooms)
+            {
+                <li class="@RowClass(r.IsActive, RKey(r.Id))">
+                    @if (editing == RKey(r.Id))
+                    {
+                        <form class="inlineedit" @onsubmit="() => SaveRoomAsync(r.Id)" @onsubmit:preventDefault>
+                            <div class="pair">
+                                <label>Name <input @bind="editName" maxlength="@CatalogAdmin.RoomNameMax" /></label>
+                                <label>Seats <input type="number" min="1" max="500" @bind="editSeats" /></label>
+                            </div>
+                            <Errors For="name" Of="problems" />
+                            <Errors For="seats" Of="problems" />
+                            @if (r.LargestComingClass > 0)
+                            {
+                                <p class="hint">At least @r.LargestComingClass seats: the largest class that still meets here.</p>
+                            }
+                            <div class="rowactions">
+                                <button type="submit" class="btn primary small" disabled="@busy">Save</button>
+                                <button type="button" class="btn ghost small" disabled="@busy" @onclick="CancelEdit">Cancel</button>
+                            </div>
+                        </form>
+                    }
+                    else
+                    {
+                        <span class="who">
+                            <strong>@r.Name</strong>
+                            <span class="meta">
+                                @if (!r.IsActive)
+                                {
+                                    <span class="badge off">Retired</span>
+                                }
+                                @r.Seats seats &middot; @ClassCount(r.ComingClasses)
+                            </span>
+                        </span>
+                        <div class="rowactions">
+                            <button class="btn ghost small" disabled="@busy" @onclick="() => StartEdit(r)">Edit</button>
+                            @if (r.IsActive)
+                            {
+                                <button class="btn ghost small" disabled="@busy" @onclick="() => SetRoomAsync(r, false)">Retire</button>
+                            }
+                            else
+                            {
+                                <button class="btn ghost small" disabled="@busy" @onclick="() => SetRoomAsync(r, true)">Bring back</button>
+                            }
+                        </div>
+                    }
+                </li>
+            }
+        </ul>
+        <form class="addrow" @onsubmit="AddRoomAsync" @onsubmit:preventDefault>
+            <div class="pair">
+                <label>New room <input @bind="newRoom" maxlength="@CatalogAdmin.RoomNameMax" placeholder="e.g. Room D" /></label>
+                <label>Seats <input type="number" min="1" max="500" @bind="newSeats" /></label>
+            </div>
+            <Errors For="name" Of="addRoomProblems" />
+            <Errors For="seats" Of="addRoomProblems" />
+            <button type="submit" class="btn small" disabled="@busy">Add room</button>
+        </form>
+    </section>
+</div>
+
+@code {
+    private List<TeacherAdminView> teachers = [];
+    private List<RoomAdminView> rooms = [];
+    private string? editing;
+    private string? editName;
+    private int editSeats;
+    private string? newTeacher;
+    private string? newRoom;
+    private int newSeats = 12;
+    private string? justChanged;
+    private IDictionary<string, string[]>? problems;
+    private IDictionary<string, string[]>? addTeacherProblems;
+    private IDictionary<string, string[]>? addRoomProblems;
+    private IReadOnlyList<ComingClassRef> blocking = [];
+    private string? message;
+    private bool messageOk;
+    private bool busy;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        await using var scope = Scopes.CreateAsyncScope();
+        var svc = scope.ServiceProvider.GetRequiredService<CatalogAdmin>();
+        teachers = [.. await svc.TeachersAsync(default)];
+        rooms = [.. await svc.RoomsAsync(default)];
+    }
+
+    private static string TKey(int id) => "t" + id;
+
+    private static string RKey(int id) => "r" + id;
+
+    private static string ClassLink(int id) => $"/classes/{id}";
+
+    private static string SignInText(string? userName) => userName is null ? "no sign-in" : $"signs in as {userName}";
+
+    private string? RowClass(bool active, string key) =>
+        string.Join(' ', new[] { active ? null : "retired", key == justChanged ? "just-added" : null }.Where(c => c is not null)) is { Length: > 0 } c ? c : null;
+
+    private static string ClassCount(int n) => n switch { 0 => "no coming classes", 1 => "1 coming class", _ => $"{n} coming classes" };
+
+    private static string Fmt(TimeOnly t) => t.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+
+    private static string LastText(DateOnly? last) =>
+        last is { } d ? $"last session {d.ToString("d MMM yyyy", System.Globalization.CultureInfo.InvariantCulture)}" : "no end date";
+
+    private void Say(bool ok, string text, IReadOnlyList<ComingClassRef>? classes = null) =>
+        (messageOk, message, blocking) = (ok, text, classes ?? []);
+
+    private void StartEdit(TeacherAdminView t) => (editing, editName, problems, message) = ("t" + t.Id, t.Name, null, null);
+
+    private void StartEdit(RoomAdminView r) => (editing, editName, editSeats, problems, message) = ("r" + r.Id, r.Name, r.Seats, null, null);
+
+    private void CancelEdit() => (editing, problems) = (null, null);
+
+    /// <summary>One change at a time: buttons are disabled while one runs, and every answer reloads the lists.</summary>
+    private async Task RunAsync(Func<CatalogAdmin, Task<CatalogOutcome>> change, Func<object, (string Text, string Key)> done, Action<IDictionary<string, string[]>> invalid)
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        message = null;
+        try
+        {
+            await using var scope = Scopes.CreateAsyncScope();
+            switch (await change(scope.ServiceProvider.GetRequiredService<CatalogAdmin>()))
+            {
+                case CatalogOutcome.Done d:
+                    var (text, key) = done(d.Item);
+                    Say(true, text);
+                    (editing, problems, justChanged) = (null, null, key);
+                    break;
+                case CatalogOutcome.Invalid i:
+                    invalid(i.Problems);
+                    break;
+                case CatalogOutcome.Duplicate d:
+                    Say(false, d.Detail);
+                    break;
+                case CatalogOutcome.StillScheduled s:
+                    Say(false, s.Detail, s.Classes);
+                    break;
+                case CatalogOutcome.NotFound:
+                    Say(false, "That was removed meanwhile; the list is reloaded.");
+                    break;
+            }
+
+            await LoadAsync();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private Task RenameTeacherAsync(int id) =>
+        RunAsync(svc => svc.RenameTeacherAsync(id, editName, default), d => ($"Renamed to {((NamedRef)d).Name}.", TKey(id)), p => problems = p);
+
+    private Task SetTeacherAsync(TeacherAdminView t, bool active) =>
+        RunAsync(svc => svc.SetTeacherActiveAsync(t.Id, active, default),
+            _ => (TeacherDone(t, active), TKey(t.Id)),
+            p => Say(false, string.Join(" ", p.Values.SelectMany(v => v))));
+
+    private static string TeacherDone(TeacherAdminView t, bool active) => (active, t.AccountUserName) switch
+    {
+        (true, null) => $"{t.Name} is back and can be given classes again.",
+        (true, { } u) => $"{t.Name} is back; {u} can sign in again.",
+        (false, null) => $"{t.Name} is retired and no longer offered for classes.",
+        (false, { } u) => $"{t.Name} is retired and no longer offered for classes; {u} can no longer sign in.",
+    };
+
+    private Task SaveRoomAsync(int id) =>
+        RunAsync(svc => svc.UpdateRoomAsync(id, new RoomEditInput(editName, editSeats), default),
+            d => ($"Saved {((RoomRef)d).Name} ({((RoomRef)d).Seats} seats).", RKey(id)), p => problems = p);
+
+    private Task SetRoomAsync(RoomAdminView r, bool active) =>
+        RunAsync(svc => svc.SetRoomActiveAsync(r.Id, active, default),
+            _ => (active ? $"{r.Name} is back in the class form." : $"{r.Name} is retired and no longer offered for classes.", RKey(r.Id)),
+            p => Say(false, string.Join(" ", p.Values.SelectMany(v => v))));
+
+    private Task AddTeacherAsync()
+    {
+        addTeacherProblems = null;
+        return RunAsync(svc => svc.AddTeacherAsync(newTeacher, default), d =>
+        {
+            var t = (NamedRef)d;
+            newTeacher = null;
+            return ($"Added {t.Name}.", TKey(t.Id));
+        }, p => addTeacherProblems = p);
+    }
+
+    private Task AddRoomAsync()
+    {
+        addRoomProblems = null;
+        return RunAsync(svc => svc.AddRoomAsync(new RoomEditInput(newRoom, newSeats), default), d =>
+        {
+            var r = (RoomRef)d;
+            newRoom = null;
+            return ($"Added {r.Name} ({r.Seats} seats).", RKey(r.Id));
+        }, p => addRoomProblems = p);
+    }
+}
