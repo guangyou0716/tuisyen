@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Attendance.Coming" xml:space="preserve">
+    <value>{0} (akan datang)</value>
+  </data>
+  <data name="Attendance.Heading" xml:space="preserve">
+    <value>Kehadiran: {0}</value>
+  </data>
+  <data name="Attendance.Today" xml:space="preserve">
+    <value>{0} (hari ini)</value>
+  </data>
+  <data name="Banner.Body" xml:space="preserve">
+    <value>Tiada pelayan sebenar: semuanya berjalan dalam pelayar ini dan data rekaan kekal pada peranti ini (localStorage). Log masuk di sini sekadar tunjuk cara, bukan untuk keselamatan.</value>
+  </data>
+  <data name="Banner.Lead" xml:space="preserve">
+    <value>Demo dalam pelayar sahaja.</value>
+  </data>
+  <data name="Banner.Reset" xml:space="preserve">
+    <value>Set semula demo</value>
+  </data>
+  <data name="Banner.ResetDone" xml:space="preserve">
+    <value>Demo telah diset semula: pusat rekaan kembali ke keadaan asal.</value>
+  </data>
+  <data name="Credit.Void" xml:space="preserve">
+    <value>Kredit dibatalkan (ketidakhadiran dibetulkan)</value>
+  </data>
+  <data name="Credits.Intro" xml:space="preserve">
+    <value>Setiap ketidakhadiran memberi satu kredit yang sah selama {0} hari. Tempahkannya ke dalam sesi subjek dan tahap yang sama yang masih ada tempat kosong.</value>
+  </data>
+  <data name="Credits.Missed" xml:space="preserve">
+    <value>Tidak hadir {0} pada {1}</value>
+  </data>
+  <data name="Credits.None" xml:space="preserve">
+    <value>Tiada kredit terbuka atau yang ditempah. Tandakan pelajar tidak hadir pada senarai kehadiran untuk mendapat satu.</value>
+  </data>
+  <data name="Credits.Title" xml:space="preserve">
+    <value>Kredit kelas ganti</value>
+  </data>
+  <data name="FrontDesk.Body" xml:space="preserve">
+    <value>Halaman ini untuk akaun kaunter hadapan (pentadbir). Guru boleh membuka {0} dan mengambil kehadiran untuk kelas sendiri.</value>
+  </data>
+  <data name="FrontDesk.Title" xml:space="preserve">
+    <value>Untuk kaunter hadapan sahaja</value>
+  </data>
+  <data name="Layout.Skip" xml:space="preserve">
+    <value>Langkau ke kandungan</value>
+  </data>
+  <data name="Login.Accounts" xml:space="preserve">
+    <value>Akaun demo (awam, untuk demo sahaja): kaunter hadapan {0}, guru {1} dan {2}. Kata laluan untuk semua (termasuk log masuk yang anda tambah di halaman Kakitangan): {3}.</value>
+  </data>
+  <data name="Login.PasswordStays" xml:space="preserve">
+    <value>Kata laluan ditukar: log masuk semula. (Dalam demo ini kata laluan kekal {0}.)</value>
+  </data>
+  <data name="Login.Wrong" xml:space="preserve">
+    <value>Nama pengguna atau kata laluan salah.</value>
+  </data>
+  <data name="MakeUp.PickCredit" xml:space="preserve">
+    <value>Pilih kredit dan sesi.</value>
+  </data>
+  <data name="Nav.MakeUps" xml:space="preserve">
+    <value>Kelas ganti</value>
+  </data>
+  <data name="NotFound.Body" xml:space="preserve">
+    <value>Tiada apa-apa di alamat ini.</value>
+  </data>
+  <data name="NotFound.Title" xml:space="preserve">
+    <value>Halaman tidak dijumpai</value>
+  </data>
+  <data name="NotYours.Body" xml:space="preserve">
+    <value>Kelas ini tidak wujud, atau ia milik guru lain.</value>
+  </data>
+  <data name="NotYours.Title" xml:space="preserve">
+    <value>Bukan kelas anda</value>
+  </data>
+  <data name="Roster.AddToWaiting" xml:space="preserve">
+    <value>Tambah ke senarai menunggu</value>
+  </data>
+  <data name="Roster.DoneJoined" xml:space="preserve">
+    <value>{0} telah menyertai senarai menunggu.</value>
+  </data>
+  <data name="Roster.EnrolHint.Queue" xml:space="preserve">
+    <value>Kelas sudah penuh atau ada yang sedang menunggu, jadi pelajar diletakkan di hujung senarai menunggu.</value>
+  </data>
+  <data name="Student.PickOrNewGuardian" xml:space="preserve">
+    <value>Pilih penjaga, atau taip nama penjaga baharu sepanjang 1 hingga {0} aksara.</value>
+  </data>
+  <data name="Students.AddedEnrolNext" xml:space="preserve">
+    <value>{0} telah ditambah. Daftarkannya melalui senarai kelas.</value>
+  </data>
+  <data name="Students.Classes" xml:space="preserve">
+    <value>Kelas</value>
+  </data>
+  <data name="Students.Heading" xml:space="preserve">
+    <value>Pelajar &amp; penjaga</value>
+  </data>
+  <data name="Students.MadeUpOnly" xml:space="preserve">
+    <value>Gunakan nama rekaan sahaja: demo ini menyimpan apa yang anda taip dalam pelayar ini.</value>
+  </data>
+  <data name="Students.PlaceOffered" xml:space="preserve">
+    <value> (ditawarkan)</value>
+  </data>
+  <data name="Students.PlaceWaiting" xml:space="preserve">
+    <value> (menunggu)</value>
+  </data>
+  <data name="Students.SearchLabel" xml:space="preserve">
+    <value>Cari nama atau penjaga</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>{0} · demo tuisyen</value>
+  </data>
+</root>

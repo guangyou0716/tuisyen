@@ -2,42 +2,48 @@
 @implements IDisposable
 @inject DemoCentre Centre
 @inject NavigationManager Nav
+@inject IJSRuntime Js
 
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main">@D["Layout.Skip"]</a>
 <div class="demobanner" role="note">
-    <span><strong>Browser-only demo.</strong> There is no real server: everything runs in this browser and the
-        made-up data stays on this device (localStorage). Sign-in here is for show, not security.</span>
-    <button type="button" class="btn ghost small" @onclick="ResetDemo">Reset demo</button>
+    <span><strong>@D["Banner.Lead"]</strong> @D["Banner.Body"]</span>
+    <button type="button" class="btn ghost small" @onclick="ResetDemo">@D["Banner.Reset"]</button>
 </div>
 @if (resetDone)
 {
-    <p class="notice ok resetnote" role="status">Demo reset: the made-up centre is back to its starting state.</p>
+    <p class="notice ok resetnote" role="status">@D["Banner.ResetDone"]</p>
 }
 
 <header class="topbar">
     <a class="brand" href="/">tuisyen</a>
-    @if (Centre.User is { } user)
+    @if (Centre.User is not null)
     {
-        <nav>
-            <NavLink href="/" Match="NavLinkMatch.All">@(Centre.IsAdmin ? "Timetable" : "My timetable")</NavLink>
+        <nav aria-label="@L["Nav.Main"]">
+            <NavLink href="/" Match="NavLinkMatch.All">@(Centre.IsAdmin ? L["Nav.Timetable"] : L["Nav.MyTimetable"])</NavLink>
             @if (Centre.IsAdmin)
             {
-                <NavLink href="/classes/new">New class</NavLink>
-                <NavLink href="/students">Students</NavLink>
-                <NavLink href="/credits">Make-ups</NavLink>
-                <NavLink href="/manage">Teachers &amp; rooms</NavLink>
-                <NavLink href="/staff">Staff</NavLink>
+                <NavLink href="/classes/new">@L["Nav.NewClass"]</NavLink>
+                <NavLink href="/students">@L["Nav.Students"]</NavLink>
+                <NavLink href="/credits">@D["Nav.MakeUps"]</NavLink>
+                <NavLink href="/manage">@L["Nav.TeachersRooms"]</NavLink>
+                <NavLink href="/staff">@L["Nav.Staff"]</NavLink>
             }
         </nav>
-        <span class="demo-note">Demo centre &middot; synthetic data</span>
+    }
+    <span class="demo-note">@L["Layout.DemoNote"]</span>
+    <div class="langs" role="group" aria-label="@L["Layout.Language"]">
+        @foreach (var lang in DemoCultures.All)
+        {
+            <button type="button" lang="@lang.Code" title="@lang.Name" class="@(lang.Code == current ? "lang active" : "lang")"
+                    aria-current="@(lang.Code == current ? "true" : null)" @onclick="() => Choose(lang.Code)">@lang.Short</button>
+        }
+    </div>
+    @if (Centre.User is { } user)
+    {
         <span class="signout">
             <span class="who">@user.DisplayName</span>
-            <button type="button" class="btn ghost small" @onclick="SignOut">Sign out</button>
+            <button type="button" class="btn ghost small" @onclick="SignOut">@L["Layout.SignOut"]</button>
         </span>
-    }
-    else
-    {
-        <span class="demo-note">Demo centre &middot; synthetic data</span>
     }
 </header>
 
@@ -46,7 +52,23 @@
 </main>
 
 @code {
+    private readonly string current = DemoCultures.Current();
     private bool resetDone;
+
+    /// <summary>
+    /// Stores a known language only, then reloads this page in it (the culture and its resources are set at start-up).
+    /// The demo centre's saved data and the sign-in (sessionStorage) stay as they are.
+    /// </summary>
+    private void Choose(string code)
+    {
+        if (DemoCultures.Known(code) is not { } known || known == current)
+        {
+            return;
+        }
+
+        ((IJSInProcessRuntime)Js).InvokeVoid("localStorage.setItem", DemoCultures.StorageKey, known);
+        Nav.NavigateTo(Nav.Uri, forceLoad: true);
+    }
 
     protected override void OnInitialized()
     {

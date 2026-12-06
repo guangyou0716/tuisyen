@@ -89,7 +89,7 @@ try {
   await page.getByText('Alya (demo) joined the waiting list.').waitFor();
   await expect(page.getByRole('heading', { name: /Waiting list\s*4/ }).isVisible(), 'full class: new student joins the waiting list (4th)');
   await page.locator('li.offer', { hasText: 'Haziq (demo)' }).getByRole('button', { name: 'Accept' }).click();
-  await page.getByText('Haziq (demo) accepted the seat.').waitFor();
+  await page.getByText(/Haziq \(demo\) accepted the seat/).waitFor();
   log('offer accepted');
   await page.locator('li', { hasText: 'Aiman (demo)' }).getByRole('button', { name: 'Withdraw' }).click();
   await page.locator('li.offer', { hasText: 'Ivy (demo)' }).waitFor();
@@ -99,8 +99,8 @@ try {
   // Students and guardians.
   await page.getByRole('link', { name: 'Students', exact: true }).click();
   await heading('Students & guardians').waitFor();
-  await page.getByLabel('Name', { exact: true }).fill('Siti (demo)');
-  await page.getByLabel('School level').fill('Form 2');
+  await page.getByLabel('Student name').fill('Siti (demo)');
+  await page.getByLabel('School year').fill('Form 2');
   await page.getByLabel("New guardian's name").fill('Guardian 11 (demo)');
   await page.getByRole('button', { name: 'Add student' }).click();
   await page.getByText('Added Siti (demo).').waitFor();
@@ -116,7 +116,7 @@ try {
   await heading('Attendance: Form 4 Add Maths').waitFor();
   const alya = page.locator('li.markrow', { hasText: 'Alya (demo)' });
   await alya.getByRole('button', { name: 'Absent' }).click();
-  await alya.getByText(/Make-up credit open until/).waitFor();
+  await alya.getByText(/Make-up credit until/).waitFor();
   await expect(alya.getByRole('button', { name: 'Book make-up' }).count().then((n) => n === 0), 'teacher marks absent; credit earned; no booking for teachers');
   await shot('demo-teacher-attendance');
   await page.goto(`${base}/students`);
@@ -266,6 +266,158 @@ try {
     const offscreen = await phoneAdmin.evaluate(() => [...document.querySelectorAll('.topbar nav a')]
       .filter((a) => { const r = a.getBoundingClientRect(); return r.left < 0 || r.right > window.innerWidth; }).length);
     await expect(over <= 0 && offscreen === 0, `phone 390 px ${path}: no sideways scroll (overflow ${over} px), nav links on screen`);
+  }
+  // ---------- Languages: EN / BM / 中文 switcher (stored in localStorage, no server) ----------
+  // Each language: switch on the sign-in page, sign in, open every translated page at 1280 and 390 px. Checks: the
+  // page language, no English UI words left, no sideways scroll, header controls on screen, an action answered in
+  // that language, and the demo centre's saved data untouched by switching.
+  const english = /\b(Week of|This week|Previous|Next|seats?|classes|Waiting list|Enrolled|Offers|present|absent|late|not marked|Make-up|Search|Guardian|Add student|Timetable|Sign out|Reset demo|Browser-only|Staff sign-in|User name|Password|Attendance|Roster|credits?)\b/;
+  const langs = [
+    { code: 'ms', button: 'BM', signIn: 'Log masuk kakitangan', timetable: 'Jadual waktu', students: 'Pelajar & penjaga', credits: 'Kredit kelas ganti', present: 'Hadir', joined: /telah menyertai senarai menunggu/, wrong: 'Nama pengguna atau kata laluan salah.', day: 'Isn' },
+    { code: 'zh-Hans', button: '中文', signIn: '员工登录', timetable: '课表', students: '学生与监护人', credits: '补课额度', present: '出席', joined: /已加入候补名单/, wrong: '用户名或密码错误。', day: '周一' },
+  ];
+  const watch = (p, label) => {
+    p.on('console', (m) => { if (m.type() === 'error') problems.push(`${label} console: ${m.text()}`); });
+    p.on('pageerror', (e) => problems.push(`${label} pageerror: ${e.message}`));
+    p.on('response', (r) => { if (r.status() >= 400) problems.push(`${label} HTTP ${r.status()}: ${r.url()}`); });
+  };
+  const fits = async (p, what) => {
+    const over = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    const offscreen = await p.evaluate(() => [...document.querySelectorAll('.topbar a, .topbar button')]
+      .filter((a) => { const r = a.getBoundingClientRect(); return r.width > 0 && (r.left < 0 || r.right > window.innerWidth); }).length);
+    await expect(over <= 0 && offscreen === 0, `${what}: no sideways scroll (overflow ${over} px), header controls on screen`);
+  };
+  const noEnglish = async (p, what) => {
+    const text = (await p.locator('body').innerText()).replace(/\(demo\)|Teacher \w+|Guardian \d+|Room [A-Z]|Science Lab|Form \d[^\n·,]*/g, '');
+    const left = text.match(english);
+    await expect(!left, `${what}: no English UI words left${left ? ` (found "${left[0]}")` : ''}`);
+  };
+  for (const lang of langs) {
+    const ctx = await browser.newContext({ locale: 'en-US', viewport: { width: 1280, height: 900 } });
+    const p = await ctx.newPage();
+    watch(p, lang.code);
+    await p.goto(`${base}/login`);
+    await p.getByRole('heading', { level: 1, name: 'Staff sign-in' }).waitFor({ timeout: 60000 });
+    const before = await p.evaluate(() => localStorage.getItem('tuisyen-demo-v1'));
+    await p.getByRole('button', { name: lang.button, exact: true }).click();
+    await p.getByRole('heading', { level: 1, name: lang.signIn }).waitFor();
+    await expect(p.evaluate(() => [document.documentElement.lang, localStorage.getItem('tuisyen-demo-lang')]).then(([a, b]) => a === lang.code && b === lang.code), `${lang.code}: switcher stores the choice, <html lang> follows`);
+    await expect(p.evaluate(() => localStorage.getItem('tuisyen-demo-v1')).then((after) => after === before && before !== null), `${lang.code}: switching keeps the demo centre's saved data`);
+    await expect(p.getByRole('button', { name: lang.button, exact: true }).getAttribute('aria-current').then((v) => v === 'true'), `${lang.code}: active language marked`);
+    await noEnglish(p, `${lang.code} sign-in`);
+    await p.locator('input[name=username]').fill('admin');
+    await p.locator('input[name=password]').fill('wrong-password');
+    await p.locator('form button[type=submit]').click();
+    await p.getByText(lang.wrong).waitFor();
+    await p.locator('input[name=password]').fill(password);
+    await p.locator('form button[type=submit]').click();
+    await p.getByRole('heading', { level: 1, name: lang.timetable }).waitFor();
+    await p.goto(`${base}/?day=Monday`);
+    await p.locator('.daytabs .dname', { hasText: lang.day }).first().waitFor();
+    await noEnglish(p, `${lang.code} timetable`);
+    const classLink = await p.locator('a.block', { hasText: 'Form 4 Add Maths' }).first().getAttribute('href');
+    const pages = [
+      ['/students', lang.students],
+      ['/credits', lang.credits],
+      ['/?day=Monday', lang.timetable],
+      ['/classes/9999/roster', null],
+      [`${classLink}/roster`, null],
+      [`${classLink}/attendance`, null],
+    ];
+    for (const [path, title] of pages) {
+      await p.goto(`${base}${path}`);
+      await (title ? p.getByRole('heading', { level: 1, name: title }) : p.locator('h1')).first().waitFor();
+      await p.locator('main').waitFor();
+      await noEnglish(p, `${lang.code} ${path}`);
+      await fits(p, `${lang.code} ${path} 1280 px`);
+    }
+
+    // The longer BM / 中文 header (6 links + switcher + sign-out) at tablet and small laptop widths.
+    for (const w of [1024, 768]) {
+      await p.setViewportSize({ width: w, height: 900 });
+      await p.goto(`${base}/?day=Monday`);
+      await p.locator('.daytabs').waitFor();
+      await fits(p, `${lang.code} timetable ${w} px`);
+    }
+    await p.setViewportSize({ width: 1280, height: 900 });
+
+    // Actions answer in this language: a full class's waiting list, an absence that earns a credit.
+    await p.goto(`${base}/?day=Thursday`);
+    const full = await p.locator('a.block', { hasText: 'Form 1 Bahasa Melayu' }).getAttribute('href');
+    await p.goto(`${base}${full}/roster`);
+    const pick = p.locator('aside select');
+    const option = (await pick.locator('option').nth(1).getAttribute('value'));
+    await pick.selectOption(option);
+    await p.locator('aside button[type=submit]').click();
+    await p.getByText(lang.joined).waitFor();
+    log(`${lang.code}: joining a full class answered in this language`);
+    await p.goto(`${base}${classLink}/attendance`);
+    const row = p.locator('li.markrow').first();
+    await row.locator('button.markbtn.absent').click();
+    await row.locator('.creditline').waitFor();
+    await noEnglish(p, `${lang.code} attendance after marking absent`);
+    await p.locator('.creditline button').first().click();
+    await p.locator('.choices').waitFor();
+    await noEnglish(p, `${lang.code} make-up choices`);
+    await p.goto(`${base}/not-found`);
+    await noEnglish(p, `${lang.code} not-found page`);
+
+    // Phone width in this language, signed in as a teacher too.
+    const phone8 = await ctx.newPage(); // a new tab: same stored language, signs in again (sessionStorage)
+    await phone8.setViewportSize({ width: 390, height: 844 });
+    watch(phone8, `${lang.code} phone`);
+    await phone8.goto(`${base}/login`);
+    await phone8.getByRole('heading', { level: 1, name: lang.signIn }).waitFor({ timeout: 60000 });
+    await fits(phone8, `${lang.code} sign-in 390 px`);
+    await phone8.locator('input[name=username]').fill('admin');
+    await phone8.locator('input[name=password]').fill(password);
+    await phone8.locator('form button[type=submit]').click();
+    await phone8.locator('.daytabs').waitFor();
+    for (const [path] of pages) {
+      await phone8.goto(`${base}${path}`);
+      await phone8.locator('h1').first().waitFor({ timeout: 60000 });
+      await fits(phone8, `${lang.code} ${path} 390 px`);
+    }
+    await phone8.locator('.signout button').click();
+    await phone8.locator('input[name=username]').fill('aina');
+    await phone8.locator('input[name=password]').fill(password);
+    await phone8.locator('form button[type=submit]').click();
+    await phone8.locator('.daytabs').waitFor();
+    await noEnglish(phone8, `${lang.code} teacher timetable`);
+    await fits(phone8, `${lang.code} teacher timetable 390 px`);
+    await phone8.goto(`${base}/students`);
+    await phone8.locator('h1').waitFor();
+    await noEnglish(phone8, `${lang.code} teacher kept out of students`);
+    await ctx.close();
+  }
+
+  // Browser language when nothing is stored: zh-CN / zh-MY -> 中文, ms-MY -> BM, zh-TW -> English; a stored choice wins.
+  for (const [locale, h1] of [['zh-CN', '员工登录'], ['zh-MY', '员工登录'], ['ms-MY', 'Log masuk kakitangan'], ['zh-TW', 'Staff sign-in'], ['fr-FR', 'Staff sign-in']]) {
+    const ctx = await browser.newContext({ locale });
+    const p = await ctx.newPage();
+    watch(p, locale);
+    await p.goto(`${base}/login`);
+    await p.getByRole('heading', { level: 1, name: h1 }).waitFor({ timeout: 60000 });
+    if (locale === 'zh-CN') {
+      await p.getByRole('button', { name: 'EN', exact: true }).click();
+      await p.getByRole('heading', { level: 1, name: 'Staff sign-in' }).waitFor();
+      await p.reload();
+      await p.getByRole('heading', { level: 1, name: 'Staff sign-in' }).waitFor({ timeout: 60000 });
+    }
+    log(`browser ${locale}: starts in the right language${locale === 'zh-CN' ? '; stored EN wins after reload' : ''}`);
+    await ctx.close();
+  }
+
+  // A tampered stored value is ignored (English), and the switcher stays usable.
+  {
+    const ctx = await browser.newContext({ locale: 'en-US' });
+    await ctx.addInitScript(() => { if (!sessionStorage.getItem('t')) { sessionStorage.setItem('t', '1'); localStorage.setItem('tuisyen-demo-lang', '<img src=x>'); } });
+    const p = await ctx.newPage();
+    watch(p, 'tampered');
+    await p.goto(`${base}/login`);
+    await p.getByRole('heading', { level: 1, name: 'Staff sign-in' }).waitFor({ timeout: 60000 });
+    await expect(p.evaluate(() => document.documentElement.lang).then((l) => l === 'en'), 'unknown stored language ignored (English)');
+    await ctx.close();
   }
 } catch (e) {
   problems.push(String(e.message ?? e));

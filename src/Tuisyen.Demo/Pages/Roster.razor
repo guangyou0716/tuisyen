@@ -1,15 +1,15 @@
 @page "/classes/{Id:int}/roster"
 @inherits SignedIn
 
-<PageTitle>Roster &middot; tuisyen demo</PageTitle>
+<PageTitle>@D["Title", L["Roster.PageTitle", Centre.Class(Id) is { } c && Centre.MaySee(c) ? c.Name : L["Roster.Class"]]]</PageTitle>
 
 @if (Allowed)
 {
     var roster = Centre.Roster(Id);
     if (roster is null)
     {
-        <h1>Not your class</h1>
-        <p class="sub">This class does not exist, or it is another teacher's. <a href="/">Back to the timetable</a>.</p>
+        <h1>@D["NotYours.Title"]</h1>
+        <p class="sub">@D["NotYours.Body"] <a href="/">@L["Roster.BackToTimetable"]</a></p>
     }
     else
     {
@@ -17,15 +17,15 @@
         <div class="toolbar">
             <div>
                 <h1>@cls.Name</h1>
-                <p class="sub">@cls.Day @Fmt.T(cls.Start)&ndash;@Fmt.T(cls.End) &middot; @Centre.TeacherName(cls.TeacherId) &middot; @Centre.RoomName(cls.RoomId)</p>
+                <p class="sub">@CentreFormat.Weekday(cls.Day) @Fmt.T(cls.Start)&ndash;@Fmt.T(cls.End) &middot; @Centre.TeacherName(cls.TeacherId) &middot; @Centre.RoomName(cls.RoomId)</p>
             </div>
             <div class="weeknav">
-                <a class="btn ghost" href="@($"/classes/{cls.Id}/attendance")">Attendance</a>
+                <a class="btn ghost" href="@($"/classes/{cls.Id}/attendance")">@L["Roster.AttendanceLink"]</a>
                 @if (Centre.IsAdmin)
                 {
-                    <a class="btn ghost" href="@($"/classes/{cls.Id}")">Edit class</a>
+                    <a class="btn ghost" href="@($"/classes/{cls.Id}")">@L["ClassForm.EditTitle"]</a>
                 }
-                <a class="btn ghost" href="/">&larr; Timetable</a>
+                <a class="btn ghost" href="/">@L["Roster.TimetableLink"]</a>
             </div>
         </div>
 
@@ -34,7 +34,7 @@
             <p class="@(messageOk ? "notice ok" : "notice bad")" role="status">@message</p>
         }
 
-        <section class="card seats" aria-label="Seats">
+        <section class="card seats" aria-label="@L["Roster.Seats"]">
             <div class="seatbar" aria-hidden="true">
                 @for (var i = 0; i < cls.Capacity; i++)
                 {
@@ -42,34 +42,35 @@
                     <span class="@kind"></span>
                 }
             </div>
-            <p class="seatsum"><strong>@roster.Enrolled.Count</strong> enrolled, <strong>@roster.Offered.Count</strong> on offer,
-                <strong>@roster.SeatsFree</strong> free of @cls.Capacity seats
-                @if (roster.GuestSeats > 0)
-                {
-                    <span>&middot; @roster.GuestSeats kept for booked make-up guests</span>
-                }
-                &middot; <strong>@roster.Waiting.Count</strong> waiting</p>
+            <p class="seatsum">@CentreFormat.Markup(L["Roster.SumEnrolled"], Num(roster.Enrolled.Count))
+                &middot; @CentreFormat.Markup(roster.Offered.Count == 1 ? L["Roster.SumOffered.One"] : L["Roster.SumOffered.Many"], Num(roster.Offered.Count))
+                &middot; @CentreFormat.Markup(L["Roster.SumFree"], Num(roster.SeatsFree), cls.Capacity)
+                &middot; @CentreFormat.Markup(L["Roster.SumWaiting"], Num(roster.Waiting.Count))</p>
+            @if (roster.GuestSeats > 0)
+            {
+                <p class="sub small guestnote">@(roster.GuestSeats == 1 ? L["Roster.GuestSeats.One"] : L["Roster.GuestSeats.Many", roster.GuestSeats])</p>
+            }
         </section>
 
         <div class="rosterlayout">
             <div class="rostercols">
                 <section class="card">
-                    <h2>Offers <span class="countpill">@roster.Offered.Count</span></h2>
+                    <h2>@L["Roster.Offers"] <span class="countpill">@roster.Offered.Count</span></h2>
                     @if (roster.Offered.Count == 0)
                     {
-                        <p class="hint">No open offers. When a seat frees up, the first student waiting gets a @DemoCentre.OfferHours-hour offer.</p>
+                        <p class="hint">@L["Roster.NoOffers", DemoCentre.OfferHours]</p>
                     }
                     <ul class="people">
                         @foreach (var p in roster.Offered)
                         {
                             <li class="offer">
                                 <span class="who"><strong>@p.Student.Name</strong><span class="meta">@p.Student.SchoolLevel &middot; @p.Guardian</span>
-                                    <span class="deadline">Offer open until @Clock.Local(p.Place.OfferExpiresAt!.Value)</span></span>
+                                    <span class="deadline">@L["Roster.AnswerBy", Fmt.Moment(p.Place.OfferExpiresAt!.Value), Left(p.Place.OfferExpiresAt!.Value)]</span></span>
                                 @if (Centre.IsAdmin)
                                 {
                                     <span class="rowactions">
-                                        <button type="button" class="btn primary small" @onclick="() => Accept(p)">Accept</button>
-                                        <button type="button" class="btn ghost small" @onclick="() => Decline(p)">Decline</button>
+                                        <button type="button" class="btn primary small" @onclick="() => Accept(p)">@L["Roster.Accept"]</button>
+                                        <button type="button" class="btn ghost small" @onclick="() => Decline(p)">@L["Roster.Decline"]</button>
                                     </span>
                                 }
                             </li>
@@ -77,27 +78,27 @@
                     </ul>
                 </section>
                 <section class="card">
-                    <h2>Waiting list <span class="countpill">@roster.Waiting.Count</span></h2>
+                    <h2>@L["Roster.Waiting"] <span class="countpill">@roster.Waiting.Count</span></h2>
                     @if (roster.Waiting.Count == 0)
                     {
-                        <p class="hint">Nobody is waiting.</p>
+                        <p class="hint">@L["Roster.NobodyWaiting"]</p>
                     }
                     <ol class="people">
                         @foreach (var p in roster.Waiting)
                         {
                             <li>
-                                <span class="pos" aria-label="@($"Position {p.Position}")">@p.Position</span>
-                                <span class="who"><strong>@p.Student.Name</strong><span class="meta">@p.Student.SchoolLevel &middot; @p.Guardian &middot; joined @Clock.Local(p.Place.JoinedAt)</span></span>
+                                <span class="pos" aria-label="@L["Roster.Position", p.Position!]">@p.Position</span>
+                                <span class="who"><strong>@p.Student.Name</strong><span class="meta">@p.Student.SchoolLevel &middot; @p.Guardian &middot; @L["Roster.Joined", Fmt.Moment(p.Place.JoinedAt)]</span></span>
                                 @if (Centre.IsAdmin)
                                 {
-                                    <span class="rowactions"><button type="button" class="btn ghost small" @onclick="() => Withdraw(p, false)">Remove</button></span>
+                                    <span class="rowactions"><button type="button" class="btn ghost small" @onclick="() => Withdraw(p, false)">@L["Roster.Remove"]</button></span>
                                 }
                             </li>
                         }
                     </ol>
                 </section>
                 <section class="card">
-                    <h2>Enrolled <span class="countpill">@roster.Enrolled.Count</span></h2>
+                    <h2>@L["Roster.Enrolled"] <span class="countpill">@roster.Enrolled.Count</span></h2>
                     <ul class="people">
                         @foreach (var p in roster.Enrolled)
                         {
@@ -105,7 +106,7 @@
                                 <span class="who"><strong>@p.Student.Name</strong><span class="meta">@p.Student.SchoolLevel &middot; @p.Guardian</span></span>
                                 @if (Centre.IsAdmin)
                                 {
-                                    <span class="rowactions"><button type="button" class="btn ghost small" @onclick="() => Withdraw(p, true)">Withdraw</button></span>
+                                    <span class="rowactions"><button type="button" class="btn ghost small" @onclick="() => Withdraw(p, true)">@L["Roster.Withdraw"]</button></span>
                                 }
                             </li>
                         }
@@ -116,21 +117,21 @@
             {
                 var already = Centre.State.Enrolments.Where(e => e.ClassId == cls.Id && WaitingList.IsLive(e.Status)).Select(e => e.StudentId).ToHashSet();
                 <aside class="card enrolpanel">
-                    <h2>Enrol a student</h2>
+                    <h2>@L["Roster.EnrolHeading"]</h2>
                     <form class="form single" @onsubmit="() => Enrol(cls.Id)">
-                        <label>Student
+                        <label>@L["Roster.Student"]
                             <select @bind="studentId">
-                                <option value="0">Choose&hellip;</option>
+                                <option value="0">@L["ClassForm.Choose"]</option>
                                 @foreach (var s in Centre.State.Students.Where(s => !already.Contains(s.Id)).OrderBy(s => s.Name, StringComparer.Ordinal))
                                 {
-                                    <option value="@s.Id">@s.Name (@s.SchoolLevel)</option>
+                                    <option value="@s.Id">@L["Roster.StudentOption", s.Name, s.SchoolLevel]</option>
                                 }
                             </select>
                         </label>
-                        <button type="submit" class="btn primary" disabled="@(studentId == 0)">@(roster.SeatsFree > 0 && roster.Waiting.Count == 0 ? "Enrol" : "Add to waiting list")</button>
-                        <p class="hint">@(roster.SeatsFree > 0 && roster.Waiting.Count == 0 ? $"{roster.SeatsFree} seats free: the student gets a seat now." : "The class is full or has a queue, so the student joins the end of the waiting list.")</p>
+                        <button type="submit" class="btn primary" disabled="@(studentId == 0)">@(roster.SeatsFree > 0 && roster.Waiting.Count == 0 ? L["Roster.Enrol"] : D["Roster.AddToWaiting"])</button>
+                        <p class="hint">@(roster.SeatsFree > 0 && roster.Waiting.Count == 0 ? (roster.SeatsFree == 1 ? L["Roster.EnrolHint.One"] : L["Roster.EnrolHint.Many", roster.SeatsFree]) : D["Roster.EnrolHint.Queue"])</p>
                     </form>
-                    <p class="hint"><a href="/students">Add a new student and guardian</a></p>
+                    <p class="hint"><a href="/students">@L["Roster.StudentsLink"]</a></p>
                 </aside>
             }
         </div>
@@ -144,25 +145,36 @@
     private string? message;
     private bool messageOk;
 
+    private static MarkupString Num(int n) => CentreFormat.Strong(n.ToString(CultureInfo.CurrentCulture));
+
+    /// <summary>"12 h left" / "40 min left" / "due now" until an offer runs out (same as the server's roster).</summary>
+    private static string Left(DateTimeOffset expires)
+    {
+        var left = expires - Clock.Now;
+        return left <= TimeSpan.Zero ? L["Roster.DueNow"]
+            : left < TimeSpan.FromHours(1) ? L["Roster.MinutesLeft", Math.Max(1, (int)left.TotalMinutes)]
+            : L["Roster.HoursLeft", (int)left.TotalHours];
+    }
+
     private void Run(Outcome outcome, string done)
     {
         messageOk = outcome.Ok;
         message = outcome.Error ?? done;
     }
 
-    private void Accept(PlaceView p) => Run(Centre.Accept(p.Place.Id), $"{p.Student.Name} accepted the seat.");
+    private void Accept(PlaceView p) => Run(Centre.Accept(p.Place.Id), L["Roster.DoneAccepted", p.Student.Name]);
 
-    private void Decline(PlaceView p) => Run(Centre.Decline(p.Place.Id), $"{p.Student.Name} declined; the seat moves to the next in the queue.");
+    private void Decline(PlaceView p) => Run(Centre.Decline(p.Place.Id), L["Roster.DoneDeclined", p.Student.Name]);
 
     private void Withdraw(PlaceView p, bool hadSeat) =>
-        Run(Centre.Withdraw(p.Place.Id), hadSeat ? $"{p.Student.Name} withdrew; a freed seat is offered to the first student waiting." : $"{p.Student.Name} left the waiting list.");
+        Run(Centre.Withdraw(p.Place.Id), hadSeat ? L["Roster.DoneWithdrew", p.Student.Name] : L["Roster.DoneRemoved", p.Student.Name]);
 
     private void Enrol(int classId)
     {
         var name = Centre.Student(studentId)?.Name;
         var outcome = Centre.Enrol(classId, studentId);
         var place = Centre.State.Enrolments.LastOrDefault(e => e.ClassId == classId && e.StudentId == studentId);
-        Run(outcome, place?.Status == EnrolmentStatus.Enrolled ? $"{name} is enrolled." : $"{name} joined the waiting list.");
+        Run(outcome, place?.Status == EnrolmentStatus.Enrolled ? L["Roster.DoneEnrolled", name ?? ""] : D["Roster.DoneJoined", name ?? ""]);
         studentId = 0;
     }
 }

@@ -169,6 +169,4 @@ public static class Clock
 
     public static DateTimeOffset MidnightUtc(DateOnly day) =>
         new DateTimeOffset(day.ToDateTime(TimeOnly.MinValue), Offset).ToUniversalTime();
-
-    public static string Local(DateTimeOffset t) => t.ToOffset(Offset).ToString("ddd d MMM, HH:mm", CultureInfo.InvariantCulture);
 }

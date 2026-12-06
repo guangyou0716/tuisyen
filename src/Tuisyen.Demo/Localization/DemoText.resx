@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Attendance.Coming" xml:space="preserve">
+    <value>{0} (coming)</value>
+  </data>
+  <data name="Attendance.Heading" xml:space="preserve">
+    <value>Attendance: {0}</value>
+  </data>
+  <data name="Attendance.Today" xml:space="preserve">
+    <value>{0} (today)</value>
+  </data>
+  <data name="Banner.Body" xml:space="preserve">
+    <value>There is no real server: everything runs in this browser and the made-up data stays on this device (localStorage). Sign-in here is for show, not security.</value>
+  </data>
+  <data name="Banner.Lead" xml:space="preserve">
+    <value>Browser-only demo.</value>
+  </data>
+  <data name="Banner.Reset" xml:space="preserve">
+    <value>Reset demo</value>
+  </data>
+  <data name="Banner.ResetDone" xml:space="preserve">
+    <value>Demo reset: the made-up centre is back to its starting state.</value>
+  </data>
+  <data name="Credit.Void" xml:space="preserve">
+    <value>Credit cancelled (absence corrected)</value>
+  </data>
+  <data name="Credits.Intro" xml:space="preserve">
+    <value>An absence earns one credit, valid for {0} days. Book it into a session of the same subject and level that has a free seat.</value>
+  </data>
+  <data name="Credits.Missed" xml:space="preserve">
+    <value>Missed {0} on {1}</value>
+  </data>
+  <data name="Credits.None" xml:space="preserve">
+    <value>No open or booked credits. Mark a student absent on an attendance sheet to earn one.</value>
+  </data>
+  <data name="Credits.Title" xml:space="preserve">
+    <value>Make-up credits</value>
+  </data>
+  <data name="FrontDesk.Body" xml:space="preserve">
+    <value>This page is for the front-desk (admin) account. Teachers can open {0} and take attendance for their own classes.</value>
+  </data>
+  <data name="FrontDesk.Title" xml:space="preserve">
+    <value>Front desk only</value>
+  </data>
+  <data name="Layout.Skip" xml:space="preserve">
+    <value>Skip to content</value>
+  </data>
+  <data name="Login.Accounts" xml:space="preserve">
+    <value>Demo accounts (public, demo only): front desk {0}, teachers {1} and {2}. Password for all (also for sign-ins you add on the Staff page): {3}.</value>
+  </data>
+  <data name="Login.PasswordStays" xml:space="preserve">
+    <value>Password changed: sign in again. (In the demo the password stays {0}.)</value>
+  </data>
+  <data name="Login.Wrong" xml:space="preserve">
+    <value>Wrong user name or password.</value>
+  </data>
+  <data name="MakeUp.PickCredit" xml:space="preserve">
+    <value>Pick a credit and a session.</value>
+  </data>
+  <data name="Nav.MakeUps" xml:space="preserve">
+    <value>Make-ups</value>
+  </data>
+  <data name="NotFound.Body" xml:space="preserve">
+    <value>There is nothing at this address.</value>
+  </data>
+  <data name="NotFound.Title" xml:space="preserve">
+    <value>Page not found</value>
+  </data>
+  <data name="NotYours.Body" xml:space="preserve">
+    <value>This class does not exist, or it is another teacher's.</value>
+  </data>
+  <data name="NotYours.Title" xml:space="preserve">
+    <value>Not your class</value>
+  </data>
+  <data name="Roster.AddToWaiting" xml:space="preserve">
+    <value>Add to waiting list</value>
+  </data>
+  <data name="Roster.DoneJoined" xml:space="preserve">
+    <value>{0} joined the waiting list.</value>
+  </data>
+  <data name="Roster.EnrolHint.Queue" xml:space="preserve">
+    <value>The class is full or has a queue, so the student joins the end of the waiting list.</value>
+  </data>
+  <data name="Student.PickOrNewGuardian" xml:space="preserve">
+    <value>Pick a guardian, or type a new guardian's name of 1 to {0} characters.</value>
+  </data>
+  <data name="Students.AddedEnrolNext" xml:space="preserve">
+    <value>Added {0}. Enrol them from a class roster.</value>
+  </data>
+  <data name="Students.Classes" xml:space="preserve">
+    <value>Classes</value>
+  </data>
+  <data name="Students.Heading" xml:space="preserve">
+    <value>Students &amp; guardians</value>
+  </data>
+  <data name="Students.MadeUpOnly" xml:space="preserve">
+    <value>Use made-up names only: this demo keeps what you type in this browser.</value>
+  </data>
+  <data name="Students.PlaceOffered" xml:space="preserve">
+    <value> (offered)</value>
+  </data>
+  <data name="Students.PlaceWaiting" xml:space="preserve">
+    <value> (waiting)</value>
+  </data>
+  <data name="Students.SearchLabel" xml:space="preserve">
+    <value>Search name or guardian</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>{0} · tuisyen demo</value>
+  </data>
+</root>

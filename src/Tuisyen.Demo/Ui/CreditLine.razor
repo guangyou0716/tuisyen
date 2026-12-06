@@ -6,26 +6,26 @@
         @switch (Credit.State)
         {
             case CreditState.Open:
-                <text>Make-up credit open until @Fmt.D(Credit.Credit.ExpiresOn, "d MMM")</text>
+                <text>@L["Attendance.CreditUntil", Fmt.DayDate(Credit.Credit.ExpiresOn)]</text>
                 break;
             case CreditState.Booked:
-                <text>Make-up booked: @Credit.Booking</text>
+                <text>@L["Attendance.CreditBooked", Credit.Booking ?? "", Fmt.DayDate(Credit.Credit.BookedOn ?? Credit.Credit.AbsentOn)]</text>
                 break;
             case CreditState.Void:
-                <text>Credit cancelled (absence corrected)</text>
+                <text>@D["Credit.Void"]</text>
                 break;
             default:
-                <text>Credit ran out on @Fmt.D(Credit.Credit.ExpiresOn, "d MMM")</text>
+                <text>@L["Attendance.CreditExpired", Fmt.DayDate(Credit.Credit.ExpiresOn)]</text>
                 break;
         }
     </span>
     @if (Centre.IsAdmin && Credit.State == CreditState.Open)
     {
-        <button type="button" class="btn ghost small" aria-expanded="@open" @onclick="() => open = !open">@(open ? "Close" : "Book make-up")</button>
+        <button type="button" class="btn ghost small" aria-expanded="@open" @onclick="() => open = !open">@(open ? L["Attendance.Close"] : L["Attendance.BookMakeUp"])</button>
     }
     @if (Centre.IsAdmin && Credit.State == CreditState.Booked)
     {
-        <button type="button" class="btn ghost small" @onclick="Cancel">Cancel make-up</button>
+        <button type="button" class="btn ghost small" @onclick="Cancel">@L["Attendance.CancelMakeUp"]</button>
     }
 </div>
 @if (error is not null)
@@ -35,19 +35,22 @@
 @if (open && Credit.State == CreditState.Open)
 {
     var options = Centre.Choices(Credit.Credit.Id);
-    <div class="choices">
-        <p class="sub">Same subject and level, a free seat, before the credit runs out:</p>
+    <div class="choices" role="region" aria-label="@L["Attendance.ChoicesFor", Credit.Student]">
         @if (options.Count == 0)
         {
-            <p class="hint">No session has a free seat before the credit runs out.</p>
+            <p class="hint">@L["Attendance.NoChoices", Fmt.DayDate(Credit.Credit.ExpiresOn)]</p>
+        }
+        else
+        {
+            <p class="sub">@L["Attendance.ChoicesUntil", Fmt.DayDate(Credit.Credit.ExpiresOn)]</p>
         }
         <ul class="optionlist">
             @foreach (var o in options)
             {
                 <li>
-                    <span><strong>@o.Class.Name</strong> &middot; @Fmt.D(o.Date, "ddd d MMM") @Fmt.T(o.Class.Start)&ndash;@Fmt.T(o.Class.End)
-                        <span class="hint">@o.Teacher &middot; @o.Room &middot; @o.SeatsFree free</span></span>
-                    <button type="button" class="btn primary small" @onclick="() => Book(o)">Book</button>
+                    <span><strong>@o.Class.Name</strong> &middot; @Fmt.DayDate(o.Date) @Fmt.T(o.Class.Start)&ndash;@Fmt.T(o.Class.End)
+                        <span class="hint">@o.Teacher &middot; @o.Room &middot; @L["Attendance.OptionFree", o.SeatsFree]</span></span>
+                    <button type="button" class="btn primary small" @onclick="() => Book(o)">@L["Attendance.Book"]</button>
                 </li>
             }
         </ul>

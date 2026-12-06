@@ -15,15 +15,16 @@
 <body>
     <div id="app">
         <div class="booting" role="status">
-            <p><strong>tuisyen</strong> browser-only demo</p>
-            <p class="sub">Loading the demo centre&hellip; (about 3 MB, first visit only)</p>
+            <p><strong>tuisyen</strong> <span class="what">browser-only demo</span></p>
+            <p class="sub">Loading the demo centre&hellip; (about 3.3 MB, first visit only)</p>
         </div>
     </div>
     <div id="blazor-error-ui" role="alert">
-        Something went wrong in the demo. <a href="." class="reload">Reload</a>
+        <span class="what">Something went wrong in the demo.</span> <a href="." class="reload">Reload</a>
         <button type="button" class="dismiss" aria-label="Dismiss">&times;</button>
     </div>
     <noscript>This demo runs entirely in your browser and needs JavaScript and WebAssembly.</noscript>
+    <script src="js/lang.js"></script>
     <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
 </body>
 </html>

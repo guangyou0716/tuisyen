@@ -11,7 +11,8 @@ All data in this repo is synthetic (made-up "Teacher Aina (demo)" style names, n
 > form that checks for clashes as you type, students / guardians, enrolment with a waiting list and
 > timed seat offers, attendance with make-up credits, staff sign-in with admin / teacher roles,
 > teacher screens for their own classes, admin screens for teachers, rooms and staff accounts; plus a
-> browser-only demo; the staff UI in English, Bahasa Melayu and 简体中文. Next: the demo in BM / 中文.
+> browser-only demo; the staff UI in English, Bahasa Melayu and 简体中文, and the demo's front-desk
+> screens too (I20-8c-1). Next: the demo's admin screens in BM / 中文.
 > See [Roadmap](#roadmap).
 
 ## Try it: browser-only demo
@@ -34,7 +35,8 @@ thrown away: every demo account, new ones too, signs in with `demo-tuisyen`. Thi
 back up the clash rule, row locks that keep the last seat and each make-up credit race-safe, hashed
 passwords with lockout, antiforgery, and the background sweep that expires offers (the demo settles
 offers whenever a roster or sheet is opened). It is static files on Cloudflare (Worker
-`tuisyen-demo`, assets only, free plan); first load is about 3 MB. The admin screens (*Teachers &
+`tuisyen-demo`, assets only, free plan); first load is about 3.3 MB (about 3 MB before the demo learned
+BM / 中文; most of the difference is the ICU culture data). The admin screens (*Teachers &
 rooms*, *Staff*) were added to the demo source in increment 7c; the live copy shows them from its next
 deploy.
 
@@ -106,7 +108,15 @@ a plain `zh` → 简体中文; Traditional-only and everything else → English)
   "not for this account" pages (I20-8a); the class form with its live clash check and the class
   rule messages (opening hours, 5-minute marks, "would never meet", seats, double-booking) (I20-8b-1);
   the roster, students and attendance screens (front desk and teacher) with their enrolment,
-  attendance and make-up messages (I20-8b-2). Still English for now: the browser-only demo (I20-8c).
+  attendance and make-up messages (I20-8b-2).
+- Browser-only demo (I20-8c-1): the same **EN / BM / 中文** header buttons, kept in `localStorage`
+  (`tuisyen-demo-lang`, beside the demo centre's own data, which switching never resets); without a
+  choice the browser's languages decide with the same mapping as the server. The demo reuses the
+  server's `Text.resx` (linked, one way) plus a small `DemoText.resx` for demo-only words, and loads
+  the full ICU data so day and month names work in any of the three whatever the browser's locale.
+  Translated: banner, header, sign-in, timetable, students, make-up credits, roster, attendance and
+  their messages. Still English in the demo: the class form, teachers & rooms and staff screens
+  (I20-8c-2).
 - API problem `title`s stay short English codes for API clients; the `detail` and field messages are
   translated. The pages show only the translated detail.
 
