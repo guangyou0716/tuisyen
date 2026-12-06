@@ -2,50 +2,49 @@
 @attribute [Authorize(Policy = StaffClaims.AdminPolicy)]
 @page "/classes/{Id:int}"
 @rendermode InteractiveServer
-@using System.Globalization
 @inject IServiceScopeFactory Scopes
 @inject NavigationManager Nav
 @inject TimeProvider Clock
 
-<PageTitle>@(Id is null ? "New class" : "Edit class") &middot; tuisyen</PageTitle>
+<PageTitle>@L["Common.TitleSuffix", Heading]</PageTitle>
 
 <div class="toolbar">
     <div>
-        <h1>@(Id is null ? "New class" : "Edit class")</h1>
-        <p class="sub">The check on the right updates as you fill in the form. Nothing is saved until you press Save.</p>
+        <h1>@Heading</h1>
+        <p class="sub">@L["ClassForm.Intro"]</p>
     </div>
     <div class="weeknav">
         @if (Id is { } rosterId && !notFound)
         {
-            <a class="btn ghost" href="@($"/classes/{rosterId}/roster")">Roster &amp; waiting list</a>
+            <a class="btn ghost" href="@($"/classes/{rosterId}/roster")">@L["ClassForm.RosterLink"]</a>
         }
-        <a class="btn ghost" href="@BackLink">&larr; Back to timetable</a>
+        <a class="btn ghost" href="@BackLink">@L["ClassForm.Back"]</a>
     </div>
 </div>
 
 @if (notFound)
 {
-    <p class="notice bad" role="alert">This class does not exist (any more).</p>
+    <p class="notice bad" role="alert">@L["ClassForm.NotFound"]</p>
 }
 else if (lists is null)
 {
-    <p class="sub">Loading&hellip;</p>
+    <p class="sub">@L["Common.Loading"]</p>
 }
 else
 {
     <div class="formlayout">
         <form class="card form" @onsubmit="SaveAsync" @onsubmit:preventDefault>
-            <label class="wide">Class name
-                <input @bind="m.Name" @bind:after="CheckAsync" maxlength="@ClassService.NameMax" placeholder="Form 4 Add Maths" />
+            <label class="wide">@L["ClassForm.Name"]
+                <input @bind="m.Name" @bind:after="CheckAsync" maxlength="@ClassService.NameMax" placeholder="@L["ClassForm.NameExample"]" />
                 <Problems For="name" Of="check" />
             </label>
-            <label>Level
-                <input @bind="m.Level" @bind:after="CheckAsync" maxlength="@ClassService.LevelMax" placeholder="Form 4" />
+            <label>@L["ClassForm.Level"]
+                <input @bind="m.Level" @bind:after="CheckAsync" maxlength="@ClassService.LevelMax" placeholder="@L["ClassForm.LevelExample"]" />
                 <Problems For="level" Of="check" />
             </label>
-            <label>Subject
+            <label>@L["ClassForm.Subject"]
                 <select @bind="m.SubjectId" @bind:after="CheckAsync">
-                    <option value="0">Choose&hellip;</option>
+                    <option value="0">@L["ClassForm.Choose"]</option>
                     @foreach (var s in lists.Subjects)
                     {
                         <option value="@s.Id">@s.Name</option>
@@ -53,9 +52,9 @@ else
                 </select>
                 <Problems For="subjectId" Of="check" />
             </label>
-            <label>Teacher
+            <label>@L["ClassForm.Teacher"]
                 <select @bind="m.TeacherId" @bind:after="CheckAsync">
-                    <option value="0">Choose&hellip;</option>
+                    <option value="0">@L["ClassForm.Choose"]</option>
                     @foreach (var t in lists.Teachers)
                     {
                         <option value="@t.Id">@t.Name</option>
@@ -63,42 +62,42 @@ else
                 </select>
                 <Problems For="teacherId" Of="check" />
             </label>
-            <label>Room
+            <label>@L["ClassForm.Room"]
                 <select @bind="m.RoomId" @bind:after="CheckAsync">
-                    <option value="0">Choose&hellip;</option>
+                    <option value="0">@L["ClassForm.Choose"]</option>
                     @foreach (var r in lists.Rooms)
                     {
-                        <option value="@r.Id">@r.Name (@r.Seats seats)</option>
+                        <option value="@r.Id">@L["ClassForm.RoomOption", r.Name, r.Seats]</option>
                     }
                 </select>
                 <Problems For="roomId" Of="check" />
             </label>
-            <label>Seats
+            <label>@L["ClassForm.Seats"]
                 <input type="number" min="1" @bind="m.Capacity" @bind:after="CheckAsync" />
                 <Problems For="capacity" Of="check" />
             </label>
-            <label>Day
+            <label>@L["ClassForm.Day"]
                 <select @bind="m.Day" @bind:after="CheckAsync">
                     @foreach (var d in Days)
                     {
-                        <option value="@d">@d</option>
+                        <option value="@d">@CentreFormat.Weekday(d)</option>
                     }
                 </select>
             </label>
             <div class="pair">
-                <label>Starts
+                <label>@L["ClassForm.Starts"]
                     <input type="time" step="300" @bind="m.Start" @bind:after="CheckAsync" />
                 </label>
-                <label>Ends
+                <label>@L["ClassForm.Ends"]
                     <input type="time" step="300" @bind="m.End" @bind:after="CheckAsync" />
                 </label>
             </div>
             <div class="wide"><Problems For="time" Of="check" /></div>
             <div class="pair">
-                <label>First date
+                <label>@L["ClassForm.FirstDate"]
                     <input type="date" @bind="m.StartsOn" @bind:after="CheckAsync" />
                 </label>
-                <label><span>Last date <span class="hint">(optional)</span></span>
+                <label><span>@L["ClassForm.LastDate"] <span class="hint">@L["ClassForm.Optional"]</span></span>
                     <input type="date" @bind="m.EndsOn" @bind:after="CheckAsync" />
                 </label>
             </div>
@@ -109,34 +108,34 @@ else
                 <p class="notice bad wide" role="alert">@saveError</p>
             }
             <div class="actions wide">
-                <button type="submit" class="btn primary" disabled="@(saving || check is { Ok: false })">@(saving ? "Saving…" : "Save class")</button>
-                <a class="btn ghost" href="@BackLink">Cancel</a>
+                <button type="submit" class="btn primary" disabled="@(saving || check is { Ok: false })">@(saving ? L["ClassForm.Saving"] : L["ClassForm.Save"])</button>
+                <a class="btn ghost" href="@BackLink">@L["Common.Cancel"]</a>
             </div>
         </form>
 
         <aside class="card checkpanel" aria-live="polite">
-            <h2>Timetable check</h2>
+            <h2>@L["ClassForm.CheckTitle"]</h2>
             @if (check is null)
             {
-                <p class="sub">Fill in the teacher, room and time to check for clashes.</p>
+                <p class="sub">@L["ClassForm.CheckEmpty"]</p>
             }
             else if (check.Ok)
             {
-                <p class="fits">&#10003; Fits. No teacher or room is double-booked.</p>
+                <p class="fits">&#10003; @L["ClassForm.Fits"]</p>
             }
             else if (check.Clashes.Count > 0)
             {
-                <p class="clashhead">&#9888; Double-booked with @check.Clashes.Count @(check.Clashes.Count == 1 ? "class" : "classes"):</p>
+                <p class="clashhead">&#9888; @L["ClassForm.ClashHead", check.Clashes.Count == 1 ? L["Count.Class.One"] : L["Count.Class.Many", check.Clashes.Count]]</p>
                 <ul class="clashes">
                     @foreach (var c in check.Clashes)
                     {
                         <li>
                             <strong>@c.Name</strong>
-                            <span>@c.Day @T(c.Start)&ndash;@T(c.End)</span>
+                            <span>@CentreFormat.Weekday(c.Day) @CentreFormat.Time(c.Start)&ndash;@CentreFormat.Time(c.End)</span>
                             <span class="kinds">
                                 @foreach (var k in c.Kinds)
                                 {
-                                    <span class="kind">@(k == "teacher" ? $"same teacher: {c.Teacher}" : $"same room: {c.Room}")</span>
+                                    <span class="kind">@(k == "teacher" ? L["ClassForm.SameTeacher", c.Teacher] : L["ClassForm.SameRoom", c.Room])</span>
                                 }
                             </span>
                         </li>
@@ -145,7 +144,7 @@ else
             }
             else
             {
-                <p class="clashhead">Fix the highlighted fields first.</p>
+                <p class="clashhead">@L["ClassForm.FixFirst"]</p>
             }
         </aside>
     </div>
@@ -184,6 +183,8 @@ else
     private bool saving;
     private string? saveError;
     private int checkSequence;
+
+    private string Heading => Id is null ? L["ClassForm.NewTitle"] : L["ClassForm.EditTitle"];
 
     private string BackLink => $"/?week={m.StartsOn:yyyy-MM-dd}&day={m.Day}";
 
@@ -244,6 +245,9 @@ else
     {
         saving = true;
         saveError = null;
+
+        // A check still on its way answers for the form as it was before Save; the save's own answer wins.
+        checkSequence++;
         try
         {
             await using var scope = Scopes.CreateAsyncScope();
@@ -260,10 +264,10 @@ else
                     break;
                 case SaveOutcome.Clashes c:
                     check = new CheckResult(false, new Dictionary<string, string[]>(), c.With);
-                    saveError = "Someone booked this teacher or room a moment ago. See the check on the right.";
+                    saveError = L["ClassForm.ClashedOnSave"];
                     break;
                 case SaveOutcome.Stale:
-                    saveError = "Someone else changed this class after you opened it. Reload the page to see their change, then edit again.";
+                    saveError = L["ClassForm.StaleOnSave"];
                     break;
                 case SaveOutcome.NotFound:
                     notFound = true;
@@ -275,6 +279,4 @@ else
             saving = false;
         }
     }
-
-    private static string T(TimeOnly t) => t.ToString("HH:mm", CultureInfo.InvariantCulture);
 }

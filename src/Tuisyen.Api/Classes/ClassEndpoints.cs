@@ -1,5 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.Extensions.Localization;
+using Tuisyen.Api.Localization;
 using Tuisyen.Api.Staff;
 
 namespace Tuisyen.Api.Classes;
@@ -20,12 +22,12 @@ public static class ClassEndpoints
             await svc.GetAsync(id, ct) is { } c ? TypedResults.Ok(c) : TypedResults.NotFound())
             .AddEndpointFilter(StaffAccess.OwnClassOnly);
 
-        classes.MapPost("/", async (ClassInput input, ClassService svc, CancellationToken ct) =>
-            ToResult(await svc.CreateAsync(input, ct), created: true))
+        classes.MapPost("/", async (ClassInput input, ClassService svc, IStringLocalizer<Text> text, CancellationToken ct) =>
+            ToResult(await svc.CreateAsync(input, ct), created: true, text))
             .RequireAuthorization(StaffClaims.AdminPolicy);
 
-        classes.MapPut("/{id:int}", async (int id, ClassInput input, ClassService svc, CancellationToken ct) =>
-            ToResult(await svc.UpdateAsync(id, input, ct), created: false))
+        classes.MapPut("/{id:int}", async (int id, ClassInput input, ClassService svc, IStringLocalizer<Text> text, CancellationToken ct) =>
+            ToResult(await svc.UpdateAsync(id, input, ct), created: false, text))
             .RequireAuthorization(StaffClaims.AdminPolicy);
 
         // Dry run for the form: "would this fit?" without saving. editingId skips the class being edited.
@@ -40,7 +42,7 @@ public static class ClassEndpoints
         return app;
     }
 
-    private static IResult ToResult(SaveOutcome outcome, bool created) => outcome switch
+    private static IResult ToResult(SaveOutcome outcome, bool created, IStringLocalizer<Text> text) => outcome switch
     {
         SaveOutcome.Saved s when created => TypedResults.Created($"/api/classes/{s.Class.Id}", s.Class),
         SaveOutcome.Saved s => TypedResults.Ok(s.Class),
@@ -48,13 +50,13 @@ public static class ClassEndpoints
         SaveOutcome.Clashes c => TypedResults.Problem(
             title: "Double-booked",
             detail: c.With.Count == 0
-                ? "Someone booked this teacher or room at the same time just now. Reload and try again."
-                : "This teacher or room is already booked at that time.",
+                ? text["Class.ClashRace"]
+                : text["Class.Clash"],
             statusCode: StatusCodes.Status409Conflict,
             extensions: new Dictionary<string, object?> { ["clashes"] = c.With }),
         SaveOutcome.Stale => TypedResults.Problem(
             title: "Changed by someone else",
-            detail: "This class was changed after you opened it. Reload it and make your change again.",
+            detail: text["Class.Stale"],
             statusCode: StatusCodes.Status409Conflict),
         SaveOutcome.NotFound => TypedResults.NotFound(),
         _ => throw new InvalidOperationException($"Unhandled outcome {outcome}"),

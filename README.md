@@ -102,9 +102,11 @@ a plain `zh` → 简体中文; Traditional-only and everything else → English)
 - Dates: still Malaysia time (UTC+8); day and month names come from the language (`Isn 7 Dis`,
   `周一`), Chinese uses its own order (`2027年1月11日起的一周`), times stay 24-hour `16:00–17:30`.
   Class, teacher, room and student names are data and are never translated.
-- First slice (I20-8): the header and sign-in, timetable, teachers and rooms, staff accounts and
-  "not for this account" pages. Still English for now: the class form, roster, students and
-  attendance screens with their messages, and the browser-only demo.
+- Translated so far: the header and sign-in, timetable, teachers and rooms, staff accounts and
+  "not for this account" pages (I20-8a); the class form with its live clash check and the class
+  rule messages (opening hours, 5-minute marks, "would never meet", seats, double-booking) (I20-8b-1).
+  Still English for now: the roster, students and attendance screens with their messages, and the
+  browser-only demo.
 
 | BM: timetable | 中文: sign-in on a phone | 中文: teachers and rooms on a phone |
 | --- | --- | --- |
@@ -430,7 +432,8 @@ dotnet test
   saved `localStorage` shape round-tripping.
 - Language tests (`LocalizationTests`): every key in all three resource files with the same `{n}`
   placeholders (and actually translated: no English left in BM, Chinese characters in every 中文
-  string); every key the code asks for exists; every `Tuisyen.Core` rule message has a translation;
+  string); every key the code asks for exists; every `Tuisyen.Core` rule message has a translation
+  (fixed sentences, and the "would never meet" sentence by pattern with its dates re-formatted);
   the culture cookie and `Accept-Language` pick the page language; the switcher needs its
   antiforgery field, refuses unknown languages, sets an HttpOnly SameSite=Lax cookie and returns
   only to local pages; signed-in pages and API / service messages come back in BM and 中文 with
@@ -465,7 +468,8 @@ dotnet test
 - [`tools/ui-check-i18n.mjs`](tools/ui-check-i18n.mjs): for EN, BM and 中文: switch on the sign-in
   page, sign in, timetable / teachers and rooms / staff accounts at 1280 and 390 px (page language,
   headings, a refused retire answered in that language, no sideways scrolling, header controls on
-  screen), a teacher's own timetable and "not for this account"; a `zh-CN` browser gets Chinese.
+  screen), the class form (a class's edit page says it fits; a new class in the same room and time
+  shows the live clash panel and a field error in that language; never saved), a teacher's own timetable and "not for this account"; a `zh-CN` browser gets Chinese.
   No console errors. Takes the language screenshots above.
 - [`tools/ui-check.mjs`](tools/ui-check.mjs): headless-Chromium walk-through of the interactive
   form against a running Development app (fill in a clashing class → 2 clashes listed and Save
@@ -501,8 +505,8 @@ tests/...             xUnit v3 tests for Core, Api (incl. DemoIsolationTests) an
    (add a teacher's sign-in, reset a password, turn off / on), the Blazor screens (7b), and the same
    screens in the browser demo (7c).
 8. EN / BM / 简体中文: ✅ first slice (8a: framework, switcher, header, sign-in, timetable, admin
-   screens, their server messages). Next: class form, roster, students, attendance; then the
-   browser demo.
+   screens, their server messages; 8b-1: class form and clash check). Next: roster, students,
+   attendance; then the browser demo.
 
 Out of scope: fees and payments, real SMS / WhatsApp / email sending, real student data.
 
