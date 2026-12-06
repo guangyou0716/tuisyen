@@ -12,7 +12,8 @@ All data in this repo is synthetic (made-up "Teacher Aina (demo)" style names, n
 > timed seat offers, attendance with make-up credits, staff sign-in with admin / teacher roles,
 > teacher screens for their own classes, admin screens for teachers, rooms and staff accounts; plus a
 > browser-only demo; the staff UI and the browser demo in English, Bahasa Melayu and 简体中文
-> (I20-8). The live demo shows the build before 8c until it is redeployed.
+> (I20-8); an accessibility pass with Playwright + axe-core browser tests in CI (I20-9). The live
+> demo shows the build before 8c until it is redeployed.
 > See [Roadmap](#roadmap).
 
 ## Try it: browser-only demo
@@ -126,6 +127,43 @@ a plain `zh` → 简体中文; Traditional-only and everything else → English)
 | ![Timetable in Bahasa Melayu: Jadual waktu, Minggu 7 Dis 2026, day tabs Isn to Ahd](docs/i18n-ms-timetable.png) | ![Staff sign-in in Simplified Chinese on a 390 px phone](docs/i18n-zh-login-phone.png) | ![Teachers and rooms in Simplified Chinese on a 390 px phone](docs/i18n-zh-manage-phone.png) |
 | **BM: attendance on a phone** | **中文: class form on a phone** | |
 | ![Attendance sheet in Bahasa Melayu on a 390 px phone: Hadir, Lewat, Tidak hadir buttons and make-up credits](docs/i18n-ms-attendance-phone.png) | ![New class form in Simplified Chinese on a 390 px phone with a translated field error](docs/i18n-zh-class-form-phone.png) | |
+
+## Accessibility (WCAG 2.2 AA) and browser tests
+
+<img src="docs/a11y-focus-confirm.png" alt="Staff accounts: after pressing Turn off with the keyboard, the focus ring is on the new 'Yes, turn off boon' button" width="640">
+
+- **axe-core in a real browser on every staff page**, for the front desk and a teacher, at 1280 px
+  and 390 px, in EN / BM / 中文, and in the states that only appear after a mistake (a clash in the
+  class form, field errors, a refused retire, a wrong password): WCAG 2.0 / 2.1 / 2.2 A + AA and
+  axe's best practices, zero violations allowed ([`e2e/tests/a11y.spec.mjs`](e2e/tests/a11y.spec.mjs)).
+  It found one: the pressed **Late** button was white on amber at 3.9:1; it is now 5.9:1.
+- **Keyboard focus never falls to the page body after an in-place change** (WCAG 2.4.3). Blazor
+  re-renders a page in place; a button that is disabled while its change runs, or that is replaced
+  by a confirm step, used to drop the focus, so a keyboard or screen-reader user started again at the
+  top. Now ([`FocusingComponent`](src/Tuisyen.Api/Components/FocusingComponent.cs)): a confirm step
+  takes the focus (*Yes, turn off*, *Yes, withdraw*, *Yes, cancel booking*) and *Keep* gives it back; an
+  opened form focuses its field and *Cancel* returns to the button that opened it; a form with
+  errors focuses its first wrong field; a finished change focuses the answer (the notice, which is
+  also a live region). Attendance buttons stay focused while their mark is saved (`aria-disabled`
+  instead of `disabled`, same one-save-per-row guard), so a teacher can mark a class from the keyboard.
+- **Reflow at 320 px** (WCAG 1.4.10): no page scrolls sideways (the timetable grid itself may; it is
+  a two-dimensional table); the day tabs wrap their counts.
+- **Focus ring** in the brand blue (6.7:1 on white, 6.2:1 on the page background; was 2.1:1).
+- Already in place and now checked: labels on every control, one `h1` per page with focus moved to it
+  on navigation, `aria-pressed` attendance buttons, `role="status"` / `role="alert"` notices, a live
+  clash panel, `lang` on `<html>` that follows the language switch, 24 px+ targets.
+- [`e2e/tests/keyboard.spec.mjs`](e2e/tests/keyboard.spec.mjs) drives those flows with the keyboard
+  only and checks where the focus is after each step.
+
+CI job *browser tests* builds the server, starts it on a fresh PostgreSQL 17 with the demo seed and a
+random demo password for that run, and runs the tests in Playwright's own Docker image (Chromium →
+Blazor Server → PostgreSQL). Locally:
+
+```bash
+# server: Development, demo seed, a throw-away database, Seed__DemoPassword=<pw>, on port 5081
+cd e2e && npm ci && npx playwright install chromium
+BASE=http://127.0.0.1:5081 DEMO_PASSWORD=<pw> npx playwright test
+```
 
 ## Staff sign-in
 
@@ -453,6 +491,8 @@ dotnet test
   antiforgery field, refuses unknown languages, sets an HttpOnly SameSite=Lax cookie and returns
   only to local pages; signed-in pages and API / service messages come back in BM and 中文 with
   culture dates.
+- Browser tests ([`e2e/`](e2e), Playwright + axe-core, in CI): see
+  [Accessibility](#accessibility-wcag-22-aa-and-browser-tests).
 - The `tools/ui-check*.mjs` scripts sign in through the real form first ([`tools/sign-in.mjs`](tools/sign-in.mjs));
   run the app with `Seed__DemoPassword` and pass the same value as `DEMO_PASSWORD`.
 - [`tools/ui-check-sign-in.mjs`](tools/ui-check-sign-in.mjs): a staff page while signed out → the
@@ -504,6 +544,7 @@ src/Tuisyen.Core      rules: WeeklySlot, DateSpan, ClashChecker, SlotRules, Wait
 src/Tuisyen.Api       minimal API, Blazor pages (Components/), EF Core model + migrations, demo seed
 src/Tuisyen.Demo      browser-only demo: Blazor WebAssembly, Tuisyen.Core rules, localStorage (never part of the server)
 tests/...             xUnit v3 tests for Core, Api (incl. DemoIsolationTests) and the demo's admin rules
+e2e/                  Playwright + axe-core browser tests against a running server (CI job "browser tests")
 ```
 
 ## Roadmap
@@ -526,6 +567,9 @@ tests/...             xUnit v3 tests for Core, Api (incl. DemoIsolationTests) an
    screens, their server messages; 8b-1: class form and clash check; 8b-2: roster, students,
    attendance and their messages; 8c-1 / 8c-2: the browser demo, every page). The public demo
    needs a redeploy to show it.
+9. Accessibility: ✅ axe-core (WCAG 2.2 AA) on every staff page and keyboard-focus checks in a real
+   browser in CI, focus kept after in-place changes, 320 px reflow, contrast fixes (9a).
+   Next: field errors tied to their inputs (`aria-invalid` / `aria-describedby`).
 
 Out of scope: fees and payments, real SMS / WhatsApp / email sending, real student data.
 
