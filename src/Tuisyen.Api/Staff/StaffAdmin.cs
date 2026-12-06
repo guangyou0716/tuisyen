@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using Npgsql;
 using Tuisyen.Api.Data;
+using Tuisyen.Api.Localization;
 using Tuisyen.Core;
 
 namespace Tuisyen.Api.Staff;
@@ -42,9 +44,9 @@ public abstract record StaffOutcome
 /// <summary>
 /// Admin work on staff accounts: list, add a teacher's sign-in, reset a password, turn an account off or on.
 /// Every input is checked before anything is written. Turning off locks the admin rows first, so two admins
-/// turning each other off at once cannot leave the centre with no admin.
+/// turning each other off at once cannot leave the centre with no admin. Messages are in the caller's language.
 /// </summary>
-public sealed class StaffAdmin(TuisyenDb db, IPasswordHasher<StaffUser> hasher, TimeProvider clock)
+public sealed class StaffAdmin(TuisyenDb db, IPasswordHasher<StaffUser> hasher, TimeProvider clock, IStringLocalizer<Text> text)
 {
     private const string UserNameIndex = "ix_staff_users_user_name";
     private const string TeacherIndex = "ix_staff_users_teacher_id";
@@ -75,28 +77,28 @@ public sealed class StaffAdmin(TuisyenDb db, IPasswordHasher<StaffUser> hasher, 
         var userName = SignInRules.NormalizeUserName(input.UserName);
         if (AdminRules.CheckUserName(input.UserName) is { Count: > 0 } nameProblems)
         {
-            problems["userName"] = [.. nameProblems];
+            problems["userName"] = CoreText.Localize(text, nameProblems);
         }
 
         var displayName = input.DisplayName?.Trim() ?? "";
         if (displayName.Length is 0 or > AdminRules.DisplayNameMax)
         {
-            problems["displayName"] = [$"Give the name staff see, 1 to {AdminRules.DisplayNameMax} characters."];
+            problems["displayName"] = [text["StaffRule.DisplayName", AdminRules.DisplayNameMax]];
         }
 
         if (SignInRules.CheckPassword(input.Password, userName) is { Count: > 0 } passwordProblems)
         {
-            problems["password"] = [.. passwordProblems];
+            problems["password"] = CoreText.Localize(text, passwordProblems);
         }
 
         var teacher = await db.Teachers.AsNoTracking().SingleOrDefaultAsync(t => t.Id == input.TeacherId, ct);
         if (teacher is null)
         {
-            problems["teacherId"] = ["Pick a teacher from the list."];
+            problems["teacherId"] = [text["StaffRule.PickTeacher"]];
         }
         else if (!teacher.IsActive)
         {
-            problems["teacherId"] = [$"{teacher.Name} is retired; bring them back first."];
+            problems["teacherId"] = [text["StaffRule.TeacherRetired", teacher.Name]];
         }
 
         if (problems.Count > 0)
@@ -106,7 +108,7 @@ public sealed class StaffAdmin(TuisyenDb db, IPasswordHasher<StaffUser> hasher, 
 
         if (await db.StaffUsers.AsNoTracking().Where(u => u.TeacherId == input.TeacherId).Select(u => u.UserName).FirstOrDefaultAsync(ct) is { } existing)
         {
-            return new StaffOutcome.Refused("Already has a sign-in", $"{teacher!.Name} already signs in as {existing}; reset that password instead.");
+            return new StaffOutcome.Refused("Already has a sign-in", text["StaffRule.SignsInAs", teacher!.Name, existing]);
         }
 
         var user = new StaffUser
@@ -129,8 +131,8 @@ public sealed class StaffAdmin(TuisyenDb db, IPasswordHasher<StaffUser> hasher, 
         {
             // The unique indexes decide, so two quick requests cannot both win.
             return pg.ConstraintName == TeacherIndex
-                ? new StaffOutcome.Refused("Already has a sign-in", $"{teacher!.Name} already has a sign-in; reset that password instead.")
-                : new StaffOutcome.Refused("Already exists", $"The user name {userName} is taken.");
+                ? new StaffOutcome.Refused("Already has a sign-in", text["StaffRule.HasSignIn", teacher!.Name])
+                : new StaffOutcome.Refused("Already exists", text["StaffRule.UserNameTaken", userName]);
         }
 
         return new StaffOutcome.Done(await ViewAsync(user.Id, ct));
@@ -147,7 +149,7 @@ public sealed class StaffAdmin(TuisyenDb db, IPasswordHasher<StaffUser> hasher, 
 
         if (SignInRules.CheckPassword(password, user.UserName) is { Count: > 0 } problems)
         {
-            return new StaffOutcome.Invalid(new Dictionary<string, string[]> { ["password"] = [.. problems] });
+            return new StaffOutcome.Invalid(new Dictionary<string, string[]> { ["password"] = CoreText.Localize(text, problems) });
         }
 
         user.PasswordHash = hasher.HashPassword(user, password!);
@@ -178,9 +180,9 @@ public sealed class StaffAdmin(TuisyenDb db, IPasswordHasher<StaffUser> hasher, 
             switch (AdminRules.CanDisable(actorId, id, user.Role == StaffRole.Admin && user.IsActive, activeAdmins))
             {
                 case DisableRefusal.Self:
-                    return new StaffOutcome.Refused("Not your own account", "You cannot turn off the account you are signed in with; ask another admin.");
+                    return new StaffOutcome.Refused("Not your own account", text["StaffRule.NotSelf"]);
                 case DisableRefusal.LastAdmin:
-                    return new StaffOutcome.Refused("Last admin", $"{user.UserName} is the only active admin; turn on another admin first.");
+                    return new StaffOutcome.Refused("Last admin", text["StaffRule.LastAdmin", user.UserName]);
             }
         }
 

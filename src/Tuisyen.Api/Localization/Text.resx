@@ -1,0 +1,424 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English (default). Every key must also be in Text.ms.resx and Text.zh-Hans.resx (LocalizationTests). -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Auth.Throttled" xml:space="preserve">
+    <value>Too many wrong sign-ins from this device; wait a few minutes and try again.</value>
+  </data>
+  <data name="Auth.Wrong" xml:space="preserve">
+    <value>Wrong user name or password. After {0} wrong tries in a row an account waits {1} minutes.</value>
+  </data>
+  <data name="Catalog.RoomName" xml:space="preserve">
+    <value>Give the room a name of 1 to {0} characters.</value>
+  </data>
+  <data name="Catalog.RoomSeats" xml:space="preserve">
+    <value>A room has 1 to {0} seats.</value>
+  </data>
+  <data name="Catalog.RoomTaken" xml:space="preserve">
+    <value>There is already a room called {0}.</value>
+  </data>
+  <data name="Catalog.SeatFloor" xml:space="preserve">
+    <value>{0} still meets here with {1} seats; keep at least {1} or lower that class first.</value>
+  </data>
+  <data name="Catalog.StillMeetsIn.Many" xml:space="preserve">
+    <value>{1} classes still meet in {0}. Move them to another room or end them first.</value>
+  </data>
+  <data name="Catalog.StillMeetsIn.One" xml:space="preserve">
+    <value>1 class still meets in {0}. Move them to another room or end them first.</value>
+  </data>
+  <data name="Catalog.StillTeaches" xml:space="preserve">
+    <value>{0} still teaches {1}. Give them another teacher or end them first.</value>
+  </data>
+  <data name="Catalog.TeacherName" xml:space="preserve">
+    <value>Give a name of 1 to {0} characters.</value>
+  </data>
+  <data name="Catalog.TeacherTaken" xml:space="preserve">
+    <value>There is already a teacher called {0}.</value>
+  </data>
+  <data name="Common.Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Common.Loading" xml:space="preserve">
+    <value>Loading…</value>
+  </data>
+  <data name="Common.Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Common.TitleSuffix" xml:space="preserve">
+    <value>{0} · tuisyen</value>
+  </data>
+  <data name="Count.Class.Many" xml:space="preserve">
+    <value>{0} classes</value>
+  </data>
+  <data name="Count.Class.One" xml:space="preserve">
+    <value>1 class</value>
+  </data>
+  <data name="Denied.AdminOnly" xml:space="preserve">
+    <value>This screen is for the front desk (admin accounts).</value>
+  </data>
+  <data name="Denied.GoTimetable" xml:space="preserve">
+    <value>Go to your timetable</value>
+  </data>
+  <data name="Denied.SignedInAs" xml:space="preserve">
+    <value>Signed in as {0}.</value>
+  </data>
+  <data name="Denied.ThatScreen" xml:space="preserve">
+    <value>That screen is for the front desk (admin accounts).</value>
+  </data>
+  <data name="Denied.Title" xml:space="preserve">
+    <value>Not for this account</value>
+  </data>
+  <data name="Layout.DemoNote" xml:space="preserve">
+    <value>Demo centre · synthetic data</value>
+  </data>
+  <data name="Layout.Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Layout.SignOut" xml:space="preserve">
+    <value>Sign out</value>
+  </data>
+  <data name="Login.DemoHint" xml:space="preserve">
+    <value>Demo accounts are made up (admin, aina, boon, ...); the password is set when the demo starts.</value>
+  </data>
+  <data name="Login.PageTitle" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="Login.Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Login.PasswordChanged" xml:space="preserve">
+    <value>Your password was changed. Sign in with the new one.</value>
+  </data>
+  <data name="Login.SignedOut" xml:space="preserve">
+    <value>Signed out.</value>
+  </data>
+  <data name="Login.Submit" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="Login.Title" xml:space="preserve">
+    <value>Staff sign-in</value>
+  </data>
+  <data name="Login.UserName" xml:space="preserve">
+    <value>User name</value>
+  </data>
+  <data name="Manage.AddRoom" xml:space="preserve">
+    <value>Add room</value>
+  </data>
+  <data name="Manage.AddTeacher" xml:space="preserve">
+    <value>Add teacher</value>
+  </data>
+  <data name="Manage.Added" xml:space="preserve">
+    <value>Added {0}.</value>
+  </data>
+  <data name="Manage.BringBack" xml:space="preserve">
+    <value>Bring back</value>
+  </data>
+  <data name="Manage.Coming.Many" xml:space="preserve">
+    <value>{0} coming classes</value>
+  </data>
+  <data name="Manage.Coming.One" xml:space="preserve">
+    <value>1 coming class</value>
+  </data>
+  <data name="Manage.Coming.Zero" xml:space="preserve">
+    <value>no coming classes</value>
+  </data>
+  <data name="Manage.Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Manage.Gone" xml:space="preserve">
+    <value>That was removed meanwhile; the list is reloaded.</value>
+  </data>
+  <data name="Manage.LastSession" xml:space="preserve">
+    <value>last session {0}</value>
+  </data>
+  <data name="Manage.NewRoom" xml:space="preserve">
+    <value>New room</value>
+  </data>
+  <data name="Manage.NewRoomExample" xml:space="preserve">
+    <value>e.g. Room D</value>
+  </data>
+  <data name="Manage.NewTeacher" xml:space="preserve">
+    <value>New teacher</value>
+  </data>
+  <data name="Manage.NewTeacherExample" xml:space="preserve">
+    <value>e.g. Teacher Farid (demo)</value>
+  </data>
+  <data name="Manage.NoEndDate" xml:space="preserve">
+    <value>no end date</value>
+  </data>
+  <data name="Manage.NoLongerOffered" xml:space="preserve">
+    <value>{0} is retired and no longer offered for classes.</value>
+  </data>
+  <data name="Manage.NoSignIn" xml:space="preserve">
+    <value>no sign-in</value>
+  </data>
+  <data name="Manage.Rename" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="Manage.Renamed" xml:space="preserve">
+    <value>Renamed to {0}.</value>
+  </data>
+  <data name="Manage.Retire" xml:space="preserve">
+    <value>Retire</value>
+  </data>
+  <data name="Manage.Retired" xml:space="preserve">
+    <value>Retired</value>
+  </data>
+  <data name="Manage.RoomAdded" xml:space="preserve">
+    <value>Added {0} ({1} seats).</value>
+  </data>
+  <data name="Manage.RoomBack" xml:space="preserve">
+    <value>{0} is back in the class form.</value>
+  </data>
+  <data name="Manage.RoomName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Manage.RoomSaved" xml:space="preserve">
+    <value>Saved {0} ({1} seats).</value>
+  </data>
+  <data name="Manage.Rooms" xml:space="preserve">
+    <value>Rooms</value>
+  </data>
+  <data name="Manage.SeatFloorHint" xml:space="preserve">
+    <value>At least {0} seats: the largest class that still meets here.</value>
+  </data>
+  <data name="Manage.Seats" xml:space="preserve">
+    <value>Seats</value>
+  </data>
+  <data name="Manage.SignsInAs" xml:space="preserve">
+    <value>signs in as {0}</value>
+  </data>
+  <data name="Manage.Summary" xml:space="preserve">
+    <value>{0} teachers · {1} rooms in use. Retiring is only possible once no class still meets with them.</value>
+  </data>
+  <data name="Manage.TeacherBack" xml:space="preserve">
+    <value>{0} is back and can be given classes again.</value>
+  </data>
+  <data name="Manage.TeacherBackSignIn" xml:space="preserve">
+    <value>{0} is back; {1} can sign in again.</value>
+  </data>
+  <data name="Manage.TeacherName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Manage.TeacherRetiredSignIn" xml:space="preserve">
+    <value>{0} is retired and no longer offered for classes; {1} can no longer sign in.</value>
+  </data>
+  <data name="Manage.Teachers" xml:space="preserve">
+    <value>Teachers</value>
+  </data>
+  <data name="Manage.Title" xml:space="preserve">
+    <value>Teachers and rooms</value>
+  </data>
+  <data name="Nav.Main" xml:space="preserve">
+    <value>Main</value>
+  </data>
+  <data name="Nav.MyTimetable" xml:space="preserve">
+    <value>My timetable</value>
+  </data>
+  <data name="Nav.NewClass" xml:space="preserve">
+    <value>New class</value>
+  </data>
+  <data name="Nav.Staff" xml:space="preserve">
+    <value>Staff</value>
+  </data>
+  <data name="Nav.Students" xml:space="preserve">
+    <value>Students</value>
+  </data>
+  <data name="Nav.TeachersRooms" xml:space="preserve">
+    <value>Teachers &amp; rooms</value>
+  </data>
+  <data name="Nav.Timetable" xml:space="preserve">
+    <value>Timetable</value>
+  </data>
+  <data name="Rule.PasswordMax" xml:space="preserve">
+    <value>Use at most {0} characters.</value>
+  </data>
+  <data name="Rule.PasswordMin" xml:space="preserve">
+    <value>Use at least {0} characters.</value>
+  </data>
+  <data name="Rule.PasswordNotUserName" xml:space="preserve">
+    <value>The password cannot be the user name.</value>
+  </data>
+  <data name="Rule.UserNameChars" xml:space="preserve">
+    <value>Use only letters, digits, dots, dashes and underscores (no spaces).</value>
+  </data>
+  <data name="Rule.UserNameLength" xml:space="preserve">
+    <value>Use {0} to {1} characters.</value>
+  </data>
+  <data name="Rule.UserNameStart" xml:space="preserve">
+    <value>Start with a letter or a digit.</value>
+  </data>
+  <data name="Staff.Accounts" xml:space="preserve">
+    <value>Accounts</value>
+  </data>
+  <data name="Staff.AddHeading" xml:space="preserve">
+    <value>Add a teacher's sign-in</value>
+  </data>
+  <data name="Staff.AddSignIn" xml:space="preserve">
+    <value>Add sign-in</value>
+  </data>
+  <data name="Staff.AddTeacherFirst" xml:space="preserve">
+    <value>Add a teacher on {0} first.</value>
+  </data>
+  <data name="Staff.AllHaveSignIn" xml:space="preserve">
+    <value>Every teacher who is not retired already has a sign-in.</value>
+  </data>
+  <data name="Staff.DisplayName" xml:space="preserve">
+    <value>Name staff see</value>
+  </data>
+  <data name="Staff.FirstPassword" xml:space="preserve">
+    <value>First password</value>
+  </data>
+  <data name="Staff.Gone" xml:space="preserve">
+    <value>That account was removed meanwhile; the list is reloaded.</value>
+  </data>
+  <data name="Staff.Keep" xml:space="preserve">
+    <value>Keep</value>
+  </data>
+  <data name="Staff.Locked" xml:space="preserve">
+    <value>Locked after wrong passwords</value>
+  </data>
+  <data name="Staff.NewPasswordFor" xml:space="preserve">
+    <value>New password for {0}</value>
+  </data>
+  <data name="Staff.PasswordHint" xml:space="preserve">
+    <value>At least {0} characters. Give it to the teacher in person.</value>
+  </data>
+  <data name="Staff.PasswordSet" xml:space="preserve">
+    <value>New password set for {0}. Their open sessions have ended.</value>
+  </data>
+  <data name="Staff.PickTeacher" xml:space="preserve">
+    <value>Pick a teacher…</value>
+  </data>
+  <data name="Staff.ResetOther" xml:space="preserve">
+    <value>Ends {0}'s open sessions and clears a lock.</value>
+  </data>
+  <data name="Staff.ResetPassword" xml:space="preserve">
+    <value>Reset password</value>
+  </data>
+  <data name="Staff.ResetSelf" xml:space="preserve">
+    <value>This is your own account: you will be signed out and sign in again with the new password.</value>
+  </data>
+  <data name="Staff.RoleAdmin" xml:space="preserve">
+    <value>Admin</value>
+  </data>
+  <data name="Staff.RoleTeacher" xml:space="preserve">
+    <value>Teacher: {0}</value>
+  </data>
+  <data name="Staff.SetPassword" xml:space="preserve">
+    <value>Set password</value>
+  </data>
+  <data name="Staff.SignInAdded" xml:space="preserve">
+    <value>Added sign-in {0} for {1}.</value>
+  </data>
+  <data name="Staff.Summary" xml:space="preserve">
+    <value>{0} of {1} accounts turned on. Admin accounts come from the server settings; here you add sign-ins for teachers.</value>
+  </data>
+  <data name="Staff.Teacher" xml:space="preserve">
+    <value>Teacher</value>
+  </data>
+  <data name="Staff.TeacherRetired" xml:space="preserve">
+    <value>Teacher retired</value>
+  </data>
+  <data name="Staff.Title" xml:space="preserve">
+    <value>Staff accounts</value>
+  </data>
+  <data name="Staff.TurnOff" xml:space="preserve">
+    <value>Turn off</value>
+  </data>
+  <data name="Staff.TurnOn" xml:space="preserve">
+    <value>Turn on</value>
+  </data>
+  <data name="Staff.TurnedOff" xml:space="preserve">
+    <value>Turned off</value>
+  </data>
+  <data name="Staff.TurnedOffDone" xml:space="preserve">
+    <value>{0} is turned off and signed out everywhere.</value>
+  </data>
+  <data name="Staff.TurnedOnDone" xml:space="preserve">
+    <value>{0} is turned on again.</value>
+  </data>
+  <data name="Staff.UserNameExample" xml:space="preserve">
+    <value>e.g. farid</value>
+  </data>
+  <data name="Staff.YesTurnOff" xml:space="preserve">
+    <value>Yes, turn off {0}</value>
+  </data>
+  <data name="Staff.You" xml:space="preserve">
+    <value>(you)</value>
+  </data>
+  <data name="StaffRule.DisplayName" xml:space="preserve">
+    <value>Give the name staff see, 1 to {0} characters.</value>
+  </data>
+  <data name="StaffRule.HasSignIn" xml:space="preserve">
+    <value>{0} already has a sign-in; reset that password instead.</value>
+  </data>
+  <data name="StaffRule.LastAdmin" xml:space="preserve">
+    <value>{0} is the only active admin; turn on another admin first.</value>
+  </data>
+  <data name="StaffRule.NotSelf" xml:space="preserve">
+    <value>You cannot turn off the account you are signed in with; ask another admin.</value>
+  </data>
+  <data name="StaffRule.PickTeacher" xml:space="preserve">
+    <value>Pick a teacher from the list.</value>
+  </data>
+  <data name="StaffRule.SignsInAs" xml:space="preserve">
+    <value>{0} already signs in as {1}; reset that password instead.</value>
+  </data>
+  <data name="StaffRule.TeacherRetired" xml:space="preserve">
+    <value>{0} is retired; bring them back first.</value>
+  </data>
+  <data name="StaffRule.UserNameTaken" xml:space="preserve">
+    <value>The user name {0} is taken.</value>
+  </data>
+  <data name="Timetable.ChangeWeek" xml:space="preserve">
+    <value>Change week</value>
+  </data>
+  <data name="Timetable.ClassesOn" xml:space="preserve">
+    <value>Classes on {0}</value>
+  </data>
+  <data name="Timetable.Day" xml:space="preserve">
+    <value>Day</value>
+  </data>
+  <data name="Timetable.NewClass" xml:space="preserve">
+    <value>+ New class</value>
+  </data>
+  <data name="Timetable.NewClassIn" xml:space="preserve">
+    <value>New class in {0}</value>
+  </data>
+  <data name="Timetable.Next" xml:space="preserve">
+    <value>Next →</value>
+  </data>
+  <data name="Timetable.NoClassesOn" xml:space="preserve">
+    <value>No classes on {0}.</value>
+  </data>
+  <data name="Timetable.NoRooms" xml:space="preserve">
+    <value>No rooms yet. Add rooms through the API (POST /api/rooms) to start a timetable.</value>
+  </data>
+  <data name="Timetable.Previous" xml:space="preserve">
+    <value>← Previous</value>
+  </data>
+  <data name="Timetable.Saved" xml:space="preserve">
+    <value>Saved {0}, {1} {2}–{3}.</value>
+  </data>
+  <data name="Timetable.Seats" xml:space="preserve">
+    <value>{0} seats</value>
+  </data>
+  <data name="Timetable.ThisWeek" xml:space="preserve">
+    <value>This week</value>
+  </data>
+  <data name="Timetable.WeekOf" xml:space="preserve">
+    <value>Week of {0}</value>
+  </data>
+</root>

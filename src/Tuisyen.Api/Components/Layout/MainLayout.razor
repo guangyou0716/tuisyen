@@ -1,32 +1,42 @@
 @inherits LayoutComponentBase
+@inject NavigationManager Nav
 
 <header class="topbar">
     <a class="brand" href="/">tuisyen</a>
     <AuthorizeView Policy="@StaffClaims.AdminPolicy">
         <Authorized>
-            <nav>
-                <NavLink href="/" Match="NavLinkMatch.All">Timetable</NavLink>
-                <NavLink href="/classes/new">New class</NavLink>
-                <NavLink href="/students">Students</NavLink>
-                <NavLink href="/manage">Teachers &amp; rooms</NavLink>
-                <NavLink href="/staff">Staff</NavLink>
+            <nav aria-label="@L["Nav.Main"]">
+                <NavLink href="/" Match="NavLinkMatch.All">@L["Nav.Timetable"]</NavLink>
+                <NavLink href="/classes/new">@L["Nav.NewClass"]</NavLink>
+                <NavLink href="/students">@L["Nav.Students"]</NavLink>
+                <NavLink href="/manage">@L["Nav.TeachersRooms"]</NavLink>
+                <NavLink href="/staff">@L["Nav.Staff"]</NavLink>
             </nav>
         </Authorized>
         <NotAuthorized>
             @if (context.User.Identity?.IsAuthenticated == true)
             {
-                <nav>
-                    <NavLink href="/" Match="NavLinkMatch.All">My timetable</NavLink>
+                <nav aria-label="@L["Nav.Main"]">
+                    <NavLink href="/" Match="NavLinkMatch.All">@L["Nav.MyTimetable"]</NavLink>
                 </nav>
             }
         </NotAuthorized>
     </AuthorizeView>
-    <span class="demo-note">Demo centre &middot; synthetic data</span>
+    <span class="demo-note">@L["Layout.DemoNote"]</span>
+    <form class="langs" method="post" action="/culture" aria-label="@L["Layout.Language"]">
+        <AntiforgeryToken />
+        <input type="hidden" name="returnUrl" value="@Here()" />
+        @foreach (var lang in CentreCultures.All)
+        {
+            <button type="submit" name="culture" value="@lang.Code" lang="@lang.Code" title="@lang.Name"
+                    class="@(lang.Code == current ? "lang active" : "lang")" aria-current="@(lang.Code == current ? "true" : null)">@lang.Short</button>
+        }
+    </form>
     <AuthorizeView>
         <form class="signout" method="post" action="/account/sign-out">
             <AntiforgeryToken />
             <span class="who">@context.User.FindFirst(StaffClaims.DisplayName)?.Value</span>
-            <button type="submit" class="btn ghost small">Sign out</button>
+            <button type="submit" class="btn ghost small">@L["Layout.SignOut"]</button>
         </form>
     </AuthorizeView>
 </header>
@@ -34,3 +44,10 @@
 <main class="page">
     @Body
 </main>
+
+@code {
+    private readonly string current = CentreCultures.Current();
+
+    /// <summary>This page's local path and query, so switching language comes back here.</summary>
+    private string Here() => "/" + Nav.ToBaseRelativePath(Nav.Uri);
+}

@@ -2,6 +2,9 @@ using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.Extensions.Localization;
+using Tuisyen.Api.Localization;
+using Tuisyen.Core;
 
 namespace Tuisyen.Api.Staff;
 
@@ -21,7 +24,7 @@ public static class AuthEndpoints
         auth.MapGet("/csrf", (HttpContext ctx, IAntiforgery antiforgery) => TypedResults.Ok(Token(ctx, antiforgery)))
             .AllowAnonymous();
 
-        auth.MapPost("/sign-in", async Task<IResult> (SignInInput input, HttpContext ctx, StaffAccounts accounts, IAntiforgery antiforgery, TimeProvider clock, CancellationToken ct) =>
+        auth.MapPost("/sign-in", async Task<IResult> (SignInInput input, HttpContext ctx, StaffAccounts accounts, IAntiforgery antiforgery, TimeProvider clock, IStringLocalizer<Text> text, CancellationToken ct) =>
         {
             switch (await accounts.SignInAsync(input.UserName, input.Password, StaffAuthSetup.ClientOf(ctx), ct))
             {
@@ -33,9 +36,9 @@ public static class AuthEndpoints
                     return TypedResults.Ok(new SignedIn(new StaffProfile(u.Id, u.UserName, u.DisplayName, u.Role, u.TeacherId), Token(ctx, antiforgery)));
                 case SignInOutcome.Throttled t:
                     ctx.Response.Headers.RetryAfter = Math.Max(1, (int)Math.Ceiling((t.Until - clock.GetUtcNow()).TotalSeconds)).ToString(System.Globalization.CultureInfo.InvariantCulture);
-                    return TypedResults.Problem(title: "Too many tries", detail: "Too many wrong sign-ins from this device; wait a few minutes and try again.", statusCode: StatusCodes.Status429TooManyRequests);
+                    return TypedResults.Problem(title: "Too many tries", detail: text["Auth.Throttled"], statusCode: StatusCodes.Status429TooManyRequests);
                 default:
-                    return TypedResults.Problem(title: "Not signed in", detail: WrongDetail, statusCode: StatusCodes.Status401Unauthorized);
+                    return TypedResults.Problem(title: "Not signed in", detail: Wrong(text), statusCode: StatusCodes.Status401Unauthorized);
             }
         }).AllowAnonymous();
 
@@ -65,6 +68,13 @@ public static class AuthEndpoints
 
     /// <summary>One answer for a wrong name, a wrong password, a turned-off account and a locked account.</summary>
     public const string WrongDetail = "Wrong user name or password. After 5 wrong tries in a row an account waits 15 minutes.";
+
+    /// <summary><see cref="WrongDetail"/> in the caller's language.</summary>
+    public static string Wrong(IStringLocalizer<Text> text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        return text["Auth.Wrong", SignInRules.MaxFailures, (int)SignInRules.LockFor.TotalMinutes];
+    }
 
     private static CsrfToken Token(HttpContext ctx, IAntiforgery antiforgery) =>
         new(antiforgery.GetAndStoreTokens(ctx).RequestToken!, StaffAuthSetup.CsrfHeader);

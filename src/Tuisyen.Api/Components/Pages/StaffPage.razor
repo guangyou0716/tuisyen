@@ -6,12 +6,12 @@
 @inject IServiceScopeFactory Scopes
 @inject NavigationManager Nav
 
-<PageTitle>Staff accounts &middot; tuisyen</PageTitle>
+<PageTitle>@L["Common.TitleSuffix", L["Staff.Title"]]</PageTitle>
 
 <div class="toolbar">
     <div>
-        <h1>Staff accounts</h1>
-        <p class="sub">@accounts.Count(a => a.IsActive) of @accounts.Count accounts turned on. Admin accounts come from the server settings; here you add sign-ins for teachers.</p>
+        <h1>@L["Staff.Title"]</h1>
+        <p class="sub">@L["Staff.Summary", accounts.Count(a => a.IsActive), accounts.Count]</p>
     </div>
 </div>
 
@@ -22,61 +22,61 @@
 
 <div class="rosterlayout">
     <section class="card" aria-labelledby="accounts-h">
-        <h2 id="accounts-h">Accounts</h2>
+        <h2 id="accounts-h">@L["Staff.Accounts"]</h2>
         <ul class="people">
             @foreach (var a in accounts)
             {
                 <li class="@RowClass(a)">
                     <span class="who">
-                        <strong>@a.DisplayName @(a.Id == me ? "(you)" : null)</strong>
+                        <strong>@a.DisplayName @(a.Id == me ? L["Staff.You"].Value : null)</strong>
                         <span class="meta">
                             @a.UserName &middot; @RoleText(a)
                             @if (!a.IsActive)
                             {
-                                <span class="badge off">Turned off</span>
+                                <span class="badge off">@L["Staff.TurnedOff"]</span>
                             }
                             @if (a.TeacherRetired)
                             {
-                                <span class="badge off">Teacher retired</span>
+                                <span class="badge off">@L["Staff.TeacherRetired"]</span>
                             }
                             @if (a.IsLocked)
                             {
-                                <span class="badge warn">Locked after wrong passwords</span>
+                                <span class="badge warn">@L["Staff.Locked"]</span>
                             }
                         </span>
                     </span>
                     @if (resetting == a.Id)
                     {
                         <form class="inlineedit" @onsubmit="() => ResetAsync(a)" @onsubmit:preventDefault>
-                            <label>New password for @a.UserName
+                            <label>@L["Staff.NewPasswordFor", a.UserName]
                                 <input type="password" autocomplete="new-password" @bind="resetPassword" maxlength="@SignInRules.PasswordMax" />
                             </label>
                             <Errors For="password" Of="resetProblems" />
                             <p class="hint">@ResetHint(a)</p>
                             <div class="rowactions">
-                                <button type="submit" class="btn primary small" disabled="@busy">Set password</button>
-                                <button type="button" class="btn ghost small" disabled="@busy" @onclick="CancelReset">Cancel</button>
+                                <button type="submit" class="btn primary small" disabled="@busy">@L["Staff.SetPassword"]</button>
+                                <button type="button" class="btn ghost small" disabled="@busy" @onclick="CancelReset">@L["Common.Cancel"]</button>
                             </div>
                         </form>
                     }
                     else if (confirmingOff == a.Id)
                     {
                         <div class="rowactions">
-                            <button class="btn danger small" disabled="@busy" @onclick="() => SetActiveAsync(a, false)">Yes, turn off @a.UserName</button>
-                            <button class="btn ghost small" disabled="@busy" @onclick="() => confirmingOff = null">Keep</button>
+                            <button class="btn danger small" disabled="@busy" @onclick="() => SetActiveAsync(a, false)">@L["Staff.YesTurnOff", a.UserName]</button>
+                            <button class="btn ghost small" disabled="@busy" @onclick="() => confirmingOff = null">@L["Staff.Keep"]</button>
                         </div>
                     }
                     else
                     {
                         <div class="rowactions">
-                            <button class="btn ghost small" disabled="@busy" @onclick="() => StartReset(a.Id)">Reset password</button>
+                            <button class="btn ghost small" disabled="@busy" @onclick="() => StartReset(a.Id)">@L["Staff.ResetPassword"]</button>
                             @if (!a.IsActive)
                             {
-                                <button class="btn ghost small" disabled="@busy" @onclick="() => SetActiveAsync(a, true)">Turn on</button>
+                                <button class="btn ghost small" disabled="@busy" @onclick="() => SetActiveAsync(a, true)">@L["Staff.TurnOn"]</button>
                             }
                             else if (a.Id != me)
                             {
-                                <button class="btn ghost small" disabled="@busy" @onclick="() => AskOff(a.Id)">Turn off</button>
+                                <button class="btn ghost small" disabled="@busy" @onclick="() => AskOff(a.Id)">@L["Staff.TurnOff"]</button>
                             }
                         </div>
                     }
@@ -86,17 +86,17 @@
     </section>
 
     <aside class="card enrolpanel" aria-labelledby="add-h">
-        <h2 id="add-h">Add a teacher's sign-in</h2>
+        <h2 id="add-h">@L["Staff.AddHeading"]</h2>
         @if (teachersWithout.Count == 0)
         {
-            <p class="sub">Every teacher who is not retired already has a sign-in. Add a teacher on <a href="/manage">Teachers and rooms</a> first.</p>
+            <p class="sub">@L["Staff.AllHaveSignIn"] @CentreFormat.Markup(L["Staff.AddTeacherFirst"], ManageLink())</p>
         }
         else
         {
             <form class="form single" @onsubmit="AddAsync" @onsubmit:preventDefault>
-                <label>Teacher
+                <label>@L["Staff.Teacher"]
                     <select @bind="teacherId" @bind:after="SuggestName">
-                        <option value="0">Pick a teacher&hellip;</option>
+                        <option value="0">@L["Staff.PickTeacher"]</option>
                         @foreach (var t in teachersWithout)
                         {
                             <option value="@t.Id">@t.Name</option>
@@ -104,20 +104,20 @@
                     </select>
                     <Errors For="teacherId" Of="problems" />
                 </label>
-                <label>User name
-                    <input @bind="userName" maxlength="@AdminRules.UserNameMax" autocomplete="off" placeholder="e.g. farid" />
+                <label>@L["Login.UserName"]
+                    <input @bind="userName" maxlength="@AdminRules.UserNameMax" autocomplete="off" placeholder="@L["Staff.UserNameExample"]" />
                     <Errors For="userName" Of="problems" />
                 </label>
-                <label>Name staff see
+                <label>@L["Staff.DisplayName"]
                     <input @bind="displayName" maxlength="@AdminRules.DisplayNameMax" />
                     <Errors For="displayName" Of="problems" />
                 </label>
-                <label>First password
+                <label>@L["Staff.FirstPassword"]
                     <input type="password" autocomplete="new-password" @bind="password" maxlength="@SignInRules.PasswordMax" />
                     <Errors For="password" Of="problems" />
                 </label>
-                <p class="hint">At least @SignInRules.PasswordMin characters. Give it to the teacher in person.</p>
-                <button type="submit" class="btn primary" disabled="@busy">Add sign-in</button>
+                <p class="hint">@L["Staff.PasswordHint", SignInRules.PasswordMin]</p>
+                <button type="submit" class="btn primary" disabled="@busy">@L["Staff.AddSignIn"]</button>
             </form>
         }
     </aside>
@@ -164,11 +164,13 @@
     private string? RowClass(StaffAccountView a) =>
         string.Join(' ', new[] { a.IsActive && !a.TeacherRetired ? null : "retired", a.Id == justChanged ? "just-added" : null }.Where(c => c is not null)) is { Length: > 0 } c ? c : null;
 
-    private static string RoleText(StaffAccountView a) => a.Role == StaffRole.Admin ? "Admin" : $"Teacher: {a.TeacherName}";
+    private string RoleText(StaffAccountView a) => a.Role == StaffRole.Admin ? L["Staff.RoleAdmin"] : L["Staff.RoleTeacher", a.TeacherName ?? ""];
+
+    private MarkupString ManageLink() => new($"<a href=\"/manage\">{System.Net.WebUtility.HtmlEncode(L["Manage.Title"])}</a>");
 
     private string ResetHint(StaffAccountView a) => a.Id == me
-        ? "This is your own account: you will be signed out and sign in again with the new password."
-        : $"Ends {a.UserName}'s open sessions and clears a lock.";
+        ? L["Staff.ResetSelf"]
+        : L["Staff.ResetOther", a.UserName];
 
     private void StartReset(int id) => (resetting, resetPassword, resetProblems, confirmingOff, message) = (id, null, null, null, null);
 
@@ -203,7 +205,7 @@
                     (messageOk, message) = (false, r.Detail);
                     break;
                 case StaffOutcome.NotFound:
-                    (messageOk, message) = (false, "That account was removed meanwhile; the list is reloaded.");
+                    (messageOk, message) = (false, L["Staff.Gone"]);
                     break;
                 case StaffOutcome.Done d:
                     justChanged = d.Account.Id;
@@ -228,7 +230,7 @@
                 Nav.NavigateTo("/login?passwordChanged=1", forceLoad: true); // this session ended with the old stamp
                 break;
             case StaffOutcome.Done:
-                (messageOk, message) = (true, $"New password set for {a.UserName}. Their open sessions have ended.");
+                (messageOk, message) = (true, L["Staff.PasswordSet", a.UserName]);
                 CancelReset();
                 break;
             case StaffOutcome.Invalid i:
@@ -242,7 +244,7 @@
         confirmingOff = null;
         if (await RunAsync(svc => svc.SetActiveAsync(me ?? 0, a.Id, active, default)) is StaffOutcome.Done)
         {
-            (messageOk, message) = (true, active ? $"{a.UserName} is turned on again." : $"{a.UserName} is turned off and signed out everywhere.");
+            (messageOk, message) = (true, active ? L["Staff.TurnedOnDone", a.UserName] : L["Staff.TurnedOffDone", a.UserName]);
         }
     }
 
@@ -252,7 +254,7 @@
         switch (await RunAsync(svc => svc.CreateTeacherAccountAsync(new NewTeacherAccountInput(userName, displayName, password, teacherId), default)))
         {
             case StaffOutcome.Done d:
-                (messageOk, message) = (true, $"Added sign-in {d.Account.UserName} for {d.Account.TeacherName}.");
+                (messageOk, message) = (true, L["Staff.SignInAdded", d.Account.UserName, d.Account.TeacherName ?? ""]);
                 (teacherId, userName, displayName, password) = (0, null, null, null);
                 break;
             case StaffOutcome.Invalid i:

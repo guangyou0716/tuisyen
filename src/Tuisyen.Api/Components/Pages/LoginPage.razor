@@ -5,32 +5,32 @@
 @inject StaffAccounts Accounts
 @inject NavigationManager Nav
 
-<PageTitle>Sign in &middot; tuisyen</PageTitle>
+<PageTitle>@L["Common.TitleSuffix", L["Login.PageTitle"]]</PageTitle>
 
 <section class="card signin">
-    <h1>Staff sign-in</h1>
+    <h1>@L["Login.Title"]</h1>
     @if (SignedOut == 1)
     {
-        <p class="notice ok" role="status">Signed out.</p>
+        <p class="notice ok" role="status">@L["Login.SignedOut"]</p>
     }
     @if (PasswordChanged == 1)
     {
-        <p class="notice ok" role="status">Your password was changed. Sign in with the new one.</p>
+        <p class="notice ok" role="status">@L["Login.PasswordChanged"]</p>
     }
     @if (error is not null)
     {
         <p class="notice bad" role="alert">@error</p>
     }
     <EditForm Model="Input" method="post" OnSubmit="SignInAsync" FormName="sign-in">
-        <label>User name
+        <label>@L["Login.UserName"]
             <InputText @bind-Value="Input!.UserName" autocomplete="username" maxlength="40" required />
         </label>
-        <label>Password
+        <label>@L["Login.Password"]
             <InputText @bind-Value="Input!.Password" type="password" autocomplete="current-password" maxlength="128" required />
         </label>
-        <button type="submit" class="btn primary">Sign in</button>
+        <button type="submit" class="btn primary">@L["Login.Submit"]</button>
     </EditForm>
-    <p class="sub small">Demo accounts are made up (admin, aina, boon, ...); the password is set when the demo starts.</p>
+    <p class="sub small">@L["Login.DemoHint"]</p>
 </section>
 
 @code {
@@ -63,10 +63,10 @@
                 Nav.NavigateTo(SafeReturn(ReturnUrl), forceLoad: true);
                 break;
             case SignInOutcome.Throttled:
-                error = "Too many wrong sign-ins from this device; wait a few minutes and try again.";
+                error = L["Auth.Throttled"];
                 break;
             default:
-                error = AuthEndpoints.WrongDetail;
+                error = AuthEndpoints.Wrong(L);
                 break;
         }
 
@@ -77,14 +77,8 @@
     internal static string SafeReturn(string? returnUrl)
     {
         const string home = "/"; // admins get the timetable, teachers their own timetable
-        if (string.IsNullOrEmpty(returnUrl) || returnUrl[0] != '/' || returnUrl.StartsWith("//", StringComparison.Ordinal)
-            || returnUrl.Contains('\\', StringComparison.Ordinal) || returnUrl.Any(char.IsControl)
-            || returnUrl.StartsWith("/login", StringComparison.OrdinalIgnoreCase))
-        {
-            return home;
-        }
-
-        return returnUrl;
+        var local = CentreCultures.LocalOrHome(returnUrl);
+        return local.StartsWith("/login", StringComparison.OrdinalIgnoreCase) ? home : local;
     }
 
     private sealed class SignInForm
