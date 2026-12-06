@@ -6,6 +6,7 @@
 @using Tuisyen.Api.Sessions
 @inject IServiceScopeFactory Scopes
 @inject NavigationManager Nav
+@inherits FocusingComponent
 
 <PageTitle>@L["Common.TitleSuffix", L["Attendance.PageTitle", sheet?.ClassName ?? ""]]</PageTitle>
 
@@ -76,7 +77,7 @@ else
 
     @if (message is not null)
     {
-        <p class="@($"notice {(messageOk ? "ok" : "bad")}")" role="@(messageOk ? "status" : "alert")">@message</p>
+        <p id="@NoticeId" tabindex="-1" class="@($"notice {(messageOk ? "ok" : "bad")}")" role="@(messageOk ? "status" : "alert")">@message</p>
     }
 
     @if (sheet.Students.Count == 0)
@@ -107,13 +108,13 @@ else
                         @foreach (var mark in Marks)
                         {
                             <button type="button" class="@($"markbtn {mark.ToString().ToLowerInvariant()}")" aria-pressed="@(row.Mark == mark ? "true" : "false")"
-                                    disabled="@(!sheet.CanMark || busy)" @onclick="() => MarkAsync(row, mark)">@MarkName(mark)</button>
+                                    disabled="@(!sheet.CanMark)" aria-disabled="@(busy ? "true" : null)" @onclick="() => MarkAsync(row, mark)">@MarkName(mark)</button>
                         }
                     </div>
                     @if (isAdmin && row.Credit is { State: CreditState.Open } open)
                     {
                         <div class="creditactions">
-                            <button class="btn primary small" disabled="@(busy || choosingFor == open.Id)" @onclick="() => ChooseAsync(open)">@L["Attendance.BookMakeUp"]</button>
+                            <button id="@($"book-{open.Id}")" class="btn primary small" disabled="@(busy || choosingFor == open.Id)" @onclick="() => ChooseAsync(open)">@L["Attendance.BookMakeUp"]</button>
                         </div>
                     }
                     else if (isAdmin && row.Credit is { State: CreditState.Booked, Booking: { } b } booked && b.Date >= today)
@@ -121,18 +122,18 @@ else
                         <div class="creditactions">
                             @if (cancelling == booked.Id)
                             {
-                                <button class="btn danger small" disabled="@busy" @onclick="() => CancelAsync(row, booked)">@L["Attendance.YesCancel"]</button>
-                                <button class="btn ghost small" @onclick="() => cancelling = null">@L["Staff.Keep"]</button>
+                                <button id="@($"cancel-yes-{booked.Id}")" class="btn danger small" disabled="@busy" @onclick="() => CancelAsync(row, booked)">@L["Attendance.YesCancel"]</button>
+                                <button class="btn ghost small" @onclick="() => KeepBooking(booked.Id)">@L["Staff.Keep"]</button>
                             }
                             else
                             {
-                                <button class="btn ghost small" disabled="@busy" @onclick="() => cancelling = booked.Id">@L["Attendance.CancelMakeUp"]</button>
+                                <button id="@($"cancel-{booked.Id}")" class="btn ghost small" disabled="@busy" @onclick="() => AskCancel(booked.Id)">@L["Attendance.CancelMakeUp"]</button>
                             }
                         </div>
                     }
                     @if (choosingFor == row.Credit?.Id && options is not null)
                     {
-                        <div class="choices" role="region" aria-label="@L["Attendance.ChoicesFor", row.Student.Name]">
+                        <div id="choices" tabindex="-1" class="choices" role="region" aria-label="@L["Attendance.ChoicesFor", row.Student.Name]">
                             @if (options.Count == 0)
                             {
                                 <p class="sub">@L["Attendance.NoChoices", Short(row.Credit!.ExpiresOn)]</p>
@@ -151,7 +152,7 @@ else
                                     }
                                 </ul>
                             }
-                            <button class="btn ghost small" @onclick="CloseChoices">@L["Attendance.Close"]</button>
+                            <button class="btn ghost small" @onclick="CloseChoicesByHand">@L["Attendance.Close"]</button>
                         </div>
                     }
                 </li>
@@ -174,8 +175,9 @@ else
     private bool messageOk;
     private DateOnly today;
 
-    // Students with a save in flight: their buttons are disabled until the answer is in, so two
-    // quick taps on one row can never be saved in the wrong order.
+    // Students with a save in flight: their mark buttons ignore presses (aria-disabled, not disabled,
+    // so the pressed button keeps the keyboard focus) until the answer is in, so two quick taps on
+    // one row can never be saved in the wrong order.
     private readonly HashSet<int> saving = [];
     private int? choosingFor;
     private int? cancelling;
@@ -310,6 +312,7 @@ else
         {
             if (!await MarkAsync(r, AttendanceMark.Present))
             {
+                FocusNotice();
                 return; // the failure message stays on screen and the sheet was reloaded
             }
 
@@ -317,6 +320,7 @@ else
         }
 
         (messageOk, message) = (true, done == 1 ? L["Attendance.RestDone.One"] : L["Attendance.RestDone.Many", done]);
+        FocusNotice(); // the button is gone once nobody is unmarked
     }
 
     private async Task ChooseAsync(CreditView credit)
@@ -339,6 +343,7 @@ else
 
         options = choices?.Options ?? [];
         choosingFor = credit.Id;
+        FocusAfterRender("choices"); // the pressed button is disabled while its list is open
     }
 
     private void CloseChoices()
@@ -346,6 +351,28 @@ else
         choiceSequence++;
         choosingFor = null;
         options = null;
+    }
+
+    private void CloseChoicesByHand()
+    {
+        if (choosingFor is { } id)
+        {
+            FocusAfterRender($"book-{id}");
+        }
+
+        CloseChoices();
+    }
+
+    private void AskCancel(int creditId)
+    {
+        cancelling = creditId;
+        FocusAfterRender($"cancel-yes-{creditId}");
+    }
+
+    private void KeepBooking(int creditId)
+    {
+        cancelling = null;
+        FocusAfterRender($"cancel-{creditId}");
     }
 
     private async Task BookAsync(SheetRow row, MakeUpOption option)
@@ -364,6 +391,7 @@ else
                 : (false, Explain(outcome));
             CloseChoices();
             await ReloadAsync();
+            FocusNotice();
         }
         finally
         {
@@ -387,6 +415,7 @@ else
                 ? (true, L["Attendance.Cancelled", row.Student.Name].Value)
                 : (false, Explain(outcome));
             await ReloadAsync();
+            FocusNotice();
         }
         finally
         {

@@ -3,6 +3,7 @@
 @rendermode InteractiveServer
 @inject IServiceScopeFactory Scopes
 @inject TimeProvider Clock
+@inherits FocusingComponent
 
 <PageTitle>@L["Common.TitleSuffix", L["Roster.PageTitle", cls?.Name ?? L["Roster.Class"]]]</PageTitle>
 
@@ -59,7 +60,7 @@ else
 
     @if (message is not null)
     {
-        <p class="@($"notice {(messageOk ? "ok" : "bad")}")" role="@(messageOk ? "status" : "alert")">@message</p>
+        <p id="@NoticeId" tabindex="-1" class="@($"notice {(messageOk ? "ok" : "bad")}")" role="@(messageOk ? "status" : "alert")">@message</p>
     }
 
     <div class="rosterlayout">
@@ -239,7 +240,12 @@ else
         }
     }
 
-    private void Ask(int placeId) => confirming = placeId;
+    /// <summary>Withdraw / Remove asks first: focus goes to the confirm button, and back to the first button on Keep.</summary>
+    private void Ask(int placeId)
+    {
+        FocusAfterRender(placeId != 0 ? WithdrawButton.ConfirmId(placeId) : WithdrawButton.AskId(confirming ?? 0));
+        confirming = placeId;
+    }
 
     private async Task EnrolAsync()
     {
@@ -304,6 +310,7 @@ else
             }
 
             await LoadAsync();
+            FocusNotice(); // the pressed button is disabled now, and its row has moved or gone
         }
         finally
         {

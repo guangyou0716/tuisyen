@@ -5,6 +5,7 @@
 @using Tuisyen.Api.Data
 @inject IServiceScopeFactory Scopes
 @inject NavigationManager Nav
+@inherits FocusingComponent
 
 <PageTitle>@L["Common.TitleSuffix", L["Staff.Title"]]</PageTitle>
 
@@ -17,7 +18,7 @@
 
 @if (message is not null)
 {
-    <p class="@($"notice {(messageOk ? "ok" : "bad")}")" role="@(messageOk ? "status" : "alert")">@message</p>
+    <p id="@NoticeId" tabindex="-1" class="@($"notice {(messageOk ? "ok" : "bad")}")" role="@(messageOk ? "status" : "alert")">@message</p>
 }
 
 <div class="rosterlayout">
@@ -49,34 +50,34 @@
                     {
                         <form class="inlineedit" @onsubmit="() => ResetAsync(a)" @onsubmit:preventDefault>
                             <label>@L["Staff.NewPasswordFor", a.UserName]
-                                <input type="password" autocomplete="new-password" @bind="resetPassword" maxlength="@SignInRules.PasswordMax" />
+                                <input id="@($"reset-pw-{a.Id}")" type="password" autocomplete="new-password" @bind="resetPassword" maxlength="@SignInRules.PasswordMax" />
                             </label>
                             <Errors For="password" Of="resetProblems" />
                             <p class="hint">@ResetHint(a)</p>
                             <div class="rowactions">
                                 <button type="submit" class="btn primary small" disabled="@busy">@L["Staff.SetPassword"]</button>
-                                <button type="button" class="btn ghost small" disabled="@busy" @onclick="CancelReset">@L["Common.Cancel"]</button>
+                                <button type="button" class="btn ghost small" disabled="@busy" @onclick="() => CancelReset(true)">@L["Common.Cancel"]</button>
                             </div>
                         </form>
                     }
                     else if (confirmingOff == a.Id)
                     {
                         <div class="rowactions">
-                            <button class="btn danger small" disabled="@busy" @onclick="() => SetActiveAsync(a, false)">@L["Staff.YesTurnOff", a.UserName]</button>
-                            <button class="btn ghost small" disabled="@busy" @onclick="() => confirmingOff = null">@L["Staff.Keep"]</button>
+                            <button id="@($"off-yes-{a.Id}")" class="btn danger small" disabled="@busy" @onclick="() => SetActiveAsync(a, false)">@L["Staff.YesTurnOff", a.UserName]</button>
+                            <button class="btn ghost small" disabled="@busy" @onclick="() => KeepOn(a.Id)">@L["Staff.Keep"]</button>
                         </div>
                     }
                     else
                     {
                         <div class="rowactions">
-                            <button class="btn ghost small" disabled="@busy" @onclick="() => StartReset(a.Id)">@L["Staff.ResetPassword"]</button>
+                            <button id="@($"reset-{a.Id}")" class="btn ghost small" disabled="@busy" @onclick="() => StartReset(a.Id)">@L["Staff.ResetPassword"]</button>
                             @if (!a.IsActive)
                             {
                                 <button class="btn ghost small" disabled="@busy" @onclick="() => SetActiveAsync(a, true)">@L["Staff.TurnOn"]</button>
                             }
                             else if (a.Id != me)
                             {
-                                <button class="btn ghost small" disabled="@busy" @onclick="() => AskOff(a.Id)">@L["Staff.TurnOff"]</button>
+                                <button id="@($"off-{a.Id}")" class="btn ghost small" disabled="@busy" @onclick="() => AskOff(a.Id)">@L["Staff.TurnOff"]</button>
                             }
                         </div>
                     }
@@ -95,7 +96,7 @@
         {
             <form class="form single" @onsubmit="AddAsync" @onsubmit:preventDefault>
                 <label>@L["Staff.Teacher"]
-                    <select @bind="teacherId" @bind:after="SuggestName">
+                    <select id="add-teacher" @bind="teacherId" @bind:after="SuggestName">
                         <option value="0">@L["Staff.PickTeacher"]</option>
                         @foreach (var t in teachersWithout)
                         {
@@ -105,15 +106,15 @@
                     <Errors For="teacherId" Of="problems" />
                 </label>
                 <label>@L["Login.UserName"]
-                    <input @bind="userName" maxlength="@AdminRules.UserNameMax" autocomplete="off" placeholder="@L["Staff.UserNameExample"]" />
+                    <input id="add-user-name" @bind="userName" maxlength="@AdminRules.UserNameMax" autocomplete="off" placeholder="@L["Staff.UserNameExample"]" />
                     <Errors For="userName" Of="problems" />
                 </label>
                 <label>@L["Staff.DisplayName"]
-                    <input @bind="displayName" maxlength="@AdminRules.DisplayNameMax" />
+                    <input id="add-display-name" @bind="displayName" maxlength="@AdminRules.DisplayNameMax" />
                     <Errors For="displayName" Of="problems" />
                 </label>
                 <label>@L["Staff.FirstPassword"]
-                    <input type="password" autocomplete="new-password" @bind="password" maxlength="@SignInRules.PasswordMax" />
+                    <input id="add-password" type="password" autocomplete="new-password" @bind="password" maxlength="@SignInRules.PasswordMax" />
                     <Errors For="password" Of="problems" />
                 </label>
                 <p class="hint">@L["Staff.PasswordHint", SignInRules.PasswordMin]</p>
@@ -172,11 +173,37 @@
         ? L["Staff.ResetSelf"]
         : L["Staff.ResetOther", a.UserName];
 
-    private void StartReset(int id) => (resetting, resetPassword, resetProblems, confirmingOff, message) = (id, null, null, null, null);
+    private void StartReset(int id)
+    {
+        (resetting, resetPassword, resetProblems, confirmingOff, message) = (id, null, null, null, null);
+        FocusAfterRender($"reset-pw-{id}");
+    }
 
-    private void CancelReset() => (resetting, resetPassword, resetProblems) = (null, null, null);
+    private void CancelReset(bool backToButton)
+    {
+        if (backToButton && resetting is { } id)
+        {
+            FocusAfterRender($"reset-{id}");
+        }
 
-    private void AskOff(int id) => (confirmingOff, resetting, message) = (id, null, null);
+        (resetting, resetPassword, resetProblems) = (null, null, null);
+    }
+
+    private void AskOff(int id)
+    {
+        (confirmingOff, resetting, message) = (id, null, null);
+        FocusAfterRender($"off-yes-{id}");
+    }
+
+    private void KeepOn(int id)
+    {
+        confirmingOff = null;
+        FocusAfterRender($"off-{id}");
+    }
+
+    // The add form's fields in page order, by the problem key the service uses.
+    private static readonly (string Key, string Id)[] AddFields =
+        [("teacherId", "add-teacher"), ("userName", "add-user-name"), ("displayName", "add-display-name"), ("password", "add-password")];
 
     private void SuggestName()
     {
@@ -231,10 +258,15 @@
                 break;
             case StaffOutcome.Done:
                 (messageOk, message) = (true, L["Staff.PasswordSet", a.UserName]);
-                CancelReset();
+                CancelReset(false);
+                FocusNotice();
                 break;
             case StaffOutcome.Invalid i:
                 resetProblems = i.Problems;
+                FocusAfterRender($"reset-pw-{a.Id}");
+                break;
+            default:
+                FocusNotice();
                 break;
         }
     }
@@ -246,6 +278,8 @@
         {
             (messageOk, message) = (true, active ? L["Staff.TurnedOnDone", a.UserName] : L["Staff.TurnedOffDone", a.UserName]);
         }
+
+        FocusNotice(); // the pressed button is gone (Turn off became Turn on, or the confirm step closed)
     }
 
     private async Task AddAsync()
@@ -256,9 +290,14 @@
             case StaffOutcome.Done d:
                 (messageOk, message) = (true, L["Staff.SignInAdded", d.Account.UserName, d.Account.TeacherName ?? ""]);
                 (teacherId, userName, displayName, password) = (0, null, null, null);
+                FocusNotice();
                 break;
             case StaffOutcome.Invalid i:
                 problems = i.Problems;
+                FocusAfterRender(AddFields.FirstOrDefault(f => i.Problems.ContainsKey(f.Key)).Id ?? AddFields[0].Id);
+                break;
+            default:
+                FocusNotice();
                 break;
         }
     }

@@ -2,14 +2,14 @@
 @if (Confirming == Place.Id)
 {
     <div class="rowactions">
-        <button class="btn danger small" disabled="@Busy" @onclick="OnConfirm">@ConfirmLabel</button>
+        <button id="@ConfirmId(Place.Id)" class="btn danger small" disabled="@Busy" @onclick="OnConfirm">@ConfirmLabel</button>
         <button class="btn ghost small" disabled="@Busy" @onclick="() => OnAsk.InvokeAsync(0)">@L["Staff.Keep"]</button>
     </div>
 }
 else
 {
     <div class="rowactions">
-        <button class="btn ghost small" disabled="@Busy" @onclick="() => OnAsk.InvokeAsync(Place.Id)">@Label</button>
+        <button id="@AskId(Place.Id)" class="btn ghost small" disabled="@Busy" @onclick="() => OnAsk.InvokeAsync(Place.Id)">@Label</button>
     </div>
 }
 
@@ -21,4 +21,9 @@ else
     [Parameter, EditorRequired] public string ConfirmLabel { get; set; } = "";
     [Parameter] public EventCallback<int> OnAsk { get; set; }
     [Parameter] public EventCallback OnConfirm { get; set; }
+
+    /// <summary>Element ids, so the page can move focus between the two steps.</summary>
+    public static string AskId(int placeId) => $"withdraw-{placeId}";
+
+    public static string ConfirmId(int placeId) => $"withdraw-yes-{placeId}";
 }

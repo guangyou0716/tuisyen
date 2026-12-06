@@ -22,7 +22,8 @@ body { margin: 0; }
 h1 { font-size: 1.6rem; margin: 0; }
 h2 { font-size: 1.05rem; margin: 0 0 .75rem; }
 a { color: var(--brand); }
-:focus-visible { outline: 3px solid #8fb0ff; outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; } /* >= 3:1 against the page and the cards */
+.notice:focus-visible, .choices:focus-visible { outline-offset: 0; }
 h1:focus { outline: none; } /* Blazor moves focus to the page heading after navigation */
 
 .topbar {
@@ -137,10 +138,14 @@ h1:focus { outline: none; } /* Blazor moves focus to the page heading after navi
     .topbar { gap: .5rem; padding: .6rem 1rem; }
     .topbar nav a { padding: .4rem .5rem; }
     .form, .pair { grid-template-columns: 1fr; }
-    .daytabs { grid-template-columns: repeat(4, 1fr); }
+    .daytabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .tab { grid-template-columns: 1fr auto; padding: .45rem .55rem; }
     .tab .ddate { font-size: .75rem; }
     .page { padding: 1rem; }
+}
+@media (max-width: 380px) { /* 320 px (WCAG reflow): the count goes under the date instead of beside it */
+    .tab { grid-template-columns: 1fr; }
+    .tab .count { grid-row: 3; grid-column: 1; justify-self: start; margin-top: .2rem; }
 }
 
 /* Roster */
@@ -232,9 +237,9 @@ h1:focus { outline: none; } /* Blazor moves focus to the page heading after navi
 .credit.expired, .credit.void { color: var(--muted); }
 .markbtns { display: flex; gap: .4rem; }
 .markbtn { min-width: 92px; min-height: 52px; padding: .4rem .8rem; font: inherit; font-weight: 600; border: 2px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); cursor: pointer; }
-.markbtn:disabled { cursor: not-allowed; opacity: .55; }
+.markbtn:disabled, .markbtn[aria-disabled="true"] { cursor: not-allowed; opacity: .55; }
 .markbtn.present[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); color: #fff; }
-.markbtn.late[aria-pressed="true"] { background: #b37400; border-color: #b37400; color: #fff; }
+.markbtn.late[aria-pressed="true"] { background: #8a5a00; border-color: #8a5a00; color: #fff; } /* 5.9:1 with white */
 .markbtn.absent[aria-pressed="true"] { background: var(--bad); border-color: var(--bad); color: #fff; }
 .creditactions { grid-column: 1 / -1; display: flex; gap: .5rem; }
 .choices { grid-column: 1 / -1; display: grid; gap: .5rem; padding: .75rem; border: 1px dashed #c5cddb; border-radius: 8px; background: #fafbfd; }

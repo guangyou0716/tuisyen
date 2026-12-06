@@ -3,6 +3,7 @@
 @rendermode InteractiveServer
 @using Tuisyen.Api.Catalog
 @inject IServiceScopeFactory Scopes
+@inherits FocusingComponent
 
 <PageTitle>@L["Common.TitleSuffix", L["Manage.Title"]]</PageTitle>
 
@@ -15,7 +16,7 @@
 
 @if (message is not null)
 {
-    <div class="@($"notice {(messageOk ? "ok" : "bad")}")" role="@(messageOk ? "status" : "alert")">
+    <div id="@NoticeId" tabindex="-1" class="@($"notice {(messageOk ? "ok" : "bad")}")" role="@(messageOk ? "status" : "alert")">
         <p>@message</p>
         @if (blocking.Count > 0)
         {
@@ -39,7 +40,7 @@
                     @if (editing == TKey(t.Id))
                     {
                         <form class="inlineedit" @onsubmit="() => RenameTeacherAsync(t.Id)" @onsubmit:preventDefault>
-                            <label>@L["Manage.TeacherName"] <input @bind="editName" maxlength="@CatalogAdmin.TeacherNameMax" /></label>
+                            <label>@L["Manage.TeacherName"] <input id="edit-name" @bind="editName" maxlength="@CatalogAdmin.TeacherNameMax" /></label>
                             <Errors For="name" Of="problems" />
                             <div class="rowactions">
                                 <button type="submit" class="btn primary small" disabled="@busy">@L["Common.Save"]</button>
@@ -60,7 +61,7 @@
                             </span>
                         </span>
                         <div class="rowactions">
-                            <button class="btn ghost small" disabled="@busy" @onclick="() => StartEdit(t)">@L["Manage.Rename"]</button>
+                            <button id="@($"edit-{TKey(t.Id)}")" class="btn ghost small" disabled="@busy" @onclick="() => StartEdit(t)">@L["Manage.Rename"]</button>
                             @if (t.IsActive)
                             {
                                 <button class="btn ghost small" disabled="@busy" @onclick="() => SetTeacherAsync(t, false)">@L["Manage.Retire"]</button>
@@ -75,7 +76,7 @@
             }
         </ul>
         <form class="addrow" @onsubmit="AddTeacherAsync" @onsubmit:preventDefault>
-            <label>@L["Manage.NewTeacher"] <input @bind="newTeacher" maxlength="@CatalogAdmin.TeacherNameMax" placeholder="@L["Manage.NewTeacherExample"]" /></label>
+            <label>@L["Manage.NewTeacher"] <input id="new-teacher" @bind="newTeacher" maxlength="@CatalogAdmin.TeacherNameMax" placeholder="@L["Manage.NewTeacherExample"]" /></label>
             <Errors For="name" Of="addTeacherProblems" />
             <button type="submit" class="btn small" disabled="@busy">@L["Manage.AddTeacher"]</button>
         </form>
@@ -91,8 +92,8 @@
                     {
                         <form class="inlineedit" @onsubmit="() => SaveRoomAsync(r.Id)" @onsubmit:preventDefault>
                             <div class="pair">
-                                <label>@L["Manage.RoomName"] <input @bind="editName" maxlength="@CatalogAdmin.RoomNameMax" /></label>
-                                <label>@L["Manage.Seats"] <input type="number" min="1" max="@CatalogAdmin.SeatsMax" @bind="editSeats" /></label>
+                                <label>@L["Manage.RoomName"] <input id="edit-name" @bind="editName" maxlength="@CatalogAdmin.RoomNameMax" /></label>
+                                <label>@L["Manage.Seats"] <input id="edit-seats" type="number" min="1" max="@CatalogAdmin.SeatsMax" @bind="editSeats" /></label>
                             </div>
                             <Errors For="name" Of="problems" />
                             <Errors For="seats" Of="problems" />
@@ -119,7 +120,7 @@
                             </span>
                         </span>
                         <div class="rowactions">
-                            <button class="btn ghost small" disabled="@busy" @onclick="() => StartEdit(r)">@L["Manage.Edit"]</button>
+                            <button id="@($"edit-{RKey(r.Id)}")" class="btn ghost small" disabled="@busy" @onclick="() => StartEdit(r)">@L["Manage.Edit"]</button>
                             @if (r.IsActive)
                             {
                                 <button class="btn ghost small" disabled="@busy" @onclick="() => SetRoomAsync(r, false)">@L["Manage.Retire"]</button>
@@ -135,8 +136,8 @@
         </ul>
         <form class="addrow" @onsubmit="AddRoomAsync" @onsubmit:preventDefault>
             <div class="pair">
-                <label>@L["Manage.NewRoom"] <input @bind="newRoom" maxlength="@CatalogAdmin.RoomNameMax" placeholder="@L["Manage.NewRoomExample"]" /></label>
-                <label>@L["Manage.Seats"] <input type="number" min="1" max="@CatalogAdmin.SeatsMax" @bind="newSeats" /></label>
+                <label>@L["Manage.NewRoom"] <input id="new-room" @bind="newRoom" maxlength="@CatalogAdmin.RoomNameMax" placeholder="@L["Manage.NewRoomExample"]" /></label>
+                <label>@L["Manage.Seats"] <input id="new-room-seats" type="number" min="1" max="@CatalogAdmin.SeatsMax" @bind="newSeats" /></label>
             </div>
             <Errors For="name" Of="addRoomProblems" />
             <Errors For="seats" Of="addRoomProblems" />
@@ -194,11 +195,31 @@
     private void Say(bool ok, string text, IReadOnlyList<ComingClassRef>? classes = null) =>
         (messageOk, message, blocking) = (ok, text, classes ?? []);
 
-    private void StartEdit(TeacherAdminView t) => (editing, editName, problems, message) = ("t" + t.Id, t.Name, null, null);
+    private void StartEdit(TeacherAdminView t)
+    {
+        (editing, editName, problems, message) = (TKey(t.Id), t.Name, null, null);
+        FocusAfterRender("edit-name");
+    }
 
-    private void StartEdit(RoomAdminView r) => (editing, editName, editSeats, problems, message) = ("r" + r.Id, r.Name, r.Seats, null, null);
+    private void StartEdit(RoomAdminView r)
+    {
+        (editing, editName, editSeats, problems, message) = (RKey(r.Id), r.Name, r.Seats, null, null);
+        FocusAfterRender("edit-name");
+    }
 
-    private void CancelEdit() => (editing, problems) = (null, null);
+    private void CancelEdit()
+    {
+        if (editing is { } key)
+        {
+            FocusAfterRender($"edit-{key}"); // back to the Rename / Edit button that opened the form
+        }
+
+        (editing, problems) = (null, null);
+    }
+
+    /// <summary>Field errors: focus the name field unless only the seats are wrong.</summary>
+    private void FocusField(IDictionary<string, string[]> found, string nameId, string seatsId) =>
+        FocusAfterRender(found.ContainsKey("seats") && !found.ContainsKey("name") ? seatsId : nameId);
 
     /// <summary>One change at a time: buttons are disabled while one runs, and every answer reloads the lists.</summary>
     private async Task RunAsync(Func<CatalogAdmin, Task<CatalogOutcome>> change, Func<object, (string Text, string Key)> done, Action<IDictionary<string, string[]>> invalid)
@@ -235,6 +256,10 @@
             }
 
             await LoadAsync();
+            if (message is not null)
+            {
+                FocusNotice(); // done or refused: the pressed button is disabled, gone or moved with its row
+            }
         }
         finally
         {
@@ -243,7 +268,11 @@
     }
 
     private Task RenameTeacherAsync(int id) =>
-        RunAsync(svc => svc.RenameTeacherAsync(id, editName, default), d => (L["Manage.Renamed", ((NamedRef)d).Name], TKey(id)), p => problems = p);
+        RunAsync(svc => svc.RenameTeacherAsync(id, editName, default), d => (L["Manage.Renamed", ((NamedRef)d).Name], TKey(id)), p =>
+        {
+            problems = p;
+            FocusAfterRender("edit-name");
+        });
 
     private Task SetTeacherAsync(TeacherAdminView t, bool active) =>
         RunAsync(svc => svc.SetTeacherActiveAsync(t.Id, active, default),
@@ -260,7 +289,11 @@
 
     private Task SaveRoomAsync(int id) =>
         RunAsync(svc => svc.UpdateRoomAsync(id, new RoomEditInput(editName, editSeats), default),
-            d => (L["Manage.RoomSaved", ((RoomRef)d).Name, ((RoomRef)d).Seats], RKey(id)), p => problems = p);
+            d => (L["Manage.RoomSaved", ((RoomRef)d).Name, ((RoomRef)d).Seats], RKey(id)), p =>
+            {
+                problems = p;
+                FocusField(p, "edit-name", "edit-seats");
+            });
 
     private Task SetRoomAsync(RoomAdminView r, bool active) =>
         RunAsync(svc => svc.SetRoomActiveAsync(r.Id, active, default),
@@ -275,7 +308,11 @@
             var t = (NamedRef)d;
             newTeacher = null;
             return (L["Manage.Added", t.Name], TKey(t.Id));
-        }, p => addTeacherProblems = p);
+        }, p =>
+        {
+            addTeacherProblems = p;
+            FocusAfterRender("new-teacher");
+        });
     }
 
     private Task AddRoomAsync()
@@ -286,6 +323,10 @@
             var r = (RoomRef)d;
             newRoom = null;
             return (L["Manage.RoomAdded", r.Name, r.Seats], RKey(r.Id));
-        }, p => addRoomProblems = p);
+        }, p =>
+        {
+            addRoomProblems = p;
+            FocusField(p, "new-room", "new-room-seats");
+        });
     }
 }
