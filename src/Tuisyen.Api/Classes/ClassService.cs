@@ -20,7 +20,7 @@ public sealed class ClassService(TuisyenDb db, EnrolmentService enrolments)
     public const int NameMax = 120;
 
     /// <summary>First key of the PostgreSQL advisory lock taken per weekday while a class is written ("tuis").</summary>
-    private const int WriteLockKey = 0x74756973;
+    public const int WriteLockKey = 0x74756973;
     public const int LevelMax = 60;
 
     public async Task<ClassView?> GetAsync(int id, CancellationToken ct) =>
@@ -127,6 +127,13 @@ public sealed class ClassService(TuisyenDb db, EnrolmentService enrolments)
             await open.CommitAsync(ct);
         }
     }
+
+    /// <summary>
+    /// Takes every weekday's class-write lock (in day order, like <see cref="LockDaysAsync"/>), for changes that
+    /// class saves must not interleave with: retiring a teacher or room, or cutting a room's seats.
+    /// Call inside a transaction.
+    /// </summary>
+    public Task LockAllDaysAsync(CancellationToken ct) => LockDaysAsync(Enum.GetValues<DayOfWeek>(), ct);
 
     /// <summary>
     /// Writers of classes on the same weekday take turns (transaction-scoped advisory lock), so the

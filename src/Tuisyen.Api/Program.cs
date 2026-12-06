@@ -16,6 +16,7 @@ var connectionString = builder.Configuration.GetConnectionString("Tuisyen")
 
 builder.Services.AddDbContext<TuisyenDb>(o => o.UseNpgsql(connectionString).UseSnakeCaseNamingConvention());
 builder.Services.AddScoped<ClassService>();
+builder.Services.AddScoped<CatalogAdmin>();
 builder.Services.AddScoped<StudentService>();
 builder.Services.AddScoped<EnrolmentService>();
 builder.Services.AddOptions<OfferOptions>()
@@ -75,6 +76,7 @@ app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 
 app.MapGet("/health", () => TypedResults.Ok(new { status = "ok" })).ExcludeFromDescription().AllowAnonymous();
 app.MapAuthEndpoints();
+app.MapStaffAdminEndpoints();
 app.MapCatalogEndpoints();
 app.MapClassEndpoints();
 app.MapEnrolmentEndpoints();

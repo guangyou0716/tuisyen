@@ -145,6 +145,21 @@ attendance, make-up booking, reset, zero console errors, phone width).
 
 Back-to-back is fine: 16:00–17:00 and 17:00–18:00 do not clash (times are half-open, `[start, end)`).
 
+## Retiring teachers and rooms, and staff accounts
+
+- **Retiring is refused while classes still meet** with that teacher or in that room (any class whose
+  last session is today or later, or that has no end date). The answer lists those classes. Chosen over
+  a warning: a retired teacher cannot sign in to mark attendance, and a retired room drops out of the
+  class form, so a "warned" retirement would leave classes nobody can run. Move the classes to another
+  teacher / room, or end them, then retire. Bringing back (`unretire`) is always allowed.
+- **Room seats** cannot drop below the capacity of a class that still meets there.
+- Retiring and seat cuts take every weekday's class-write lock (the one class saves take), so a class
+  cannot be booked onto the teacher or room between the check and the save.
+- **Staff accounts**: admins add a sign-in for a teacher (one per teacher, checked in full before
+  anything is written), reset passwords (which clears a lock and ends open sessions) and turn accounts
+  off / on. An admin cannot turn off their own account, and the last active admin cannot be turned off:
+  the admin rows are locked before counting, so two admins turning each other off at once leave one.
+
 ## How double-booking is prevented
 
 Three layers, each tested on its own:
@@ -293,6 +308,13 @@ is never before the absence; a credit never expires before it was earned).
 | GET | `/api/students/{id}/credits` | Make-up credits (`Open`, `Expired`, `Booked`, `Void`) |
 | GET | `/api/credits/{id}/options` | Sessions this credit can be booked into |
 | POST | `/api/credits/{id}/book` `{ classId, date }`, `/api/credits/{id}/cancel` | 400 wrong course/date; 409 full, already booked, expired |
+| GET | `/api/manage/teachers`, `/api/manage/rooms` | Admin: every teacher / room, retired ones too, with `comingClasses` (and `largestComingClass` for rooms) |
+| PUT | `/api/teachers/{id}` `{ name }`, `/api/rooms/{id}` `{ name, seats }` | Admin: 400 when seats drop below a class that still meets there; duplicate name → 409 |
+| POST | `/api/teachers/{id}/retire`, `/unretire`; `/api/rooms/{id}/retire`, `/unretire` | Admin: retiring with classes still meeting → 409 `classes` (move or end them first) |
+| GET | `/api/staff` | Admin: staff accounts (`isActive`, `teacherRetired`, `isLocked`; never hashes) |
+| POST | `/api/staff` `{ userName, displayName, password, teacherId }` | Admin: 201 teacher sign-in; one per teacher, unique user name → 409 |
+| POST | `/api/staff/{id}/password` `{ password }` | Admin: new password, clears a lock, ends the account's sessions |
+| POST | `/api/staff/{id}/disable`, `/enable` | Admin: own account or the last active admin → 409 |
 | GET | `/openapi/v1.json` | OpenAPI document (Development only) |
 
 Class body: `{ "name", "level", "subjectId", "teacherId", "roomId", "day": "Monday", "start": "16:00",
@@ -402,16 +424,17 @@ tests/...             xUnit v3 tests for Core and Api (incl. DemoIsolationTests)
 
 1. ✅ Backend: classes, clash rules, timetable, migrations, demo data.
 2. ✅ Blazor staff UI: weekly timetable grid (rooms × time), class form with live clash check.
-   Still to come here: editing teachers and rooms.
+   Editing teachers and rooms: API in 7a, screens in 7b.
 3. Students and guardians (synthetic), enrolment with capacity, **waiting list with timed offers**
    when a seat frees up, race-safe for the last seat. ✅ API (3a) and roster / students screens (3b).
 4. Attendance per session (present / absent / late) and make-up class credits, race-safe:
    ✅ API (4a) and the tablet attendance screen with make-up booking (4b).
 5. Staff sign-in with admin / teacher roles: ✅ backend, API rules and sign-in page (5a), teacher
-   screens for their own classes (5b). Next: staff account management, editing teachers and rooms,
-   EN / BM / 简体中文.
+   screens for their own classes (5b). Next: EN / BM / 简体中文.
 6. ✅ Browser-only demo (Blazor WebAssembly + Core rules + localStorage) on Cloudflare; a retired
    teacher's account no longer signs in.
+7. Admin management: ✅ API (7a) for editing / retiring teachers and rooms and for staff accounts
+   (add a teacher's sign-in, reset a password, turn off / on). Next: the Blazor screens (7b).
 
 Out of scope: fees and payments, real SMS / WhatsApp / email sending, real student data.
 
