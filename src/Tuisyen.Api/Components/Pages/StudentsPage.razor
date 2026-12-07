@@ -45,34 +45,49 @@
     <aside class="card enrolpanel" aria-labelledby="add-h">
         <h2 id="add-h">@L["Students.AddHeading"]</h2>
         <form class="form single" @onsubmit="AddAsync" @onsubmit:preventDefault>
-            <label>@L["Students.StudentName"]
-                <input id="student-name" @bind="name" maxlength="@StudentService.NameMax" placeholder="@L["Students.StudentNameExample"]" />
-                <Errors For="name" Of="problems" />
-            </label>
-            <label>@L["Students.SchoolYear"]
-                <input id="student-level" @bind="level" maxlength="@StudentService.SchoolLevelMax" placeholder="@L["ClassForm.LevelExample"]" />
-                <Errors For="schoolLevel" Of="problems" />
-            </label>
-            <label>@L["Students.Guardian"]
-                <select id="student-guardian" @bind="guardianId">
+            <div class="field">
+                <label for="student-name">@L["Students.StudentName"]</label>
+                <input id="student-name" @bind="name" maxlength="@StudentService.NameMax" placeholder="@L["Students.StudentNameExample"]"
+                       aria-invalid="@FieldAria.Invalid(problems, "name")"
+                       aria-describedby="@FieldAria.DescribedBy(problems, "student-name-error", "name")" />
+                <Errors For="name" Of="problems" Id="student-name-error" />
+            </div>
+            <div class="field">
+                <label for="student-level">@L["Students.SchoolYear"]</label>
+                <input id="student-level" @bind="level" maxlength="@StudentService.SchoolLevelMax" placeholder="@L["ClassForm.LevelExample"]"
+                       aria-invalid="@FieldAria.Invalid(problems, "schoolLevel")"
+                       aria-describedby="@FieldAria.DescribedBy(problems, "student-level-error", "schoolLevel")" />
+                <Errors For="schoolLevel" Of="problems" Id="student-level-error" />
+            </div>
+            <div class="field">
+                <label for="student-guardian">@L["Students.Guardian"]</label>
+                <select id="student-guardian" @bind="guardianId"
+                        aria-invalid="@FieldAria.Invalid(problems, "guardianId")"
+                        aria-describedby="@FieldAria.DescribedBy(problems, "student-guardian-error", "guardianId")">
                     <option value="0">@L["Students.NewGuardianOption"]</option>
                     @foreach (var g in guardians)
                     {
                         <option value="@g.Id">@g.Name</option>
                     }
                 </select>
-                <Errors For="guardianId" Of="problems" />
-            </label>
+                <Errors For="guardianId" Of="problems" Id="student-guardian-error" />
+            </div>
             @if (guardianId == 0)
             {
-                <label>@L["Students.NewGuardianName"]
-                    <input id="guardian-name" @bind="guardianName" maxlength="@StudentService.NameMax" placeholder="@L["Students.GuardianNameExample"]" />
-                    <Errors For="guardian.name" Of="problems" />
-                </label>
-                <label><span>@L["Students.Phone"] <span class="hint">@L["ClassForm.Optional"]</span></span>
-                    <input id="guardian-phone" @bind="guardianPhone" inputmode="tel" maxlength="20" />
-                    <Errors For="guardian.phone" Of="problems" />
-                </label>
+                <div class="field">
+                    <label for="guardian-name">@L["Students.NewGuardianName"]</label>
+                    <input id="guardian-name" @bind="guardianName" maxlength="@StudentService.NameMax" placeholder="@L["Students.GuardianNameExample"]"
+                           aria-invalid="@FieldAria.Invalid(problems, "guardian.name")"
+                           aria-describedby="@FieldAria.DescribedBy(problems, "guardian-name-error", "guardian.name")" />
+                    <Errors For="guardian.name" Of="problems" Id="guardian-name-error" />
+                </div>
+                <div class="field">
+                    <label for="guardian-phone"><span>@L["Students.Phone"] <span class="hint">@L["ClassForm.Optional"]</span></span></label>
+                    <input id="guardian-phone" @bind="guardianPhone" inputmode="tel" maxlength="20"
+                           aria-invalid="@FieldAria.Invalid(problems, "guardian.phone")"
+                           aria-describedby="@FieldAria.DescribedBy(problems, "guardian-phone-error", "guardian.phone")" />
+                    <Errors For="guardian.phone" Of="problems" Id="guardian-phone-error" />
+                </div>
             }
             <button type="submit" class="btn primary" disabled="@busy">@L["Students.Add"]</button>
         </form>

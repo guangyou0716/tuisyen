@@ -28,6 +28,7 @@
     <ProjectReference Include="..\Tuisyen.Core\Tuisyen.Core.csproj" />
     <!-- Same day-grid maths as the real timetable page (one source file, linked one way: demo -> api). -->
     <Compile Include="..\Tuisyen.Api\Components\TimetableLayout.cs" Link="Ui\TimetableLayout.cs" />
+    <Compile Include="..\Tuisyen.Api\Components\FieldAria.cs" Link="Ui\FieldAria.cs" />
     <!--
       The server's words and their formatting, linked one way (demo -> api): Text.resx (+ ms, zh-Hans) keeps its
       manifest name Tuisyen.Api.Localization.Text, so IStringLocalizer<Text> finds it here too. Demo-only words are in

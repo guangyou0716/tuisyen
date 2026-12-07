@@ -122,6 +122,9 @@ test('students: a form with errors puts focus on the first wrong field, a new st
   await page.locator('#student-name').fill('Pelajar Ujian (demo)');
   await page.getByRole('button', { name: 'Add student' }).click();
   await expect(page.locator('#student-level')).toBeFocused();
+  // what a screen reader announces on arrival: the label as the name, the message as the description
+  await expect(page.locator('#student-level')).toHaveAccessibleName('School year');
+  await expect(page.locator('#student-level')).toHaveAccessibleDescription(await page.locator('#student-level-error').innerText());
   await page.locator('#student-level').fill('Form 2');
   await page.locator('#guardian-name').fill('Penjaga Ujian (demo)');
   await page.getByRole('button', { name: 'Add student' }).click();

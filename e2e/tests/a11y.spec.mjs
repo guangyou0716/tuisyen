@@ -47,10 +47,10 @@ test.describe('front desk (admin)', () => {
     await open(page, '/classes/new');
     await page.getByLabel('Class name', { exact: true }).fill('Clash check (e2e)');
     await page.getByLabel('Level', { exact: true }).fill('Form 4');
-    await page.getByLabel(/^Subject/).selectOption({ index: 1 });
-    await page.getByLabel(/^Teacher/).selectOption(String(existing.teacher.id));
-    await page.getByLabel(/^Room/).selectOption(String(existing.room.id));
-    await page.getByLabel(/^Day/).selectOption(existing.day);
+    await page.getByLabel('Subject', { exact: true }).selectOption({ index: 1 });
+    await page.getByLabel('Teacher', { exact: true }).selectOption(String(existing.teacher.id));
+    await page.getByLabel('Room', { exact: true }).selectOption(String(existing.room.id));
+    await page.getByLabel(/^Day/).selectOption(existing.day); // this label wraps its select, so its text holds the options
     await page.getByLabel('Starts', { exact: true }).fill(existing.start.slice(0, 5));
     await page.getByLabel('Ends', { exact: true }).fill(existing.end.slice(0, 5));
     await page.getByLabel('Ends', { exact: true }).press('Tab');
