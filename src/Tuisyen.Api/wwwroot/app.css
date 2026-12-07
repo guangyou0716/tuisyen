@@ -56,7 +56,9 @@ h1:focus { outline: none; } /* Blazor moves focus to the page heading after navi
 .notice.ok { background: var(--ok-bg); color: var(--ok); }
 .notice.bad { background: var(--bad-bg); color: var(--bad); }
 
-.daytabs { display: grid; grid-template-columns: repeat(7, 1fr); gap: .5rem; margin-bottom: 1rem; }
+/* minmax(0, 1fr), not 1fr: a plain 1fr track never shrinks below its content, so a long day name or a wide form
+   field pushed the whole page sideways instead of wrapping (570-660 px timetable, 570-640 px class form, BM). */
+.daytabs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .5rem; margin-bottom: 1rem; }
 .tab {
     display: grid; grid-template-columns: 1fr auto; padding: .55rem .75rem; border-radius: var(--radius);
     background: var(--card); border: 1px solid var(--line); color: var(--ink); text-decoration: none;
@@ -110,7 +112,7 @@ h1:focus { outline: none; } /* Blazor moves focus to the page heading after navi
 
 .formlayout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 1rem; align-items: start; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.25rem; }
-.form { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.25rem; }
+.form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.25rem; }
 .form .wide { grid-column: 1 / -1; }
 .form label, .form .field { display: flex; flex-direction: column; gap: .35rem; font-weight: 600; font-size: .9rem; }
 /* .field: label + input + messages as siblings, so a message is the input's description, not part of its name */
@@ -119,8 +121,10 @@ h1:focus { outline: none; } /* Blazor moves focus to the page heading after navi
 .form input, .form select {
     font: inherit; font-weight: 400; min-height: 40px; padding: .45rem .6rem;
     border: 1px solid #cfd6e2; border-radius: 8px; background: white; color: var(--ink);
+    width: 100%; min-width: 0; /* date and time inputs have a wide built-in size */
 }
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+/* Start/end and first/last date sit side by side when there is room and stack when a half would clip the value. */
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: .75rem; }
 .fielderror { color: var(--bad); font-weight: 500; font-size: .85rem; }
 .fielderrors { display: grid; gap: .2rem; }
 .form [aria-invalid="true"], .inlineedit [aria-invalid="true"], .addrow [aria-invalid="true"] { border-color: var(--bad); }
@@ -134,19 +138,21 @@ h1:focus { outline: none; } /* Blazor moves focus to the page heading after navi
 .kind { font-size: .78rem; background: white; color: var(--bad); padding: .1rem .5rem; border-radius: 999px; border: 1px solid #f4c7c2; }
 
 @media (max-width: 860px) {
-    .formlayout { grid-template-columns: 1fr; }
+    .formlayout { grid-template-columns: minmax(0, 1fr); }
     .checkpanel { position: static; }
     .demo-note { display: none; }
 }
 @media (max-width: 560px) {
     .topbar { gap: .5rem; padding: .6rem 1rem; }
     .topbar nav a { padding: .4rem .5rem; }
-    .form, .pair { grid-template-columns: 1fr; }
-    .daytabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .form { grid-template-columns: minmax(0, 1fr); }
     .tab { grid-template-columns: 1fr auto; padding: .45rem .55rem; }
     .tab .ddate { font-size: .75rem; }
     .page { padding: 1rem; }
 }
+/* Seven day tabs need about 690 px; below that they go to two rows of four. */
+@media (max-width: 720px) { .daytabs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.tab .dname, .tab .ddate { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 380px) { /* 320 px (WCAG reflow): the count goes under the date instead of beside it */
     .tab { grid-template-columns: 1fr; }
     .tab .count { grid-row: 3; grid-column: 1; justify-self: start; margin-top: .2rem; }
@@ -179,7 +185,7 @@ h1:focus { outline: none; } /* Blazor moves focus to the page heading after navi
 .hint { color: var(--muted); font-size: .88rem; margin: 0; }
 .small { font-size: .88rem; }
 @media (max-width: 860px) {
-    .rosterlayout { grid-template-columns: 1fr; }
+    .rosterlayout { grid-template-columns: minmax(0, 1fr); }
     .enrolpanel { position: static; order: -1; }
 }
 @media (max-width: 560px) {
@@ -194,6 +200,11 @@ h1:focus { outline: none; } /* Blazor moves focus to the page heading after navi
 .list th, .list td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--line); }
 .list th { color: var(--muted); font-size: .82rem; text-transform: uppercase; letter-spacing: .03em; }
 .list tr.just-added td { background: var(--ok-bg); }
+/* Long BM column headings and headings must not push a phone page sideways (the demo's wider students table also
+   scrolls inside its card: .tablescroll). */
+.tablescroll { overflow-x: auto; }
+.list th { overflow-wrap: anywhere; }
+.card h2, .search { overflow-wrap: break-word; }
 
 /* Admin: teachers, rooms, staff accounts */
 .managecols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
