@@ -21,8 +21,4 @@
 .topbar .signout .who { white-space: nowrap; }
 @media (max-width: 1279px) { .topbar .demo-note { display: none; } .topbar .langs { margin-left: auto; } }
 @media (max-width: 860px) { .topbar nav { order: 3; width: 100%; flex-wrap: wrap; } }
-/* Long column headings (BM) must not push a phone page sideways: the students table scrolls inside its card. */
-.tablescroll { overflow-x: auto; }
-.list th { overflow-wrap: anywhere; }
-@media (max-width: 860px) { .rosterlayout { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 560px) { .demobanner { padding: .5rem 1rem; } }

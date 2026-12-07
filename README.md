@@ -148,6 +148,11 @@ a plain `zh` → 简体中文; Traditional-only and everything else → English)
   instead of `disabled`, same one-save-per-row guard), so a teacher can mark a class from the keyboard.
 - **Reflow at 320 px** (WCAG 1.4.10): no page scrolls sideways (the timetable grid itself may; it is
   a two-dimensional table); the day tabs wrap their counts.
+- **Every width, every language** (9c): [`e2e/tests/layout.spec.mjs`](e2e/tests/layout.spec.mjs)
+  walks every main page from 320 to 1280 px in English, BM and Chinese and fails if the page scrolls
+  sideways or any text sticks out of its box. Grid columns use `minmax(0, 1fr)` (a plain `1fr` never
+  shrinks below its content), the day tabs go to two rows below 720 px, and start/end and date pairs
+  stack when half a column would clip the value.
 - **Focus ring** in the brand blue (6.7:1 on white, 6.2:1 on the page background; was 2.1:1).
 - Already in place and now checked: labels on every control, one `h1` per page with focus moved to it
   on navigation, `aria-pressed` attendance buttons, `role="status"` / `role="alert"` notices, a live
@@ -568,8 +573,9 @@ e2e/                  Playwright + axe-core browser tests against a running serv
    attendance and their messages; 8c-1 / 8c-2: the browser demo, every page). The public demo
    needs a redeploy to show it.
 9. Accessibility: ✅ axe-core (WCAG 2.2 AA) on every staff page and keyboard-focus checks in a real
-   browser in CI, focus kept after in-place changes, 320 px reflow, contrast fixes (9a).
-   Next: field errors tied to their inputs (`aria-invalid` / `aria-describedby`).
+   browser in CI, focus kept after in-place changes, 320 px reflow, contrast fixes (9a); field
+   errors tied to their inputs with `aria-invalid` / `aria-describedby` (9b); no sideways scrolling
+   or clipped text at any width from 320 to 1280 px in all three languages (9c).
 
 Out of scope: fees and payments, real SMS / WhatsApp / email sending, real student data.
 
