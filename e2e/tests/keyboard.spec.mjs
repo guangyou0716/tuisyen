@@ -156,3 +156,29 @@ test('no sideways scrolling at 320 px', async ({ page }) => {
     expect(overflow, `${path} scrolls sideways at 320 px`).toBeLessThanOrEqual(0);
   }
 });
+
+test('header: the signed-in name stays on one line beside Sign out, and the bar never scrolls sideways', async ({ page }) => {
+  for (const lang of ['en', 'ms', 'zh-Hans']) {
+    await page.setViewportSize({ width: 1280, height: 700 });
+    await open(page, '/', { interactive: false });
+    await page.locator(`button[name="culture"][value="${lang}"]`).click();
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    for (const width of [1280, 1200, 1180, 1100, 1000, 900, 760, 600]) {
+      await page.setViewportSize({ width, height: 700 });
+      const bar = await page.evaluate(() => {
+        const who = document.querySelector('.topbar .signout .who');
+        const out = document.querySelector('.topbar .signout button').getBoundingClientRect();
+        const name = who.getBoundingClientRect();
+        const text = document.createRange(); // one rect per line of text (the span itself is one flex item box)
+        text.selectNodeContents(who);
+        return {
+          lines: new Set([...text.getClientRects()].map(r => Math.round(r.top))).size,
+          beside: name.right <= out.left && Math.abs((name.top + name.bottom) / 2 - (out.top + out.bottom) / 2) < 4,
+          sticksOut: [...document.querySelectorAll('.topbar *')].some(e => e.getBoundingClientRect().right > innerWidth + 0.5),
+        };
+      });
+      expect(bar, `${lang} at ${width} px`).toEqual({ lines: 1, beside: true, sticksOut: false });
+    }
+  }
+  await page.locator('button[name="culture"][value="en"]').click();
+});
