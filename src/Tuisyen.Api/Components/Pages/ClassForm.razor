@@ -35,48 +35,66 @@ else
 {
     <div class="formlayout">
         <form class="card form" @onsubmit="SaveAsync" @onsubmit:preventDefault>
-            <label class="wide">@L["ClassForm.Name"]
-                <input @bind="m.Name" @bind:after="CheckAsync" maxlength="@ClassService.NameMax" placeholder="@L["ClassForm.NameExample"]" />
-                <Problems For="name" Of="check" />
-            </label>
-            <label>@L["ClassForm.Level"]
-                <input @bind="m.Level" @bind:after="CheckAsync" maxlength="@ClassService.LevelMax" placeholder="@L["ClassForm.LevelExample"]" />
-                <Problems For="level" Of="check" />
-            </label>
-            <label>@L["ClassForm.Subject"]
-                <select @bind="m.SubjectId" @bind:after="CheckAsync">
+            <div class="field wide">
+                <label for="class-name">@L["ClassForm.Name"]</label>
+                <input id="class-name" @bind="m.Name" @bind:after="CheckAsync" maxlength="@ClassService.NameMax" placeholder="@L["ClassForm.NameExample"]"
+                       aria-invalid="@FieldAria.Invalid(check?.Problems, "name")"
+                       aria-describedby="@FieldAria.DescribedBy(check?.Problems, "class-name-error", "name")" />
+                <Problems For="name" Of="check" Id="class-name-error" />
+            </div>
+            <div class="field">
+                <label for="class-level">@L["ClassForm.Level"]</label>
+                <input id="class-level" @bind="m.Level" @bind:after="CheckAsync" maxlength="@ClassService.LevelMax" placeholder="@L["ClassForm.LevelExample"]"
+                       aria-invalid="@FieldAria.Invalid(check?.Problems, "level")"
+                       aria-describedby="@FieldAria.DescribedBy(check?.Problems, "class-level-error", "level")" />
+                <Problems For="level" Of="check" Id="class-level-error" />
+            </div>
+            <div class="field">
+                <label for="class-subject">@L["ClassForm.Subject"]</label>
+                <select id="class-subject" @bind="m.SubjectId" @bind:after="CheckAsync"
+                        aria-invalid="@FieldAria.Invalid(check?.Problems, "subjectId")"
+                        aria-describedby="@FieldAria.DescribedBy(check?.Problems, "class-subject-error", "subjectId")">
                     <option value="0">@L["ClassForm.Choose"]</option>
                     @foreach (var s in lists.Subjects)
                     {
                         <option value="@s.Id">@s.Name</option>
                     }
                 </select>
-                <Problems For="subjectId" Of="check" />
-            </label>
-            <label>@L["ClassForm.Teacher"]
-                <select @bind="m.TeacherId" @bind:after="CheckAsync">
+                <Problems For="subjectId" Of="check" Id="class-subject-error" />
+            </div>
+            <div class="field">
+                <label for="class-teacher">@L["ClassForm.Teacher"]</label>
+                <select id="class-teacher" @bind="m.TeacherId" @bind:after="CheckAsync"
+                        aria-invalid="@FieldAria.Invalid(check?.Problems, "teacherId")"
+                        aria-describedby="@FieldAria.DescribedBy(check?.Problems, "class-teacher-error", "teacherId")">
                     <option value="0">@L["ClassForm.Choose"]</option>
                     @foreach (var t in lists.Teachers)
                     {
                         <option value="@t.Id">@t.Name</option>
                     }
                 </select>
-                <Problems For="teacherId" Of="check" />
-            </label>
-            <label>@L["ClassForm.Room"]
-                <select @bind="m.RoomId" @bind:after="CheckAsync">
+                <Problems For="teacherId" Of="check" Id="class-teacher-error" />
+            </div>
+            <div class="field">
+                <label for="class-room">@L["ClassForm.Room"]</label>
+                <select id="class-room" @bind="m.RoomId" @bind:after="CheckAsync"
+                        aria-invalid="@FieldAria.Invalid(check?.Problems, "roomId")"
+                        aria-describedby="@FieldAria.DescribedBy(check?.Problems, "class-room-error", "roomId")">
                     <option value="0">@L["ClassForm.Choose"]</option>
                     @foreach (var r in lists.Rooms)
                     {
                         <option value="@r.Id">@L["ClassForm.RoomOption", r.Name, r.Seats]</option>
                     }
                 </select>
-                <Problems For="roomId" Of="check" />
-            </label>
-            <label>@L["ClassForm.Seats"]
-                <input type="number" min="1" @bind="m.Capacity" @bind:after="CheckAsync" />
-                <Problems For="capacity" Of="check" />
-            </label>
+                <Problems For="roomId" Of="check" Id="class-room-error" />
+            </div>
+            <div class="field">
+                <label for="class-seats">@L["ClassForm.Seats"]</label>
+                <input id="class-seats" type="number" min="1" @bind="m.Capacity" @bind:after="CheckAsync"
+                       aria-invalid="@FieldAria.Invalid(check?.Problems, "capacity")"
+                       aria-describedby="@FieldAria.DescribedBy(check?.Problems, "class-seats-error", "capacity")" />
+                <Problems For="capacity" Of="check" Id="class-seats-error" />
+            </div>
             <label>@L["ClassForm.Day"]
                 <select @bind="m.Day" @bind:after="CheckAsync">
                     @foreach (var d in Days)
@@ -87,22 +105,30 @@ else
             </label>
             <div class="pair">
                 <label>@L["ClassForm.Starts"]
-                    <input type="time" step="300" @bind="m.Start" @bind:after="CheckAsync" />
+                    <input type="time" step="300" @bind="m.Start" @bind:after="CheckAsync"
+                           aria-invalid="@FieldAria.Invalid(check?.Problems, "time")"
+                           aria-describedby="@FieldAria.DescribedBy(check?.Problems, "class-time-error", "time")" />
                 </label>
                 <label>@L["ClassForm.Ends"]
-                    <input type="time" step="300" @bind="m.End" @bind:after="CheckAsync" />
+                    <input type="time" step="300" @bind="m.End" @bind:after="CheckAsync"
+                           aria-invalid="@FieldAria.Invalid(check?.Problems, "time")"
+                           aria-describedby="@FieldAria.DescribedBy(check?.Problems, "class-time-error", "time")" />
                 </label>
             </div>
-            <div class="wide"><Problems For="time" Of="check" /></div>
+            <div class="wide"><Problems For="time" Of="check" Id="class-time-error" /></div>
             <div class="pair">
                 <label>@L["ClassForm.FirstDate"]
-                    <input type="date" @bind="m.StartsOn" @bind:after="CheckAsync" />
+                    <input type="date" @bind="m.StartsOn" @bind:after="CheckAsync"
+                           aria-invalid="@FieldAria.Invalid(check?.Problems, "dates")"
+                           aria-describedby="@FieldAria.DescribedBy(check?.Problems, "class-dates-error", "dates")" />
                 </label>
                 <label><span>@L["ClassForm.LastDate"] <span class="hint">@L["ClassForm.Optional"]</span></span>
-                    <input type="date" @bind="m.EndsOn" @bind:after="CheckAsync" />
+                    <input type="date" @bind="m.EndsOn" @bind:after="CheckAsync"
+                           aria-invalid="@FieldAria.Invalid(check?.Problems, "dates")"
+                           aria-describedby="@FieldAria.DescribedBy(check?.Problems, "class-dates-error", "dates")" />
                 </label>
             </div>
-            <div class="wide"><Problems For="dates" Of="check" /></div>
+            <div class="wide"><Problems For="dates" Of="check" Id="class-dates-error" /></div>
 
             @if (saveError is not null)
             {

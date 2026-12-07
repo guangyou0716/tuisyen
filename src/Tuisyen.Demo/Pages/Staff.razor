@@ -52,9 +52,11 @@ else if (Allowed)
                         {
                             <form class="inlineedit" @onsubmit="() => Reset(a)" @onsubmit:preventDefault>
                                 <label>@L["Staff.NewPasswordFor", a.UserName]
-                                    <input type="password" autocomplete="new-password" @bind="resetPassword" maxlength="@SignInRules.PasswordMax" />
+                                    <input type="password" autocomplete="new-password" @bind="resetPassword" maxlength="@SignInRules.PasswordMax"
+                                           aria-invalid="@FieldAria.Invalid(resetProblems, "password")"
+                                           aria-describedby="@FieldAria.DescribedBy(resetProblems, "reset-pw-error", "password")" />
                                 </label>
-                                <Errors For="password" Of="resetProblems" />
+                                <Errors For="password" Of="resetProblems" Id="reset-pw-error" />
                                 <p class="hint">@ResetHint(a, me)</p>
                                 <div class="rowactions">
                                     <button type="submit" class="btn primary small">@L["Staff.SetPassword"]</button>
@@ -97,28 +99,40 @@ else if (Allowed)
             else
             {
                 <form class="form single" @onsubmit="Add" @onsubmit:preventDefault>
-                    <label>@L["Staff.Teacher"]
-                        <select @bind="teacherId" @bind:after="SuggestName">
+                    <div class="field">
+                        <label for="add-teacher">@L["Staff.Teacher"]</label>
+                        <select id="add-teacher" @bind="teacherId" @bind:after="SuggestName"
+                                aria-invalid="@FieldAria.Invalid(problems, "teacherId")"
+                                aria-describedby="@FieldAria.DescribedBy(problems, "add-teacher-error", "teacherId")">
                             <option value="0">@L["Staff.PickTeacher"]</option>
                             @foreach (var t in teachersWithout)
                             {
                                 <option value="@t.Id">@t.Name</option>
                             }
                         </select>
-                        <Errors For="teacherId" Of="problems" />
-                    </label>
-                    <label>@L["Login.UserName"]
-                        <input @bind="userName" maxlength="@AdminRules.UserNameMax" autocomplete="off" placeholder="@L["Staff.UserNameExample"]" />
-                        <Errors For="userName" Of="problems" />
-                    </label>
-                    <label>@L["Staff.DisplayName"]
-                        <input @bind="displayName" maxlength="@AdminRules.DisplayNameMax" />
-                        <Errors For="displayName" Of="problems" />
-                    </label>
-                    <label>@L["Staff.FirstPassword"]
-                        <input type="password" autocomplete="new-password" @bind="password" maxlength="@SignInRules.PasswordMax" />
-                        <Errors For="password" Of="problems" />
-                    </label>
+                        <Errors For="teacherId" Of="problems" Id="add-teacher-error" />
+                    </div>
+                    <div class="field">
+                        <label for="add-user-name">@L["Login.UserName"]</label>
+                        <input id="add-user-name" @bind="userName" maxlength="@AdminRules.UserNameMax" autocomplete="off" placeholder="@L["Staff.UserNameExample"]"
+                               aria-invalid="@FieldAria.Invalid(problems, "userName")"
+                               aria-describedby="@FieldAria.DescribedBy(problems, "add-user-name-error", "userName")" />
+                        <Errors For="userName" Of="problems" Id="add-user-name-error" />
+                    </div>
+                    <div class="field">
+                        <label for="add-display-name">@L["Staff.DisplayName"]</label>
+                        <input id="add-display-name" @bind="displayName" maxlength="@AdminRules.DisplayNameMax"
+                               aria-invalid="@FieldAria.Invalid(problems, "displayName")"
+                               aria-describedby="@FieldAria.DescribedBy(problems, "add-display-name-error", "displayName")" />
+                        <Errors For="displayName" Of="problems" Id="add-display-name-error" />
+                    </div>
+                    <div class="field">
+                        <label for="add-password">@L["Staff.FirstPassword"]</label>
+                        <input id="add-password" type="password" autocomplete="new-password" @bind="password" maxlength="@SignInRules.PasswordMax"
+                               aria-invalid="@FieldAria.Invalid(problems, "password")"
+                               aria-describedby="@FieldAria.DescribedBy(problems, "add-password-error", "password")" />
+                        <Errors For="password" Of="problems" Id="add-password-error" />
+                    </div>
                     <p class="hint">@L["Staff.PasswordHint", SignInRules.PasswordMin]</p>
                     <button type="submit" class="btn primary">@L["Staff.AddSignIn"]</button>
                 </form>

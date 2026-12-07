@@ -1,12 +1,16 @@
-@if (Of.Problems.TryGetValue(For, out var list))
+@* Class form messages; see Errors.razor for how the field refers to them. *@
+@if (Of.Problems.TryGetValue(For, out var list) && list.Length > 0)
 {
-    @foreach (var p in list)
-    {
-        <span class="fielderror">@p</span>
-    }
+    <span class="fielderrors" id="@Id">
+        @foreach (var p in list)
+        {
+            <span class="fielderror">@p</span>
+        }
+    </span>
 }
 
 @code {
     [Parameter, EditorRequired] public string For { get; set; } = "";
     [Parameter, EditorRequired] public ClassCheck Of { get; set; } = null!;
+    [Parameter] public string? Id { get; set; }
 }

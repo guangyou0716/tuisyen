@@ -1,13 +1,19 @@
-@* Field messages from a problems dictionary, e.g. <Errors For="name" Of="problems" /> *@
-@if (Of is { } all && all.TryGetValue(For, out var messages))
+@* Field messages from a problems dictionary, e.g. <Errors For="name" Of="problems" Id="student-name-error" />.
+   Give the field aria-describedby / aria-invalid from FieldAria with the same id, and keep this outside its <label>
+   (text inside a label becomes part of the field's name). *@
+@if (Of is { } all && all.TryGetValue(For, out var messages) && messages.Length > 0)
 {
-    @foreach (var message in messages)
-    {
-        <span class="fielderror">@message</span>
-    }
+    <span class="fielderrors" id="@Id">
+        @foreach (var message in messages)
+        {
+            <span class="fielderror">@message</span>
+        }
+    </span>
 }
 
 @code {
     [Parameter, EditorRequired] public string For { get; set; } = "";
     [Parameter] public IDictionary<string, string[]>? Of { get; set; }
+    /// <summary>Id of the messages element, for the field's aria-describedby.</summary>
+    [Parameter] public string? Id { get; set; }
 }

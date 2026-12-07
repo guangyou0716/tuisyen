@@ -112,7 +112,9 @@ h1:focus { outline: none; } /* Blazor moves focus to the page heading after navi
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.25rem; }
 .form { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.25rem; }
 .form .wide { grid-column: 1 / -1; }
-.form label { display: flex; flex-direction: column; gap: .35rem; font-weight: 600; font-size: .9rem; }
+.form label, .form .field { display: flex; flex-direction: column; gap: .35rem; font-weight: 600; font-size: .9rem; }
+/* .field: label + input + messages as siblings, so a message is the input's description, not part of its name */
+.form .field > label { display: block; }
 .form .hint { color: var(--muted); font-weight: 400; }
 .form input, .form select {
     font: inherit; font-weight: 400; min-height: 40px; padding: .45rem .6rem;
@@ -120,6 +122,8 @@ h1:focus { outline: none; } /* Blazor moves focus to the page heading after navi
 }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
 .fielderror { color: var(--bad); font-weight: 500; font-size: .85rem; }
+.fielderrors { display: grid; gap: .2rem; }
+.form [aria-invalid="true"], .inlineedit [aria-invalid="true"], .addrow [aria-invalid="true"] { border-color: var(--bad); }
 .actions { display: flex; gap: .75rem; }
 .checkpanel { position: sticky; top: 1rem; }
 .fits { color: var(--ok); background: var(--ok-bg); padding: .7rem .9rem; border-radius: 8px; font-weight: 600; margin: 0; }

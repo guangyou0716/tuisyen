@@ -33,48 +33,66 @@ else if (Allowed)
     {
         <div class="formlayout">
             <form class="card form" @onsubmit="Save">
-                <label class="wide">@L["ClassForm.Name"]
-                    <input @bind="name" @bind:after="Recheck" maxlength="80" placeholder="@L["ClassForm.NameExample"]" />
-                    <FieldProblems For="name" Of="check" />
-                </label>
-                <label>@L["ClassForm.Level"]
-                    <input @bind="level" @bind:after="Recheck" maxlength="20" placeholder="@L["ClassForm.LevelExample"]" />
-                    <FieldProblems For="level" Of="check" />
-                </label>
-                <label>@L["ClassForm.Subject"]
-                    <select @bind="subjectId" @bind:after="Recheck">
+                <div class="field wide">
+                    <label for="class-name">@L["ClassForm.Name"]</label>
+                    <input id="class-name" @bind="name" @bind:after="Recheck" maxlength="80" placeholder="@L["ClassForm.NameExample"]"
+                           aria-invalid="@FieldAria.Invalid(check.Problems, "name")"
+                           aria-describedby="@FieldAria.DescribedBy(check.Problems, "class-name-error", "name")" />
+                    <FieldProblems For="name" Of="check" Id="class-name-error" />
+                </div>
+                <div class="field">
+                    <label for="class-level">@L["ClassForm.Level"]</label>
+                    <input id="class-level" @bind="level" @bind:after="Recheck" maxlength="20" placeholder="@L["ClassForm.LevelExample"]"
+                           aria-invalid="@FieldAria.Invalid(check.Problems, "level")"
+                           aria-describedby="@FieldAria.DescribedBy(check.Problems, "class-level-error", "level")" />
+                    <FieldProblems For="level" Of="check" Id="class-level-error" />
+                </div>
+                <div class="field">
+                    <label for="class-subject">@L["ClassForm.Subject"]</label>
+                    <select id="class-subject" @bind="subjectId" @bind:after="Recheck"
+                            aria-invalid="@FieldAria.Invalid(check.Problems, "subjectId")"
+                            aria-describedby="@FieldAria.DescribedBy(check.Problems, "class-subject-error", "subjectId")">
                         <option value="0">@L["ClassForm.Choose"]</option>
                         @foreach (var s in Centre.State.Subjects.OrderBy(s => s.Name, StringComparer.Ordinal))
                         {
                             <option value="@s.Id">@s.Name</option>
                         }
                     </select>
-                    <FieldProblems For="subjectId" Of="check" />
-                </label>
-                <label>@L["ClassForm.Teacher"]
-                    <select @bind="teacherId" @bind:after="Recheck">
+                    <FieldProblems For="subjectId" Of="check" Id="class-subject-error" />
+                </div>
+                <div class="field">
+                    <label for="class-teacher">@L["ClassForm.Teacher"]</label>
+                    <select id="class-teacher" @bind="teacherId" @bind:after="Recheck"
+                            aria-invalid="@FieldAria.Invalid(check.Problems, "teacherId")"
+                            aria-describedby="@FieldAria.DescribedBy(check.Problems, "class-teacher-error", "teacherId")">
                         <option value="0">@L["ClassForm.Choose"]</option>
                         @foreach (var t in Centre.State.Teachers.Where(t => t.IsActive).OrderBy(t => t.Name, StringComparer.Ordinal))
                         {
                             <option value="@t.Id">@t.Name</option>
                         }
                     </select>
-                    <FieldProblems For="teacherId" Of="check" />
-                </label>
-                <label>@L["ClassForm.Room"]
-                    <select @bind="roomId" @bind:after="Recheck">
+                    <FieldProblems For="teacherId" Of="check" Id="class-teacher-error" />
+                </div>
+                <div class="field">
+                    <label for="class-room">@L["ClassForm.Room"]</label>
+                    <select id="class-room" @bind="roomId" @bind:after="Recheck"
+                            aria-invalid="@FieldAria.Invalid(check.Problems, "roomId")"
+                            aria-describedby="@FieldAria.DescribedBy(check.Problems, "class-room-error", "roomId")">
                         <option value="0">@L["ClassForm.Choose"]</option>
                         @foreach (var r in Centre.State.Rooms.Where(r => r.IsActive).OrderBy(r => r.Name, StringComparer.Ordinal))
                         {
                             <option value="@r.Id">@L["ClassForm.RoomOption", r.Name, r.Seats]</option>
                         }
                     </select>
-                    <FieldProblems For="roomId" Of="check" />
-                </label>
-                <label>@L["ClassForm.Seats"]
-                    <input type="number" min="1" @bind="capacity" @bind:after="Recheck" />
-                    <FieldProblems For="capacity" Of="check" />
-                </label>
+                    <FieldProblems For="roomId" Of="check" Id="class-room-error" />
+                </div>
+                <div class="field">
+                    <label for="class-seats">@L["ClassForm.Seats"]</label>
+                    <input id="class-seats" type="number" min="1" @bind="capacity" @bind:after="Recheck"
+                           aria-invalid="@FieldAria.Invalid(check.Problems, "capacity")"
+                           aria-describedby="@FieldAria.DescribedBy(check.Problems, "class-seats-error", "capacity")" />
+                    <FieldProblems For="capacity" Of="check" Id="class-seats-error" />
+                </div>
                 <label>@L["ClassForm.Day"]
                     <select @bind="day" @bind:after="Recheck">
                         @foreach (var d in Days)
@@ -84,17 +102,25 @@ else if (Allowed)
                     </select>
                 </label>
                 <div class="pair">
-                    <label>@L["ClassForm.Starts"] <input type="time" step="300" @bind="start" @bind:after="Recheck" /></label>
-                    <label>@L["ClassForm.Ends"] <input type="time" step="300" @bind="end" @bind:after="Recheck" /></label>
+                    <label>@L["ClassForm.Starts"] <input type="time" step="300" @bind="start" @bind:after="Recheck"
+                                                         aria-invalid="@FieldAria.Invalid(check.Problems, "time")"
+                                                         aria-describedby="@FieldAria.DescribedBy(check.Problems, "class-time-error", "time")" /></label>
+                    <label>@L["ClassForm.Ends"] <input type="time" step="300" @bind="end" @bind:after="Recheck"
+                                                       aria-invalid="@FieldAria.Invalid(check.Problems, "time")"
+                                                       aria-describedby="@FieldAria.DescribedBy(check.Problems, "class-time-error", "time")" /></label>
                 </div>
-                <div class="wide"><FieldProblems For="time" Of="check" /></div>
+                <div class="wide"><FieldProblems For="time" Of="check" Id="class-time-error" /></div>
                 <div class="pair">
-                    <label>@L["ClassForm.FirstDate"] <input type="date" @bind="startsOn" @bind:after="Recheck" /></label>
+                    <label>@L["ClassForm.FirstDate"] <input type="date" @bind="startsOn" @bind:after="Recheck"
+                                                            aria-invalid="@FieldAria.Invalid(check.Problems, "dates")"
+                                                            aria-describedby="@FieldAria.DescribedBy(check.Problems, "class-dates-error", "dates")" /></label>
                     <label><span>@L["ClassForm.LastDate"] <span class="hint">@L["ClassForm.Optional"]</span></span>
-                        <input type="date" @bind="endsOn" @bind:after="Recheck" />
+                        <input type="date" @bind="endsOn" @bind:after="Recheck"
+                               aria-invalid="@FieldAria.Invalid(check.Problems, "dates")"
+                               aria-describedby="@FieldAria.DescribedBy(check.Problems, "class-dates-error", "dates")" />
                     </label>
                 </div>
-                <div class="wide"><FieldProblems For="dates" Of="check" /></div>
+                <div class="wide"><FieldProblems For="dates" Of="check" Id="class-dates-error" /></div>
                 @if (refused)
                 {
                     <p class="notice bad wide" role="alert">@L["ClassForm.FixFirst"]</p>

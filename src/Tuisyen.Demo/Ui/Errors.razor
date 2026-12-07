@@ -1,12 +1,17 @@
-@if (Of is not null && Of.TryGetValue(For, out var list))
+@* Field messages; give the field aria-describedby / aria-invalid from FieldAria with the same Id, and keep this
+   outside its <label> (text inside a label becomes part of the field's name). *@
+@if (Of is not null && Of.TryGetValue(For, out var list) && list.Length > 0)
 {
-    @foreach (var p in list)
-    {
-        <span class="fielderror">@p</span>
-    }
+    <span class="fielderrors" id="@Id">
+        @foreach (var p in list)
+        {
+            <span class="fielderror">@p</span>
+        }
+    </span>
 }
 
 @code {
     [Parameter, EditorRequired] public string For { get; set; } = "";
     [Parameter] public IReadOnlyDictionary<string, string[]>? Of { get; set; }
+    [Parameter] public string? Id { get; set; }
 }

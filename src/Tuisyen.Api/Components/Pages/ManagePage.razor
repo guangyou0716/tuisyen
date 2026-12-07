@@ -40,8 +40,10 @@
                     @if (editing == TKey(t.Id))
                     {
                         <form class="inlineedit" @onsubmit="() => RenameTeacherAsync(t.Id)" @onsubmit:preventDefault>
-                            <label>@L["Manage.TeacherName"] <input id="edit-name" @bind="editName" maxlength="@CatalogAdmin.TeacherNameMax" /></label>
-                            <Errors For="name" Of="problems" />
+                            <label>@L["Manage.TeacherName"] <input id="edit-name" @bind="editName" maxlength="@CatalogAdmin.TeacherNameMax"
+                                                                   aria-invalid="@FieldAria.Invalid(problems, "name")"
+                                                                   aria-describedby="@FieldAria.DescribedBy(problems, "edit-name-error", "name")" /></label>
+                            <Errors For="name" Of="problems" Id="edit-name-error" />
                             <div class="rowactions">
                                 <button type="submit" class="btn primary small" disabled="@busy">@L["Common.Save"]</button>
                                 <button type="button" class="btn ghost small" disabled="@busy" @onclick="CancelEdit">@L["Common.Cancel"]</button>
@@ -76,8 +78,10 @@
             }
         </ul>
         <form class="addrow" @onsubmit="AddTeacherAsync" @onsubmit:preventDefault>
-            <label>@L["Manage.NewTeacher"] <input id="new-teacher" @bind="newTeacher" maxlength="@CatalogAdmin.TeacherNameMax" placeholder="@L["Manage.NewTeacherExample"]" /></label>
-            <Errors For="name" Of="addTeacherProblems" />
+            <label>@L["Manage.NewTeacher"] <input id="new-teacher" @bind="newTeacher" maxlength="@CatalogAdmin.TeacherNameMax" placeholder="@L["Manage.NewTeacherExample"]"
+                                                  aria-invalid="@FieldAria.Invalid(addTeacherProblems, "name")"
+                                                  aria-describedby="@FieldAria.DescribedBy(addTeacherProblems, "new-teacher-error", "name")" /></label>
+            <Errors For="name" Of="addTeacherProblems" Id="new-teacher-error" />
             <button type="submit" class="btn small" disabled="@busy">@L["Manage.AddTeacher"]</button>
         </form>
     </section>
@@ -92,11 +96,15 @@
                     {
                         <form class="inlineedit" @onsubmit="() => SaveRoomAsync(r.Id)" @onsubmit:preventDefault>
                             <div class="pair">
-                                <label>@L["Manage.RoomName"] <input id="edit-name" @bind="editName" maxlength="@CatalogAdmin.RoomNameMax" /></label>
-                                <label>@L["Manage.Seats"] <input id="edit-seats" type="number" min="1" max="@CatalogAdmin.SeatsMax" @bind="editSeats" /></label>
+                                <label>@L["Manage.RoomName"] <input id="edit-name" @bind="editName" maxlength="@CatalogAdmin.RoomNameMax"
+                                                                    aria-invalid="@FieldAria.Invalid(problems, "name")"
+                                                                    aria-describedby="@FieldAria.DescribedBy(problems, "edit-name-error", "name")" /></label>
+                                <label>@L["Manage.Seats"] <input id="edit-seats" type="number" min="1" max="@CatalogAdmin.SeatsMax" @bind="editSeats"
+                                                                 aria-invalid="@FieldAria.Invalid(problems, "seats")"
+                                                                 aria-describedby="@FieldAria.DescribedBy(problems, "edit-seats-error", "seats")" /></label>
                             </div>
-                            <Errors For="name" Of="problems" />
-                            <Errors For="seats" Of="problems" />
+                            <Errors For="name" Of="problems" Id="edit-name-error" />
+                            <Errors For="seats" Of="problems" Id="edit-seats-error" />
                             @if (r.LargestComingClass > 0)
                             {
                                 <p class="hint">@L["Manage.SeatFloorHint", r.LargestComingClass]</p>
@@ -136,11 +144,15 @@
         </ul>
         <form class="addrow" @onsubmit="AddRoomAsync" @onsubmit:preventDefault>
             <div class="pair">
-                <label>@L["Manage.NewRoom"] <input id="new-room" @bind="newRoom" maxlength="@CatalogAdmin.RoomNameMax" placeholder="@L["Manage.NewRoomExample"]" /></label>
-                <label>@L["Manage.Seats"] <input id="new-room-seats" type="number" min="1" max="@CatalogAdmin.SeatsMax" @bind="newSeats" /></label>
+                <label>@L["Manage.NewRoom"] <input id="new-room" @bind="newRoom" maxlength="@CatalogAdmin.RoomNameMax" placeholder="@L["Manage.NewRoomExample"]"
+                                                   aria-invalid="@FieldAria.Invalid(addRoomProblems, "name")"
+                                                   aria-describedby="@FieldAria.DescribedBy(addRoomProblems, "new-room-error", "name")" /></label>
+                <label>@L["Manage.Seats"] <input id="new-room-seats" type="number" min="1" max="@CatalogAdmin.SeatsMax" @bind="newSeats"
+                                                 aria-invalid="@FieldAria.Invalid(addRoomProblems, "seats")"
+                                                 aria-describedby="@FieldAria.DescribedBy(addRoomProblems, "new-room-seats-error", "seats")" /></label>
             </div>
-            <Errors For="name" Of="addRoomProblems" />
-            <Errors For="seats" Of="addRoomProblems" />
+            <Errors For="name" Of="addRoomProblems" Id="new-room-error" />
+            <Errors For="seats" Of="addRoomProblems" Id="new-room-seats-error" />
             <button type="submit" class="btn small" disabled="@busy">@L["Manage.AddRoom"]</button>
         </form>
     </section>
