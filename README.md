@@ -57,6 +57,13 @@ serve `artifacts/demo/wwwroot` with any static server that falls back to `index.
 `BASE=<url> node tools/demo-check.mjs` (sign-in, clash refusal, enrol + waiting list, teacher
 attendance, make-up booking, retire refused while classes meet, room seat floor, add / turn off a
 sign-in, own password reset, reset, zero console errors, phone width).
+Right after a deploy, Cloudflare's edge nodes switch to the new version a few seconds apart, so the new page
+can ask a node still on the old version for the new `_framework/dotnet.<fingerprint>.js`; that node does not
+have it and answers with its old `index.html`, which the browser's integrity check blocks. The demo therefore
+starts Blazor itself ([`js/boot.js`](src/Tuisyen.Demo/wwwroot/js/boot.js)): if start-up fails it reloads once
+(at most once a minute per tab), then shows the error bar. `BASE=<url> node tools/demo-skew-check.mjs` plays
+that old node in a real browser. Publish into an empty folder (`rm -rf artifacts/demo` first) so files from
+earlier builds are not uploaded again.
 
 | Timetable (rooms × time, one tab per day) | Class form with the live clash check |
 | --- | --- |
