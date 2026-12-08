@@ -28,7 +28,7 @@ test('every main page fits from 320 to 1280 px in English, Bahasa Melayu and Chi
   const { id, date } = await seededSession(page.request);
   const full = await classId(page.request, 'Form 1 Bahasa Melayu');
   const pages = [['/', false], ['/classes/new', true], [`/classes/${full}/roster`, true],
-    [`/classes/${id}/attendance/${date}`, true], ['/students', true], ['/manage', true], ['/staff', true]];
+    [`/classes/${id}/attendance/${date}`, true], ['/students', true], ['/manage', true], ['/staff', true], ['/parent', false]];
   for (const lang of ['en', 'ms', 'zh-Hans']) {
     await page.setViewportSize({ width: 1280, height: 800 });
     await open(page, '/', { interactive: false });

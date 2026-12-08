@@ -91,6 +91,10 @@ earlier builds are not uploaded again.
   locked after wrong passwords); add a teacher's sign-in (the teacher list only offers teachers
   without one), reset a password (ends that account's sessions; your own resets sign you out),
   turn off with a confirm step and turn on again. Your own row has no "Turn off".
+- **Parent codes** (`/students`, admins): "Parent code" on a student's row shows a one-time code
+  once, with its expiry, "Cancel this code" and "Done" (focus goes back to the row's button).
+- **Parent view** (`/parent`, no sign-in): type the code, see the child's summary once
+  (see "Parent view by one-time code"). A plain form: works without JavaScript, never echoes the code.
 
 ![Teachers and rooms: a refused seat cut](docs/admin-manage.png)
 ![Staff accounts](docs/admin-staff.png)
@@ -156,6 +160,9 @@ a plain `zh` → 简体中文; Traditional-only and everything else → English)
   instead of `disabled`, same one-save-per-row guard), so a teacher can mark a class from the keyboard.
 - **Reflow at 320 px** (WCAG 1.4.10): no page scrolls sideways (the timetable grid itself may; it is
   a two-dimensional table); the day tabs wrap their counts.
+- **Parent codes** (13c): [`e2e/tests/parent.spec.mjs`](e2e/tests/parent.spec.mjs) issues a code on the
+  Students page, cancels one, and redeems one in each language: axe on the card, the form, a wrong
+  code and the summary; focus; once only; no sideways scrolling from 320 px.
 - **Every width, every language** (9c): [`e2e/tests/layout.spec.mjs`](e2e/tests/layout.spec.mjs)
   walks every main page from 320 to 1280 px in English, BM and Chinese and fails if the page scrolls
   sideways or any text sticks out of its box. Grid columns use `minmax(0, 1fr)` (a plain `1fr` never
@@ -693,7 +700,8 @@ Dockerfile            server image (src/Tuisyen.Api + Core only, non-root); comp
 11. ✅ Class roster as CSV for the front desk (EN / BM / 中文, formulas defused).
 12. ✅ Session attendance sheet as CSV for the front desk (same rules).
 13. Behind an HTTPS reverse proxy: ✅ forwarded headers from listed proxies only, HSTS (13a).
-    Parent view by one-time code: ✅ API (13b); screens next.
+    Parent view by one-time code: ✅ API (13b), Students-page code card and the public `/parent`
+    page in EN / BM / 中文 with axe checks (13c). Browser demo: not yet.
 
 Out of scope: fees and payments, real SMS / WhatsApp / email sending, real student data.
 

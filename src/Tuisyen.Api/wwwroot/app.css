@@ -311,4 +311,4 @@ h1:focus { outline: none; } /* Blazor moves focus to the page heading after navi
 .parentview .codeinput { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-transform: uppercase; letter-spacing: .06em; }
 .parentlist { margin: 0; padding-left: 1.2rem; display: grid; gap: .35rem; }
 .parentlist li { overflow-wrap: anywhere; }
-.childname { margin-top: 1rem; overflow-wrap: anywhere; }
+.parentview .childname { margin-top: 1rem; font-size: 1.35rem; overflow-wrap: anywhere; }
