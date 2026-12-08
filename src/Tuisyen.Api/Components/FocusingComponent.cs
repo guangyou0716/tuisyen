@@ -35,7 +35,8 @@ public abstract class FocusingComponent : ComponentBase
             if (firstRender)
             {
                 // Only the interactive renderer runs this: from now on the page's buttons work. Marked on <body>
-                // (data-interactive = this path) for browser tests, which otherwise could click too early.
+                // (data-interactive = this path) for browser tests, which otherwise could click too early; if this
+                // first render is the Loading line ([data-loading]), focus.js sets the mark once the content is shown.
                 await Js.InvokeVoidAsync("tuisyenInteractive");
             }
 
