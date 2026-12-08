@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Localization;
+using Tuisyen.Api.Localization;
 using Tuisyen.Api.Staff;
 
 namespace Tuisyen.Api.Enrolments;
@@ -23,6 +25,20 @@ public static class EnrolmentEndpoints
             await svc.RosterAsync(id, ct) is { } roster ? Results.Ok(roster) : Results.NotFound())
             .WithTags("Enrolment")
             .AddEndpointFilter(StaffAccess.OwnClassOnly);
+
+        // The roster as a spreadsheet file: front desk only (it lists guardians too), in the caller's language.
+        app.MapGet("/api/classes/{id:int}/roster.csv", async Task<IResult> (int id, EnrolmentService svc, IStringLocalizer<Text> text, TimeProvider clock, HttpContext ctx, CancellationToken ct) =>
+            {
+                if (await svc.RosterAsync(id, ct) is not { } roster)
+                {
+                    return Results.NotFound();
+                }
+
+                ctx.Response.Headers.CacheControl = "no-store"; // personal data: not kept by the browser or a proxy
+                return Results.File(RosterCsv.Bytes(roster, text), RosterCsv.ContentType, RosterCsv.FileName(id, CentreClock.Today(clock)));
+            })
+            .WithTags("Enrolment")
+            .RequireAuthorization(StaffClaims.AdminPolicy);
 
         var places = app.MapGroup("/api").WithTags("Enrolment").RequireAuthorization(StaffClaims.AdminPolicy);
 

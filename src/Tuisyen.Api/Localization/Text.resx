@@ -1087,4 +1087,40 @@
   <data name="Timetable.WeekOf" xml:space="preserve">
     <value>Week of {0}</value>
   </data>
+  <data name="Csv.Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Csv.Position" xml:space="preserve">
+    <value>Queue position</value>
+  </data>
+  <data name="Csv.Student" xml:space="preserve">
+    <value>Student</value>
+  </data>
+  <data name="Csv.SchoolLevel" xml:space="preserve">
+    <value>School year</value>
+  </data>
+  <data name="Csv.Guardian" xml:space="preserve">
+    <value>Guardian</value>
+  </data>
+  <data name="Csv.Joined" xml:space="preserve">
+    <value>Joined (MYT)</value>
+  </data>
+  <data name="Csv.AnswerBy" xml:space="preserve">
+    <value>Answer by (MYT)</value>
+  </data>
+  <data name="Csv.Enrolled" xml:space="preserve">
+    <value>Enrolled</value>
+  </data>
+  <data name="Csv.Offered" xml:space="preserve">
+    <value>Seat offered</value>
+  </data>
+  <data name="Csv.Waiting" xml:space="preserve">
+    <value>Waiting</value>
+  </data>
+  <data name="Roster.DownloadCsv" xml:space="preserve">
+    <value>Download CSV</value>
+  </data>
+  <data name="Roster.DownloadCsvHint" xml:space="preserve">
+    <value>Roster as a spreadsheet file (CSV), in this language</value>
+  </data>
 </root>

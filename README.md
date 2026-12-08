@@ -7,13 +7,14 @@ Save at the same moment.
 Built with **ASP.NET Core (.NET 10 LTS) minimal APIs, EF Core 10 and PostgreSQL 17**.
 All data in this repo is synthetic (made-up "Teacher Aina (demo)" style names, no phone numbers).
 
-> **Status: increment 10 – Docker Compose.** Classes, clash rules, a weekly timetable grid, a class
+> **Status: increment 11 – roster CSV export.** Classes, clash rules, a weekly timetable grid, a class
 > form that checks for clashes as you type, students / guardians, enrolment with a waiting list and
 > timed seat offers, attendance with make-up credits, staff sign-in with admin / teacher roles,
 > teacher screens for their own classes, admin screens for teachers, rooms and staff accounts; plus a
 > browser-only demo; the staff UI and the browser demo in English, Bahasa Melayu and 简体中文
 > (I20-8); an accessibility pass with Playwright + axe-core browser tests in CI (I20-9); the server
-> and PostgreSQL in one `docker compose up`, smoke-tested in CI (I20-10).
+> and PostgreSQL in one `docker compose up`, smoke-tested in CI (I20-10); a class roster as a CSV
+> file for the front desk (I20-11).
 > See [Roadmap](#roadmap).
 
 ## Try it: browser-only demo
@@ -381,6 +382,20 @@ one credit per absence (unique), one booking per student per session (partial un
 constraints (valid status and mark; a booked credit always has a class, date and time; a booking
 is never before the absence; a credit never expires before it was earned).
 
+## Roster as a spreadsheet (CSV)
+
+On a class's roster page the front desk has **Download CSV**: enrolled students (by name), open seat
+offers (by deadline), then the waiting list (by position), with school year, guardian name, when they
+joined and the offer deadline in Malaysia time. Headers and statuses come in the page's language
+(EN / BM / 中文); the file is UTF-8 with a byte-order mark so Excel shows Malay and Chinese text
+correctly. No phone numbers or ids are in it, and it is sent with `Cache-Control: no-store`.
+Teachers see the roster page but get neither the link nor the file (403), because it lists guardians.
+
+A cell that a spreadsheet would run as a formula (one starting with `=`, `+`, `-` or `@`, also after
+spaces or in full-width form, or with a tab or line break) gets a leading `'`, so a student named
+`=HYPERLINK(...)` stays text ([`Csv`](src/Tuisyen.Core/Csv.cs), OWASP "CSV injection"); commas,
+semicolons, quotes and line breaks are quoted (RFC 4180).
+
 ## API
 
 | Method | Path | Notes |
@@ -398,6 +413,7 @@ is never before the absence; a credit never expires before it was earned).
 | POST | `/api/classes/check?editingId=` | `{ ok, problems, clashes }`, saves nothing |
 | GET | `/api/timetable?weekOf=YYYY-MM-DD` | `{ weekStart, rooms, days[7] }` |
 | GET / POST | `/api/guardians` `{ name, phone? }` | |
+| GET | `/api/classes/{id}/roster.csv` | Front desk only: the roster as CSV in the caller's language (`Accept-Language` or the language cookie) |
 | GET / POST | `/api/students?q=` `{ name, schoolLevel, guardianId }` | Same name under one guardian → 409 |
 | GET | `/api/classes/{id}/roster` | `{ capacity, seatsHeld, seatsFree, enrolled, offered, waiting, makeUpGuestSeats }` (`seatsFree` = seats a new student can take) |
 | POST | `/api/classes/{id}/enrolments` `{ studentId }` | 201 `Enrolled` or `Waiting` (+ `position`); already in → 409 |
@@ -611,6 +627,7 @@ Dockerfile            server image (src/Tuisyen.Api + Core only, non-root); comp
    errors tied to their inputs with `aria-invalid` / `aria-describedby` (9b); no sideways scrolling
    or clipped text at any width from 320 to 1280 px in all three languages (9c).
 10. ✅ Docker Compose (app + PostgreSQL 17) with a smoke test in CI.
+11. ✅ Class roster as CSV for the front desk (EN / BM / 中文, formulas defused).
 
 Out of scope: fees and payments, real SMS / WhatsApp / email sending, real student data.
 
