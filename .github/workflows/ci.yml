@@ -125,3 +125,58 @@ jobs:
             e2e/test-results
             server.log
           retention-days: 7
+
+  docker:
+    name: Docker Compose smoke test (app + PostgreSQL 17)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Random passwords for this run only (masked in the log)
+        run: |
+          db=$(openssl rand -hex 16)
+          demo=$(openssl rand -hex 16)
+          echo "::add-mask::$db"
+          echo "::add-mask::$demo"
+          { echo "TUISYEN_DB_PASSWORD=$db"; echo "TUISYEN_DEMO_PASSWORD=$demo"; } >> "$GITHUB_ENV"
+      - name: Lint the smoke script
+        run: shellcheck tools/compose-smoke.sh
+      - name: compose.yaml is valid and refuses to start without either password
+        run: |
+          docker compose config --quiet
+          for v in TUISYEN_DB_PASSWORD TUISYEN_DEMO_PASSWORD; do
+            if env -u "$v" docker compose config --quiet 2>/dev/null; then
+              echo "::error::compose.yaml works without $v"; exit 1
+            fi
+          done
+      - name: Build and start (docker compose up)
+        run: docker compose up -d --build --wait --wait-timeout 300
+      - name: App runs as non-root, database not published, app on 127.0.0.1 only
+        run: |
+          uid=$(docker compose exec -T app id -u)
+          echo "app uid: $uid"
+          test "$uid" != 0
+          bindings=$(docker inspect -f '{{json .HostConfig.PortBindings}}' "$(docker compose ps -q db)")
+          echo "db port bindings: $bindings"
+          test "$bindings" = "{}"
+          published=$(docker compose port app 8080)
+          echo "app published on: $published"
+          test "$published" = "127.0.0.1:8080"
+      - name: Smoke test (health, sign-in page, sign in, seeded classes, timetable, survives a recreate)
+        env:
+          BASE: http://127.0.0.1:8080
+          RESTART_CMD: docker compose up -d --force-recreate --no-deps --wait app
+        run: DEMO_PASSWORD="$TUISYEN_DEMO_PASSWORD" tools/compose-smoke.sh
+      - name: Logs do not contain either password
+        if: always()
+        run: |
+          docker compose logs --no-color > compose.log 2>&1 || true
+          if grep -qF -e "$TUISYEN_DB_PASSWORD" -e "$TUISYEN_DEMO_PASSWORD" compose.log; then
+            echo "::error::a password appears in the container logs"; exit 1
+          fi
+      - name: Container logs
+        if: failure()
+        run: cat compose.log || docker compose logs --no-color
+      - name: docker compose down
+        if: always()
+        run: docker compose down --volumes

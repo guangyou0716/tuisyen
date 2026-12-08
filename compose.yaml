@@ -1,0 +1,46 @@
+# Tuisyen staff app + PostgreSQL 17 with the synthetic demo centre (made-up names only).
+# Needs two values from the environment; nothing secret is stored in the repository:
+#   TUISYEN_DB_PASSWORD    database password (letters and digits)
+#   TUISYEN_DEMO_PASSWORD  password of the demo staff accounts (admin, aina, boon, ...)
+# Then: docker compose up -d --build  ->  http://127.0.0.1:8080  (README "Run with Docker").
+name: tuisyen
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: tuisyen
+      POSTGRES_USER: tuisyen
+      POSTGRES_PASSWORD: ${TUISYEN_DB_PASSWORD:?set TUISYEN_DB_PASSWORD (see README, Run with Docker)}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP: during first-time setup PostgreSQL listens on its socket only, so this waits for the real server.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U tuisyen -d tuisyen"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+    # No published port: only the app reaches the database, on the compose network.
+
+  app:
+    build: .
+    image: tuisyen-app:local
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__Tuisyen: Host=db;Port=5432;Database=tuisyen;Username=tuisyen;Password=${TUISYEN_DB_PASSWORD:?set TUISYEN_DB_PASSWORD}
+      Database__MigrateOnStartup: "true"
+      Seed__Demo: "true"
+      Seed__DemoPassword: ${TUISYEN_DEMO_PASSWORD:?set TUISYEN_DEMO_PASSWORD (see README, Run with Docker)}
+    ports:
+      # This computer only. Put an HTTPS reverse proxy in front before opening it to a network.
+      - "127.0.0.1:${TUISYEN_PORT:-8080}:8080"
+    volumes:
+      - keys:/home/app/.aspnet/DataProtection-Keys
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  keys:

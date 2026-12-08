@@ -1,0 +1,15 @@
+# Only global.json, Directory.*.props, .editorconfig and src/Tuisyen.Core + src/Tuisyen.Api are copied;
+# keep local build output, secrets and big folders out of the build context anyway.
+**/bin/
+**/obj/
+artifacts/
+e2e/
+docs/
+tests/
+tools/
+.git/
+.github/
+.wrangler/
+.env
+.env.*
+**/appsettings.*.local.json
