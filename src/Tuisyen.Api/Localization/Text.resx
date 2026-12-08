@@ -1150,4 +1150,88 @@
   <data name="Parent.CodeNotValid" xml:space="preserve">
     <value>This code is not valid. It may be mistyped, already used, expired or cancelled. Ask the centre for a new code.</value>
   </data>
+  <data name="Students.ParentCol" xml:space="preserve">
+    <value>Parent view</value>
+  </data>
+  <data name="Students.IssueCode" xml:space="preserve">
+    <value>Parent code</value>
+  </data>
+  <data name="Students.IssueCodeFor" xml:space="preserve">
+    <value>Parent code for {0}</value>
+  </data>
+  <data name="Parent.IssuedHeading" xml:space="preserve">
+    <value>Parent code for {0}</value>
+  </data>
+  <data name="Parent.IssuedBody" xml:space="preserve">
+    <value>Give this code to the parent: they open {0} on this site and type it in. It works once, until {1} (Malaysia time), and is shown only now. A new code cancels this one.</value>
+  </data>
+  <data name="Parent.Revoke" xml:space="preserve">
+    <value>Cancel this code</value>
+  </data>
+  <data name="Parent.Done" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="Parent.Revoked" xml:space="preserve">
+    <value>The parent code for {0} is cancelled.</value>
+  </data>
+  <data name="Parent.IssueFailed" xml:space="preserve">
+    <value>Could not make a code for this student; reload the page and try again.</value>
+  </data>
+  <data name="Parent.PageTitle" xml:space="preserve">
+    <value>Parent view</value>
+  </data>
+  <data name="Parent.Intro" xml:space="preserve">
+    <value>Type the code from the tuition centre to see your child's classes, coming sessions, attendance and make-up classes. Each code works once.</value>
+  </data>
+  <data name="Parent.CodeLabel" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="Parent.CodeHint" xml:space="preserve">
+    <value>16 letters and digits; capitals, spaces and dashes do not matter.</value>
+  </data>
+  <data name="Parent.Show" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="Parent.OnceNote" xml:space="preserve">
+    <value>This code is now used. To look again later, ask the centre for a new code.</value>
+  </data>
+  <data name="Parent.Classes" xml:space="preserve">
+    <value>Classes</value>
+  </data>
+  <data name="Parent.NoClasses" xml:space="preserve">
+    <value>No classes at the moment.</value>
+  </data>
+  <data name="Parent.RoomTeacher" xml:space="preserve">
+    <value>{0}, teacher {1}</value>
+  </data>
+  <data name="Parent.Upcoming" xml:space="preserve">
+    <value>Coming sessions (next {0} days)</value>
+  </data>
+  <data name="Parent.NoUpcoming" xml:space="preserve">
+    <value>No sessions in the next {0} days.</value>
+  </data>
+  <data name="Parent.MakeUp" xml:space="preserve">
+    <value>make-up class</value>
+  </data>
+  <data name="Parent.Recent" xml:space="preserve">
+    <value>Recent attendance</value>
+  </data>
+  <data name="Parent.NoMarks" xml:space="preserve">
+    <value>No attendance marked yet.</value>
+  </data>
+  <data name="Parent.Credits" xml:space="preserve">
+    <value>Make-up classes</value>
+  </data>
+  <data name="Parent.NoCredits" xml:space="preserve">
+    <value>No make-up classes owed or booked.</value>
+  </data>
+  <data name="Parent.CreditOpen" xml:space="preserve">
+    <value>Missed {0} on {1}: a make-up class can be booked until {2}. Ask the centre to book it.</value>
+  </data>
+  <data name="Parent.CreditBooked" xml:space="preserve">
+    <value>Missed {0} on {1}: make-up class booked in {2} on {3}.</value>
+  </data>
+  <data name="Parent.Another" xml:space="preserve">
+    <value>Enter another code</value>
+  </data>
 </root>

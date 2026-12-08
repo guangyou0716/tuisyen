@@ -1150,4 +1150,88 @@
   <data name="Parent.CodeNotValid" xml:space="preserve">
     <value>此代码无效：可能输入有误、已使用、已过期或已取消。请向补习中心索取新代码。</value>
   </data>
+  <data name="Students.ParentCol" xml:space="preserve">
+    <value>家长查看</value>
+  </data>
+  <data name="Students.IssueCode" xml:space="preserve">
+    <value>家长代码</value>
+  </data>
+  <data name="Students.IssueCodeFor" xml:space="preserve">
+    <value>为{0}生成家长代码</value>
+  </data>
+  <data name="Parent.IssuedHeading" xml:space="preserve">
+    <value>{0}的家长代码</value>
+  </data>
+  <data name="Parent.IssuedBody" xml:space="preserve">
+    <value>请把此代码交给家长：在本网站打开 {0} 并输入。代码只能使用一次，有效期至 {1}（马来西亚时间），且只在此刻显示。生成新代码会使此代码作废。</value>
+  </data>
+  <data name="Parent.Revoke" xml:space="preserve">
+    <value>取消此代码</value>
+  </data>
+  <data name="Parent.Done" xml:space="preserve">
+    <value>完成</value>
+  </data>
+  <data name="Parent.Revoked" xml:space="preserve">
+    <value>{0}的家长代码已取消。</value>
+  </data>
+  <data name="Parent.IssueFailed" xml:space="preserve">
+    <value>无法为该学生生成代码，请刷新页面后重试。</value>
+  </data>
+  <data name="Parent.PageTitle" xml:space="preserve">
+    <value>家长查看</value>
+  </data>
+  <data name="Parent.Intro" xml:space="preserve">
+    <value>输入补习中心提供的代码，即可查看孩子的课程、即将上的课、出勤和补课情况。每个代码只能使用一次。</value>
+  </data>
+  <data name="Parent.CodeLabel" xml:space="preserve">
+    <value>代码</value>
+  </data>
+  <data name="Parent.CodeHint" xml:space="preserve">
+    <value>16 位字母和数字；不区分大小写，空格和横线可有可无。</value>
+  </data>
+  <data name="Parent.Show" xml:space="preserve">
+    <value>查看</value>
+  </data>
+  <data name="Parent.OnceNote" xml:space="preserve">
+    <value>此代码已使用。如需再次查看，请向补习中心索取新代码。</value>
+  </data>
+  <data name="Parent.Classes" xml:space="preserve">
+    <value>课程</value>
+  </data>
+  <data name="Parent.NoClasses" xml:space="preserve">
+    <value>目前没有课程。</value>
+  </data>
+  <data name="Parent.RoomTeacher" xml:space="preserve">
+    <value>{0}，老师：{1}</value>
+  </data>
+  <data name="Parent.Upcoming" xml:space="preserve">
+    <value>即将上的课（未来 {0} 天）</value>
+  </data>
+  <data name="Parent.NoUpcoming" xml:space="preserve">
+    <value>未来 {0} 天没有课。</value>
+  </data>
+  <data name="Parent.MakeUp" xml:space="preserve">
+    <value>补课</value>
+  </data>
+  <data name="Parent.Recent" xml:space="preserve">
+    <value>近期出勤</value>
+  </data>
+  <data name="Parent.NoMarks" xml:space="preserve">
+    <value>尚无出勤记录。</value>
+  </data>
+  <data name="Parent.Credits" xml:space="preserve">
+    <value>补课</value>
+  </data>
+  <data name="Parent.NoCredits" xml:space="preserve">
+    <value>没有待补或已预约的补课。</value>
+  </data>
+  <data name="Parent.CreditOpen" xml:space="preserve">
+    <value>{1}缺席{0}：可在 {2} 前预约补课，请联系补习中心预约。</value>
+  </data>
+  <data name="Parent.CreditBooked" xml:space="preserve">
+    <value>{1}缺席{0}：已预约在{3}的{2}补课。</value>
+  </data>
+  <data name="Parent.Another" xml:space="preserve">
+    <value>输入其他代码</value>
+  </data>
 </root>

@@ -1150,4 +1150,88 @@
   <data name="Parent.CodeNotValid" xml:space="preserve">
     <value>Kod ini tidak sah. Mungkin tersalah taip, sudah digunakan, tamat tempoh atau dibatalkan. Minta kod baharu daripada pusat tuisyen.</value>
   </data>
+  <data name="Students.ParentCol" xml:space="preserve">
+    <value>Paparan ibu bapa</value>
+  </data>
+  <data name="Students.IssueCode" xml:space="preserve">
+    <value>Kod ibu bapa</value>
+  </data>
+  <data name="Students.IssueCodeFor" xml:space="preserve">
+    <value>Kod ibu bapa untuk {0}</value>
+  </data>
+  <data name="Parent.IssuedHeading" xml:space="preserve">
+    <value>Kod ibu bapa untuk {0}</value>
+  </data>
+  <data name="Parent.IssuedBody" xml:space="preserve">
+    <value>Berikan kod ini kepada ibu bapa: mereka buka {0} di laman ini dan taipkannya. Kod ini sah sekali sahaja, sehingga {1} (waktu Malaysia), dan hanya dipaparkan sekarang. Kod baharu membatalkan kod ini.</value>
+  </data>
+  <data name="Parent.Revoke" xml:space="preserve">
+    <value>Batalkan kod ini</value>
+  </data>
+  <data name="Parent.Done" xml:space="preserve">
+    <value>Selesai</value>
+  </data>
+  <data name="Parent.Revoked" xml:space="preserve">
+    <value>Kod ibu bapa untuk {0} telah dibatalkan.</value>
+  </data>
+  <data name="Parent.IssueFailed" xml:space="preserve">
+    <value>Tidak dapat membuat kod untuk pelajar ini; muat semula halaman dan cuba lagi.</value>
+  </data>
+  <data name="Parent.PageTitle" xml:space="preserve">
+    <value>Paparan ibu bapa</value>
+  </data>
+  <data name="Parent.Intro" xml:space="preserve">
+    <value>Taip kod daripada pusat tuisyen untuk melihat kelas, sesi akan datang, kehadiran dan kelas ganti anak anda. Setiap kod sah sekali sahaja.</value>
+  </data>
+  <data name="Parent.CodeLabel" xml:space="preserve">
+    <value>Kod</value>
+  </data>
+  <data name="Parent.CodeHint" xml:space="preserve">
+    <value>16 huruf dan angka; huruf besar, ruang dan sengkang tidak penting.</value>
+  </data>
+  <data name="Parent.Show" xml:space="preserve">
+    <value>Papar</value>
+  </data>
+  <data name="Parent.OnceNote" xml:space="preserve">
+    <value>Kod ini sudah digunakan. Untuk melihat lagi nanti, minta kod baharu daripada pusat tuisyen.</value>
+  </data>
+  <data name="Parent.Classes" xml:space="preserve">
+    <value>Kelas</value>
+  </data>
+  <data name="Parent.NoClasses" xml:space="preserve">
+    <value>Tiada kelas buat masa ini.</value>
+  </data>
+  <data name="Parent.RoomTeacher" xml:space="preserve">
+    <value>{0}, guru {1}</value>
+  </data>
+  <data name="Parent.Upcoming" xml:space="preserve">
+    <value>Sesi akan datang ({0} hari seterusnya)</value>
+  </data>
+  <data name="Parent.NoUpcoming" xml:space="preserve">
+    <value>Tiada sesi dalam {0} hari seterusnya.</value>
+  </data>
+  <data name="Parent.MakeUp" xml:space="preserve">
+    <value>kelas ganti</value>
+  </data>
+  <data name="Parent.Recent" xml:space="preserve">
+    <value>Kehadiran terkini</value>
+  </data>
+  <data name="Parent.NoMarks" xml:space="preserve">
+    <value>Belum ada kehadiran ditanda.</value>
+  </data>
+  <data name="Parent.Credits" xml:space="preserve">
+    <value>Kelas ganti</value>
+  </data>
+  <data name="Parent.NoCredits" xml:space="preserve">
+    <value>Tiada kelas ganti yang belum diambil atau ditempah.</value>
+  </data>
+  <data name="Parent.CreditOpen" xml:space="preserve">
+    <value>Tidak hadir {0} pada {1}: kelas ganti boleh ditempah sehingga {2}. Minta pusat tuisyen menempahnya.</value>
+  </data>
+  <data name="Parent.CreditBooked" xml:space="preserve">
+    <value>Tidak hadir {0} pada {1}: kelas ganti ditempah dalam {2} pada {3}.</value>
+  </data>
+  <data name="Parent.Another" xml:space="preserve">
+    <value>Masukkan kod lain</value>
+  </data>
 </root>

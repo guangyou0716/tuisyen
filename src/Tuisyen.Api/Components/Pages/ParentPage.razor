@@ -1,0 +1,164 @@
+@page "/parent"
+@attribute [AllowAnonymous]
+@using Tuisyen.Api.Parents
+@using Tuisyen.Api.Sessions
+@inject ParentCodeService Codes
+@inject TimeProvider Clock
+
+<PageTitle>@L["Common.TitleSuffix", L["Parent.PageTitle"]]</PageTitle>
+
+<section class="card parentview" aria-labelledby="parent-h">
+    <h1 id="parent-h">@L["Parent.PageTitle"]</h1>
+    @if (summary is null)
+    {
+        <p class="sub">@L["Parent.Intro"]</p>
+        @if (error is not null)
+        {
+            <p id="parent-code-error" class="notice bad" role="alert">@error</p>
+        }
+        <EditForm Model="Input" method="post" OnSubmit="ShowAsync" FormName="parent-code" class="form single">
+            <div class="field">
+                <label for="parent-code">@L["Parent.CodeLabel"]</label>
+                <input id="parent-code" name="Input.Code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"
+                       maxlength="64" required class="codeinput"
+                       aria-describedby="@(error is null ? "parent-code-hint" : "parent-code-hint parent-code-error")"
+                       aria-invalid="@(error is null ? null : "true")" />
+                <p id="parent-code-hint" class="hint">@L["Parent.CodeHint"]</p>
+            </div>
+            <button type="submit" class="btn primary">@L["Parent.Show"]</button>
+        </EditForm>
+    }
+    else
+    {
+        <p class="notice info" role="status">@L["Parent.OnceNote"]</p>
+        <h2 class="childname">@summary.StudentName <span class="sub">· @summary.SchoolLevel</span></h2>
+
+        <h3>@L["Parent.Classes"]</h3>
+        @if (summary.Classes.Count == 0)
+        {
+            <p class="sub">@L["Parent.NoClasses"]</p>
+        }
+        else
+        {
+            <ul class="parentlist">
+                @foreach (var c in summary.Classes)
+                {
+                    <li>
+                        <strong>@c.Name</strong> <span class="sub">(@c.Subject)</span><br />
+                        @CentreFormat.Weekday(c.Day), @CentreFormat.Time(c.Start)–@CentreFormat.Time(c.End) · @L["Parent.RoomTeacher", c.Room, c.Teacher]
+                    </li>
+                }
+            </ul>
+        }
+
+        <h3>@L["Parent.Upcoming", ParentCodeService.UpcomingDays]</h3>
+        @if (summary.Upcoming.Count == 0)
+        {
+            <p class="sub">@L["Parent.NoUpcoming", ParentCodeService.UpcomingDays]</p>
+        }
+        else
+        {
+            <ul class="parentlist">
+                @foreach (var s in summary.Upcoming)
+                {
+                    <li>
+                        <strong>@CentreFormat.DayShort(s.Date) @CentreFormat.DayMonth(s.Date)</strong>, @CentreFormat.Time(s.Start)–@CentreFormat.Time(s.End):
+                        @s.ClassName · @s.Room
+                        @if (s.IsMakeUp)
+                        {
+                            <span class="badge">@L["Parent.MakeUp"]</span>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+
+        <h3>@L["Parent.Recent"]</h3>
+        @if (summary.RecentAttendance.Count == 0)
+        {
+            <p class="sub">@L["Parent.NoMarks"]</p>
+        }
+        else
+        {
+            <ul class="parentlist">
+                @foreach (var m in summary.RecentAttendance)
+                {
+                    <li>
+                        <strong>@CentreFormat.Date(m.Date)</strong>: @m.ClassName ·
+                        @L[$"Mark.{m.Mark}"]
+                        @if (m.IsMakeUp)
+                        {
+                            <span class="badge">@L["Parent.MakeUp"]</span>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+
+        <h3>@L["Parent.Credits"]</h3>
+        @if (summary.Credits.Count == 0)
+        {
+            <p class="sub">@L["Parent.NoCredits"]</p>
+        }
+        else
+        {
+            <ul class="parentlist">
+                @foreach (var c in summary.Credits)
+                {
+                    <li>
+                        @if (c is { State: CreditState.Booked, BookedClass: { } booked, BookedOn: { } on })
+                        {
+                            @L["Parent.CreditBooked", c.FromClass, CentreFormat.Date(c.AbsentOn), booked, CentreFormat.Date(on)]
+                        }
+                        else
+                        {
+                            @L["Parent.CreditOpen", c.FromClass, CentreFormat.Date(c.AbsentOn), CentreFormat.Date(c.ExpiresOn)]
+                        }
+                    </li>
+                }
+            </ul>
+        }
+        <p><a href="/parent">@L["Parent.Another"]</a></p>
+    }
+</section>
+
+@code {
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm(FormName = "parent-code")]
+    private CodeForm? Input { get; set; }
+
+    private ParentSummary? summary;
+    private string? error;
+
+    protected override void OnInitialized()
+    {
+        Input ??= new CodeForm();
+        HttpContext.Response.Headers.CacheControl = "no-store"; // a child's data: not kept by the browser or a proxy
+    }
+
+    private async Task ShowAsync()
+    {
+        switch (await Codes.RedeemAsync(Input!.Code, StaffAuthSetup.ClientOf(HttpContext), HttpContext.RequestAborted))
+        {
+            case RedeemOutcome.Shown s:
+                summary = s.Summary;
+                break;
+            case RedeemOutcome.Throttled t:
+                HttpContext.Response.Headers.RetryAfter = ParentEndpoints.RetryAfterSeconds(t.Until, Clock);
+                error = L["Parent.Throttled"];
+                break;
+            default:
+                error = L["Parent.CodeNotValid"];
+                break;
+        }
+
+        Input!.Code = null; // never echoed back into the page
+    }
+
+    private sealed class CodeForm
+    {
+        public string? Code { get; set; }
+    }
+}
