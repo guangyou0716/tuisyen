@@ -27,6 +27,11 @@ else
         </div>
         <div class="weeknav">
             <a class="btn ghost" href="@($"/classes/{Id}/roster")">@L["Attendance.RosterLink"]</a>
+            @if (isAdmin)
+            {
+                @* A plain download (not a Blazor navigation); the file is made in the language of this page. *@
+                <a class="btn ghost" href="@($"/api/classes/{Id}/sessions/{D(sheet.Date)}/attendance.csv")" download title="@L["Attendance.DownloadCsvHint"]">@L["Roster.DownloadCsv"]</a>
+            }
         </div>
     </div>
 
