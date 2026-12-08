@@ -300,3 +300,15 @@ h1:focus { outline: none; } /* Blazor moves focus to the page heading after navi
 .topbar .langs .lang.active { background: #eaf0ff; border-color: var(--brand); color: var(--brand); }
 .topbar .langs + .signout { margin-left: .5rem; }
 @media (max-width: 860px) { .topbar .langs { margin-left: auto; } }
+
+/* Parent codes: the front desk's one-time code card and the public parent view */
+.codecard { margin-bottom: 1rem; border-color: var(--ok); }
+.parentcode { margin: .5rem 0; }
+.parentcode code { display: inline-block; font-size: 1.6rem; font-weight: 700; letter-spacing: .08em; padding: .35rem .7rem; border-radius: 8px; background: #eef3ff; color: #1f3b80; overflow-wrap: anywhere; }
+.rowactions.start { justify-content: flex-start; }
+.parentview { max-width: 760px; }
+.parentview h3 { margin: 1.25rem 0 .4rem; }
+.parentview .codeinput { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-transform: uppercase; letter-spacing: .06em; }
+.parentlist { margin: 0; padding-left: 1.2rem; display: grid; gap: .35rem; }
+.parentlist li { overflow-wrap: anywhere; }
+.childname { margin-top: 1rem; overflow-wrap: anywhere; }

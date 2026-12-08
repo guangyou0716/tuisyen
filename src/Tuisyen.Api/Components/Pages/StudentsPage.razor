@@ -3,6 +3,7 @@
 @rendermode InteractiveServer
 @inject IServiceScopeFactory Scopes
 @inherits FocusingComponent
+@using Tuisyen.Api.Parents
 
 <PageTitle>@L["Common.TitleSuffix", L["Students.Title"]]</PageTitle>
 
@@ -18,6 +19,19 @@
     <p id="@NoticeId" tabindex="-1" class="@($"notice {(messageOk ? "ok" : "bad")}")" role="@(messageOk ? "status" : "alert")">@message</p>
 }
 
+@if (issued is { } shown)
+{
+    <section id="@CodeCardId" tabindex="-1" class="card codecard" aria-labelledby="code-h">
+        <h2 id="code-h">@L["Parent.IssuedHeading", shown.StudentName]</h2>
+        <p class="parentcode"><code>@shown.Code</code></p>
+        <p>@CentreFormat.Markup(L["Parent.IssuedBody"], CentreFormat.Strong("/parent"), CentreFormat.DayTime(shown.ExpiresAt.ToOffset(CentreClock.Offset).DateTime, L))</p>
+        <div class="rowactions start">
+            <button type="button" class="btn ghost" @onclick="RevokeAsync" disabled="@busy">@L["Parent.Revoke"]</button>
+            <button type="button" class="btn ghost" @onclick="CloseCode">@L["Parent.Done"]</button>
+        </div>
+    </section>
+}
+
 <div class="rosterlayout">
     <section class="card" aria-labelledby="list-h">
         <h2 id="list-h">@L["Students.All"]</h2>
@@ -30,15 +44,21 @@
         }
         else
         {
-            <table class="list">
-                <thead><tr><th scope="col">@L["Students.Name"]</th><th scope="col">@L["Students.SchoolYear"]</th><th scope="col">@L["Students.Guardian"]</th></tr></thead>
-                <tbody>
-                    @foreach (var s in students)
-                    {
-                        <tr class="@(s.Id == justAdded ? "just-added" : null)"><td>@s.Name</td><td>@s.SchoolLevel</td><td>@s.Guardian.Name</td></tr>
-                    }
-                </tbody>
-            </table>
+            <div class="tablescroll">
+                <table class="list">
+                    <thead><tr><th scope="col">@L["Students.Name"]</th><th scope="col">@L["Students.SchoolYear"]</th><th scope="col">@L["Students.Guardian"]</th><th scope="col">@L["Students.ParentCol"]</th></tr></thead>
+                    <tbody>
+                        @foreach (var s in students)
+                        {
+                            <tr class="@(s.Id == justAdded ? "just-added" : null)">
+                                <td>@s.Name</td><td>@s.SchoolLevel</td><td>@s.Guardian.Name</td>
+                                <td><button type="button" id="@($"code-btn-{s.Id}")" class="btn ghost small" disabled="@busy" aria-label="@L["Students.IssueCodeFor", s.Name]"
+                                            @onclick="() => IssueAsync(s)">@L["Students.IssueCode"]</button></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
         }
     </section>
 
@@ -95,6 +115,70 @@
 </div>
 
 @code {
+    private const string CodeCardId = "parent-code-card";
+
+    [CascadingParameter]
+    private Task<AuthenticationState> AuthState { get; set; } = default!;
+
+    /// <summary>The code just issued: shown once, gone when the card is closed or the page is left.</summary>
+    private sealed record ShownCode(int Id, int StudentId, string StudentName, string Code, DateTimeOffset ExpiresAt);
+
+    private ShownCode? issued;
+
+    private async Task IssueAsync(StudentView student)
+    {
+        busy = true;
+        message = null;
+        try
+        {
+            var staffId = (await AuthState).User.UserId();
+            await using var scope = Scopes.CreateAsyncScope();
+            var svc = scope.ServiceProvider.GetRequiredService<ParentCodeService>();
+            if (staffId is { } id && await svc.IssueAsync(student.Id, null, id, default) is IssueOutcome.Issued { Code: var c })
+            {
+                issued = new ShownCode(c.Id, student.Id, student.Name, c.Code, c.ExpiresAt);
+                FocusAfterRender(CodeCardId);
+            }
+            else
+            {
+                (issued, messageOk, message) = (null, false, L["Parent.IssueFailed"]);
+                FocusNotice();
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task RevokeAsync()
+    {
+        if (issued is not { } code)
+        {
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            await using var scope = Scopes.CreateAsyncScope();
+            await scope.ServiceProvider.GetRequiredService<ParentCodeService>().RevokeAsync(code.Id, default);
+            (issued, messageOk, message) = (null, true, L["Parent.Revoked", code.StudentName]);
+            FocusNotice();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private void CloseCode()
+    {
+        var opener = issued?.StudentId;
+        issued = null;
+        FocusAfterRender($"code-btn-{opener}"); // back to the button that made it
+    }
+
     private List<StudentView> students = [];
     private List<GuardianView> guardians = [];
     private string? search;
