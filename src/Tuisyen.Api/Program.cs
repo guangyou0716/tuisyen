@@ -6,6 +6,7 @@ using Tuisyen.Api.Classes;
 using Tuisyen.Api.Components;
 using Tuisyen.Api.Data;
 using Tuisyen.Api.Enrolments;
+using Tuisyen.Api.Hosting;
 using Tuisyen.Api.Localization;
 using Tuisyen.Api.Sessions;
 using Tuisyen.Api.Staff;
@@ -32,6 +33,7 @@ builder.Services.AddOptions<MakeUpSettings>()
     .ValidateOnStart();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddStaffAuth(builder.Configuration);
+builder.Services.AddReverseProxySupport(builder.Configuration);
 builder.Services.AddLocalization();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<BadRequestHandler>();
@@ -47,6 +49,7 @@ builder.Services.ConfigureHttpJsonOptions(o =>
 
 var app = builder.Build();
 
+app.UseReverseProxySupport(); // before anything reads the caller's address or scheme (sign-in limit, Secure cookie)
 app.UseRequestLocalization(CentreCultures.Options()); // first, so error answers use the language too
 app.UseExceptionHandler();
 app.UseStatusCodePages();
