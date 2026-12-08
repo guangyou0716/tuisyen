@@ -59,6 +59,39 @@ public sealed partial class KeyboardFocusTests(ApiFixture app) : IClassFixture<A
         Assert.Contains("id=\"add-teacher\"", html, StringComparison.Ordinal); // the setup's second teacher has no sign-in
     }
 
+    [Theory]
+    [InlineData("Monday")]
+    [InlineData("Wednesday")] // the seed's teachers have days without classes: the grid then holds no link to tab to
+    [InlineData("Sunday")]
+    public async Task The_timetable_room_grid_can_be_reached_with_the_keyboard_on_every_day(string day)
+    {
+        await app.NewSetupAsync(); // at least one room, so the grid is drawn
+        var html = await app.Client.GetStringAsync(new Uri($"/?day={day}", UriKind.Relative));
+
+        var grid = GridSection().Match(html);
+        Assert.True(grid.Success, "the timetable should draw the room grid");
+        Assert.Contains("tabindex=\"0\"", grid.Value, StringComparison.Ordinal);
+        Assert.Contains("aria-label=\"", grid.Value, StringComparison.Ordinal); // a named region, so the focus stop is announced
+    }
+
+    [Fact]
+    public void The_browser_demo_timetable_grid_is_focusable_too()
+    {
+        var root = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(root, "Tuisyen.slnx")))
+        {
+            root = Path.GetDirectoryName(root) ?? throw new InvalidOperationException("Tuisyen.slnx not found");
+        }
+
+        var page = File.ReadAllText(Path.Combine(root, "src", "Tuisyen.Demo", "Pages", "Timetable.razor"));
+        var grid = GridSection().Match(page);
+        Assert.True(grid.Success, "the demo timetable should have the room grid");
+        Assert.Contains("tabindex=\"0\"", grid.Value, StringComparison.Ordinal);
+    }
+
+    [GeneratedRegex("<section class=\"grid\"[^>]*>")]
+    private static partial Regex GridSection();
+
     [GeneratedRegex("<script src=\"/?(?<src>js/focus(\\.[a-z0-9]+)?\\.js)\"")]
     private static partial Regex FocusScript();
 }
