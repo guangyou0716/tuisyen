@@ -1141,4 +1141,13 @@
   <data name="Attendance.DownloadCsvHint" xml:space="preserve">
     <value>以当前语言下载本节课的考勤表格文件（CSV）</value>
   </data>
+  <data name="Parent.HoursRule" xml:space="preserve">
+    <value>代码有效期为 {0} 至 {1} 小时。</value>
+  </data>
+  <data name="Parent.Throttled" xml:space="preserve">
+    <value>此设备输入错误代码次数过多，请稍等几分钟再试。</value>
+  </data>
+  <data name="Parent.CodeNotValid" xml:space="preserve">
+    <value>此代码无效：可能输入有误、已使用、已过期或已取消。请向补习中心索取新代码。</value>
+  </data>
 </root>

@@ -8,6 +8,7 @@ using Tuisyen.Api.Data;
 using Tuisyen.Api.Enrolments;
 using Tuisyen.Api.Hosting;
 using Tuisyen.Api.Localization;
+using Tuisyen.Api.Parents;
 using Tuisyen.Api.Sessions;
 using Tuisyen.Api.Staff;
 
@@ -32,6 +33,7 @@ builder.Services.AddOptions<MakeUpSettings>()
     .Validate(o => o.CreditDays is >= 1 and <= 365, "MakeUp:CreditDays must be 1 to 365.")
     .ValidateOnStart();
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddParentCodes(builder.Configuration);
 builder.Services.AddStaffAuth(builder.Configuration);
 builder.Services.AddReverseProxySupport(builder.Configuration);
 builder.Services.AddLocalization();
@@ -88,6 +90,7 @@ app.MapCatalogEndpoints();
 app.MapClassEndpoints();
 app.MapEnrolmentEndpoints();
 app.MapSessionEndpoints();
+app.MapParentEndpoints();
 
 await app.RunAsync();
 

@@ -246,6 +246,73 @@ namespace Tuisyen.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Tuisyen.Api.Data.ParentCode", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("CreatedById")
+                        .HasColumnType("integer")
+                        .HasColumnName("created_by_id");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("revoked_at");
+
+                    b.Property<string>("Selector")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("selector");
+
+                    b.Property<int>("StudentId")
+                        .HasColumnType("integer")
+                        .HasColumnName("student_id");
+
+                    b.Property<DateTimeOffset?>("UsedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("used_at");
+
+                    b.Property<byte[]>("VerifierHash")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("verifier_hash");
+
+                    b.HasKey("Id")
+                        .HasName("pk_parent_codes");
+
+                    b.HasIndex("CreatedById")
+                        .HasDatabaseName("ix_parent_codes_created_by_id");
+
+                    b.HasIndex("Selector")
+                        .IsUnique()
+                        .HasDatabaseName("ix_parent_codes_selector");
+
+                    b.HasIndex("StudentId")
+                        .HasDatabaseName("ix_parent_codes_student_id");
+
+                    b.ToTable("parent_codes", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_parent_codes_expiry", "expires_at > created_at");
+
+                            t.HasCheckConstraint("ck_parent_codes_hash", "octet_length(verifier_hash) = 32");
+
+                            t.HasCheckConstraint("ck_parent_codes_selector", "selector ~ '^[0-9A-HJKMNP-TV-Z]{5}$'");
+                        });
+                });
+
             modelBuilder.Entity("Tuisyen.Api.Data.Room", b =>
                 {
                     b.Property<int>("Id")
@@ -635,6 +702,27 @@ namespace Tuisyen.Api.Data.Migrations
                     b.Navigation("BookedClass");
 
                     b.Navigation("FromClass");
+
+                    b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("Tuisyen.Api.Data.ParentCode", b =>
+                {
+                    b.HasOne("Tuisyen.Api.Data.StaffUser", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_parent_codes_staff_users_created_by_id");
+
+                    b.HasOne("Tuisyen.Api.Data.Student", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_parent_codes_students_student_id");
+
+                    b.Navigation("CreatedBy");
 
                     b.Navigation("Student");
                 });

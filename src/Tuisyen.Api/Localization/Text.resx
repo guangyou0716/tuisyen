@@ -1141,4 +1141,13 @@
   <data name="Attendance.DownloadCsvHint" xml:space="preserve">
     <value>This session’s attendance as a spreadsheet file (CSV), in this language</value>
   </data>
+  <data name="Parent.HoursRule" xml:space="preserve">
+    <value>A code lasts {0} to {1} hours.</value>
+  </data>
+  <data name="Parent.Throttled" xml:space="preserve">
+    <value>Too many wrong codes from this device; wait a few minutes and try again.</value>
+  </data>
+  <data name="Parent.CodeNotValid" xml:space="preserve">
+    <value>This code is not valid. It may be mistyped, already used, expired or cancelled. Ask the centre for a new code.</value>
+  </data>
 </root>

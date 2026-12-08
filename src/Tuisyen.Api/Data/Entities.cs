@@ -172,3 +172,24 @@ public sealed class StaffUser
     public DateTimeOffset? LockedUntil { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
 }
+
+/// <summary>
+/// A one-time code that shows a parent one student's summary (see <c>Core.ParentCodes</c>). The code itself is never
+/// stored: only its selector (to find the row) and a SHA-256 hash of its verifier. Used once; never deleted.
+/// </summary>
+public sealed class ParentCode
+{
+    public int Id { get; set; }
+    public int StudentId { get; set; }
+    public Student Student { get; set; } = null!;
+    public required string Selector { get; set; }
+    public required byte[] VerifierHash { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset ExpiresAt { get; set; }
+
+    /// <summary>The staff account that issued it.</summary>
+    public int CreatedById { get; set; }
+    public StaffUser CreatedBy { get; set; } = null!;
+    public DateTimeOffset? UsedAt { get; set; }
+    public DateTimeOffset? RevokedAt { get; set; }
+}
