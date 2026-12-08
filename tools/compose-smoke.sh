@@ -2,8 +2,9 @@
 # Smoke test of a running Tuisyen server (normally the Docker Compose stack, see compose.yaml):
 # health, anonymous sign-in page in EN and BM, wrong password refused, demo admin signs in,
 # the seeded classes come back from the API, the timetable page renders (with ICU day names in BM),
+# forwarded headers ignored unless a proxy is trusted (EXPECT_TRUSTED_PROXY=1: HSTS on forwarded HTTPS),
 # and the signed-in session survives an app restart when RESTART_CMD is given.
-# Usage: BASE=http://127.0.0.1:8080 DEMO_PASSWORD=... [RESTART_CMD="docker compose up -d --force-recreate app"] tools/compose-smoke.sh
+# Usage: BASE=http://127.0.0.1:8080 DEMO_PASSWORD=... [EXPECT_TRUSTED_PROXY=1] [RESTART_CMD="docker compose up -d --force-recreate app"] tools/compose-smoke.sh
 # Needs bash, curl and jq. Never prints the password.
 set -euo pipefail
 
@@ -75,6 +76,17 @@ ok "GET / signed in (EN) -> 200, 'Timetable'"
 grep -q 'Jadual waktu' "$body" || fail "BM timetable has no 'Jadual waktu'"
 grep -qE 'Isnin|Selasa|Rabu|Khamis|Jumaat|Sabtu|Ahad' "$body" || fail "BM timetable has no Malay day name (ICU culture data missing?)"
 ok "GET / signed in (BM) -> 'Jadual waktu' with Malay day names (ICU present)"
+
+# Forwarded headers: ignored unless the app was told which proxy to trust (TUISYEN_PROXY_NETWORK in compose).
+# A forged "X-Forwarded-Proto: https" must not make the app send HSTS; from a trusted proxy it must.
+hsts_lines="$(curl -s -o /dev/null -D - -H 'Host: tuisyen.example' -H 'X-Forwarded-Proto: https' "$base/health" | grep -ci '^strict-transport-security: max-age=' || true)"
+if [ "${EXPECT_TRUSTED_PROXY:-0}" = 1 ]; then
+  [ "$hsts_lines" = 1 ] || fail "from the trusted proxy network, X-Forwarded-Proto: https got no HSTS header"
+  ok "trusted proxy: X-Forwarded-Proto https -> Strict-Transport-Security"
+else
+  [ "$hsts_lines" = 0 ] || fail "with no trusted proxy, a forged X-Forwarded-Proto: https got an HSTS header"
+  ok "no trusted proxy: forged X-Forwarded-Proto https ignored (no HSTS)"
+fi
 
 if [ -n "${RESTART_CMD:-}" ]; then
   bash -c "$RESTART_CMD"

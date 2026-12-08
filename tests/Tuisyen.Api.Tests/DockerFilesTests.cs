@@ -66,6 +66,23 @@ public sealed partial class DockerFilesTests
     }
 
     [Fact]
+    public void Compose_trusts_no_proxy_unless_TUISYEN_PROXY_NETWORK_is_set()
+    {
+        var proxyLines = Service("app").Where(l => l.Contains("ReverseProxy__", StringComparison.Ordinal)).Select(l => l.Trim()).ToList();
+        Assert.Equal(["ReverseProxy__KnownNetworks__0: ${TUISYEN_PROXY_NETWORK:-}"], proxyLines); // empty default, never a fixed network
+        Assert.DoesNotContain(Lines(Read("compose.yaml")), l => l.Contains("FORWARDEDHEADERS_ENABLED", StringComparison.OrdinalIgnoreCase)); // that switch trusts everyone
+        Assert.Equal("ReverseProxy", Hosting.ReverseProxyOptions.Section);
+        Assert.Contains("public List<string> KnownNetworks", Read("src", "Tuisyen.Api", "Hosting", "ReverseProxy.cs"), StringComparison.Ordinal);
+
+        var smoke = Read("tools", "compose-smoke.sh");
+        Assert.Contains("EXPECT_TRUSTED_PROXY", smoke, StringComparison.Ordinal);
+        var ci = Read(".github", "workflows", "ci.yml");
+        Assert.Contains("TUISYEN_PROXY_NETWORK=172.16.0.0/12 docker compose up -d --no-deps --wait app", ci, StringComparison.Ordinal);
+        Assert.Contains("EXPECT_TRUSTED_PROXY=1 tools/compose-smoke.sh", ci, StringComparison.Ordinal);
+        Assert.Contains("### Behind an HTTPS reverse proxy", Read("README.md"), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void The_database_is_not_published_and_the_app_only_on_localhost()
     {
         Assert.DoesNotContain(Service("db"), l => l.Trim() == "ports:");

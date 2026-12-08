@@ -496,8 +496,7 @@ Sign in as `admin` (front desk) or a teacher (`aina`, `boon`, ...) with the demo
 `docker compose` refuses to start if either variable is missing.
 
 - The app listens on **127.0.0.1 only** (port `TUISYEN_PORT`, default 8080); the database has no
-  published port at all. This is for trying it on your own computer: the app does not read
-  `X-Forwarded-*` headers yet, so it is not set up to sit behind an HTTPS reverse proxy on a network.
+  published port at all. To open it to a network, put an HTTPS reverse proxy in front (below).
 - Data lives in the `pgdata` volume, and the keys that protect sign-in cookies in the `keys` volume,
   so `docker compose up -d --force-recreate app` keeps both the data and who is signed in.
 - The demo accounts are made once, on an empty database: a later change of `TUISYEN_DEMO_PASSWORD`
@@ -507,6 +506,34 @@ Sign in as `admin` (front desk) or a teacher (`aina`, `boon`, ...) with the demo
   signs in, seeded classes, the timetable with Malay day names):
   `BASE=http://127.0.0.1:8080 DEMO_PASSWORD="$TUISYEN_DEMO_PASSWORD" tools/compose-smoke.sh`
   ([`tools/compose-smoke.sh`](tools/compose-smoke.sh), needs curl and jq).
+
+### Behind an HTTPS reverse proxy
+
+The proxy (Caddy, nginx, Traefik, ...) ends HTTPS and passes requests to `http://127.0.0.1:8080`.
+The app then needs two facts from the proxy's `X-Forwarded-For` (who the visitor is: the sign-in
+limit counts wrong passwords per visitor address) and `X-Forwarded-Proto` (the visitor used HTTPS:
+the sign-in cookie is marked `Secure`).
+
+- **Off by default.** With no proxy listed the app reads no `X-Forwarded-*` header at all, so a
+  visitor cannot fake another address to dodge the sign-in limit, or fake HTTPS.
+- Turn it on by listing **only** the proxy: `TUISYEN_PROXY_NETWORK` in Docker Compose (the network
+  the proxy's requests come from, as the container sees them; for a proxy on the same computer that
+  is the compose network's gateway, see `docker network inspect tuisyen_default`), or in any other
+  setup the settings `ReverseProxy:KnownProxies` (addresses) and `ReverseProxy:KnownNetworks` (CIDR
+  networks), e.g. `ReverseProxy__KnownProxies__0=10.0.0.5`. Loopback is not trusted unless listed.
+  A network of `/0` (everyone), a host name or a malformed entry stops the app at start.
+- Only the last hop the proxy adds is believed (`ReverseProxy:ForwardLimit`, default 1), so a
+  visitor who sends their own `X-Forwarded-For` cannot choose the address that is counted.
+- Outside Development every HTTPS answer carries `Strict-Transport-Security: max-age=31536000`
+  (one year; no `includeSubDomains`, no preload). Plain-HTTP answers never carry it.
+
+```bash
+export TUISYEN_PROXY_NETWORK=172.16.0.0/12   # example: Docker's private range; use your proxy's own
+docker compose up -d app
+```
+
+The CI smoke job checks both sides: with no proxy listed a forged `X-Forwarded-Proto: https` gets
+no HSTS; with `TUISYEN_PROXY_NETWORK` set it does.
 
 ## Tests
 
@@ -642,6 +669,7 @@ Dockerfile            server image (src/Tuisyen.Api + Core only, non-root); comp
 10. ✅ Docker Compose (app + PostgreSQL 17) with a smoke test in CI.
 11. ✅ Class roster as CSV for the front desk (EN / BM / 中文, formulas defused).
 12. ✅ Session attendance sheet as CSV for the front desk (same rules).
+13. Behind an HTTPS reverse proxy: ✅ forwarded headers from listed proxies only, HSTS (13a).
 
 Out of scope: fees and payments, real SMS / WhatsApp / email sending, real student data.
 
