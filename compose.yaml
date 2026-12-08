@@ -34,6 +34,9 @@ services:
       Database__MigrateOnStartup: "true"
       Seed__Demo: "true"
       Seed__DemoPassword: ${TUISYEN_DEMO_PASSWORD:?set TUISYEN_DEMO_PASSWORD (see README, Run with Docker)}
+      # Behind an HTTPS reverse proxy: the network the proxy's requests come from, as the app sees it
+      # (README "Behind an HTTPS reverse proxy"). Unset = X-Forwarded-* headers are ignored.
+      ReverseProxy__KnownNetworks__0: ${TUISYEN_PROXY_NETWORK:-}
     ports:
       # This computer only. Put an HTTPS reverse proxy in front before opening it to a network.
       - "127.0.0.1:${TUISYEN_PORT:-8080}:8080"

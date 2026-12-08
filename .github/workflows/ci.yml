@@ -167,6 +167,13 @@ jobs:
           BASE: http://127.0.0.1:8080
           RESTART_CMD: docker compose up -d --force-recreate --no-deps --wait app
         run: DEMO_PASSWORD="$TUISYEN_DEMO_PASSWORD" tools/compose-smoke.sh
+      - name: Behind a trusted proxy network, forwarded HTTPS gets HSTS (TUISYEN_PROXY_NETWORK)
+        env:
+          BASE: http://127.0.0.1:8080
+        run: |
+          # Requests from the runner reach the container from the compose network's gateway (Docker's 172.16.0.0/12).
+          TUISYEN_PROXY_NETWORK=172.16.0.0/12 docker compose up -d --no-deps --wait app
+          DEMO_PASSWORD="$TUISYEN_DEMO_PASSWORD" EXPECT_TRUSTED_PROXY=1 tools/compose-smoke.sh
       - name: Logs do not contain either password
         if: always()
         run: |
