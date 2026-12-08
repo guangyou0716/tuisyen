@@ -19,6 +19,8 @@ public sealed class TuisyenDb(DbContextOptions<TuisyenDb> options) : DbContext(o
     public DbSet<MakeUpCredit> MakeUpCredits => Set<MakeUpCredit>();
     public DbSet<StaffUser> StaffUsers => Set<StaffUser>();
 
+    public DbSet<ParentCode> ParentCodes => Set<ParentCode>();
+
     /// <summary>Unique index: one mark per student per session of a class.</summary>
     public const string OneMarkIndex = "ux_attendance_one_mark";
 
@@ -155,6 +157,21 @@ public sealed class TuisyenDb(DbContextOptions<TuisyenDb> options) : DbContext(o
             e.HasOne(x => x.Teacher).WithMany().OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(x => x.UserName).IsUnique();
             e.HasIndex(x => x.TeacherId).IsUnique().HasFilter("teacher_id IS NOT NULL");
+        });
+
+        modelBuilder.Entity<ParentCode>(e =>
+        {
+            e.ToTable("parent_codes", t =>
+            {
+                t.HasCheckConstraint("ck_parent_codes_selector", "selector ~ '^[0-9A-HJKMNP-TV-Z]{5}$'");
+                t.HasCheckConstraint("ck_parent_codes_hash", "octet_length(verifier_hash) = 32");
+                t.HasCheckConstraint("ck_parent_codes_expiry", "expires_at > created_at");
+            });
+            e.Property(x => x.Selector).HasMaxLength(5);
+            e.HasOne(x => x.Student).WithMany().OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.CreatedBy).WithMany().HasForeignKey(x => x.CreatedById).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x => x.Selector).IsUnique();
+            e.HasIndex(x => x.StudentId);
         });
     }
 }

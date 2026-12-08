@@ -408,6 +408,25 @@ spaces or in full-width form, or with a tab or line break) gets a leading `'`, s
 `=HYPERLINK(...)` stays text ([`Csv`](src/Tuisyen.Core/Csv.cs), OWASP "CSV injection"); commas,
 semicolons, quotes and line breaks are quoted (RFC 4180).
 
+## Parent view by one-time code
+
+The front desk issues a code for one student and hands it to the parent (on screen or on paper: this
+repository sends no SMS or email). The parent types it once and sees that child's classes, coming
+sessions (next 14 days, make-ups included), last 10 attendance marks and make-up credits: no other
+students, no guardian details and no staff other than each class's teacher display name.
+
+- **Format:** 16 characters of Crockford base32 (80 random bits from the system's cryptographic
+  generator), shown as `ABCD-EFGH-JKMN-PQRS`; case, spaces and hyphens do not matter and `O` / `I` / `L`
+  read as `0` / `1` / `1` ([`ParentCodes`](src/Tuisyen.Core/ParentCodes.cs)).
+- **Never stored:** only the first 5 characters (to find the row) and a SHA-256 of the other 11 are
+  kept; the check uses a constant-time comparison, and an unknown code costs the same comparison.
+- **Short-lived and single use:** 1 to 72 hours (default 24); using it is one atomic database update,
+  so two tries at once give one view; issuing a new code ends the old one; the front desk can revoke.
+- **Same answer for every failure** (mistyped, unknown, used, revoked, expired, student left), and
+  wrong codes are limited per client address (`ParentCodes:FailuresPerClient` 10 per
+  `ParentCodes:WindowMinutes` 15, then 429): behind a proxy that address comes from
+  `X-Forwarded-For` only when the proxy is listed (see "Behind an HTTPS reverse proxy").
+
 ## API
 
 | Method | Path | Notes |
@@ -445,6 +464,10 @@ semicolons, quotes and line breaks are quoted (RFC 4180).
 | POST | `/api/staff` `{ userName, displayName, password, teacherId }` | Admin: 201 teacher sign-in; one per teacher, unique user name → 409 |
 | POST | `/api/staff/{id}/password` `{ password }` | Admin: new password, clears a lock, ends the account's sessions |
 | POST | `/api/staff/{id}/disable`, `/enable` | Admin: own account or the last active admin → 409 |
+| POST | `/api/students/{id}/parent-codes` `{ hours? }` | Admin: 201 `{ id, code, expiresAt }`, the code shown once (1 to 72 hours, default 24); ends the student's earlier unused code |
+| GET | `/api/students/{id}/parent-codes` | Admin: the student's codes (`Active`, `Used`, `Revoked`, `Expired`; never the code) |
+| POST | `/api/parent-codes/{id}/revoke` | Admin: 204 (a used or expired code stays as it is) |
+| POST | `/api/parent/view` `{ code }` | Open (antiforgery header): one child's summary, once; every failure → the same 404; 429 + `Retry-After` |
 | GET | `/openapi/v1.json` | OpenAPI document (Development only) |
 
 Class body: `{ "name", "level", "subjectId", "teacherId", "roomId", "day": "Monday", "start": "16:00",
@@ -670,6 +693,7 @@ Dockerfile            server image (src/Tuisyen.Api + Core only, non-root); comp
 11. ✅ Class roster as CSV for the front desk (EN / BM / 中文, formulas defused).
 12. ✅ Session attendance sheet as CSV for the front desk (same rules).
 13. Behind an HTTPS reverse proxy: ✅ forwarded headers from listed proxies only, HSTS (13a).
+    Parent view by one-time code: ✅ API (13b); screens next.
 
 Out of scope: fees and payments, real SMS / WhatsApp / email sending, real student data.
 

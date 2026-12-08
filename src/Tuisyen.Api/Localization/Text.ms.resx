@@ -1141,4 +1141,13 @@
   <data name="Attendance.DownloadCsvHint" xml:space="preserve">
     <value>Kehadiran sesi ini sebagai fail hamparan (CSV), dalam bahasa ini</value>
   </data>
+  <data name="Parent.HoursRule" xml:space="preserve">
+    <value>Kod sah selama {0} hingga {1} jam.</value>
+  </data>
+  <data name="Parent.Throttled" xml:space="preserve">
+    <value>Terlalu banyak kod salah dari peranti ini; tunggu beberapa minit dan cuba lagi.</value>
+  </data>
+  <data name="Parent.CodeNotValid" xml:space="preserve">
+    <value>Kod ini tidak sah. Mungkin tersalah taip, sudah digunakan, tamat tempoh atau dibatalkan. Minta kod baharu daripada pusat tuisyen.</value>
+  </data>
 </root>

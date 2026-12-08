@@ -19,12 +19,19 @@ public sealed class SignInOptions
 /// accounts. The per-account limit lives in the database (<see cref="Core.SignInRules"/>).
 /// </summary>
 public sealed class SignInThrottle(TimeProvider clock, IOptions<SignInOptions> options)
+    : ClientFailureThrottle(clock, () => options.Value.FailuresPerClient, () => TimeSpan.FromMinutes(options.Value.WindowMinutes));
+
+/// <summary>
+/// Failures per client address in a sliding window, in memory (one app instance). After <c>limit</c> failures in
+/// <c>window</c> the client must wait until the oldest one leaves the window. Bounded: under a flood of addresses it forgets.
+/// </summary>
+public abstract class ClientFailureThrottle(TimeProvider clock, Func<int> limit, Func<TimeSpan> window)
 {
     private const int MaxClients = 10_000;
     private readonly Dictionary<string, Queue<DateTimeOffset>> _failures = new(StringComparer.Ordinal);
     private readonly Lock _gate = new();
 
-    private TimeSpan Window => TimeSpan.FromMinutes(options.Value.WindowMinutes);
+    private TimeSpan Window => window();
 
     /// <summary>When the client may try again (null = now).</summary>
     public DateTimeOffset? BlockedUntil(string client)
@@ -38,7 +45,7 @@ public sealed class SignInThrottle(TimeProvider clock, IOptions<SignInOptions> o
             }
 
             Prune(q, now);
-            return q.Count >= options.Value.FailuresPerClient ? q.Peek() + Window : null;
+            return q.Count >= limit() ? q.Peek() + Window : null;
         }
     }
 
