@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Localization;
+using Tuisyen.Api.Localization;
 using Tuisyen.Api.Staff;
 
 namespace Tuisyen.Api.Sessions;
@@ -17,6 +19,23 @@ public static class SessionEndpoints
 
         sessions.MapPut("/classes/{id:int}/sessions/{date}/attendance/{studentId:int}", async (int id, DateOnly date, int studentId, MarkInput input, SessionService svc, CancellationToken ct) =>
             ToResult(await svc.MarkAsync(id, date, studentId, input, ct)));
+
+        // One session's sheet as a spreadsheet file: front desk only (like the roster file), in the caller's language.
+        app.MapGet("/api/classes/{id:int}/sessions/{date}/attendance.csv", async Task<IResult> (int id, DateOnly date, SessionService svc, IStringLocalizer<Text> text, HttpContext ctx, CancellationToken ct) =>
+            {
+                switch (await svc.SheetAsync(id, date, ct))
+                {
+                    case SessionOutcome<SessionSheet>.Done d:
+                        ctx.Response.Headers.CacheControl = "no-store"; // personal data: not kept by the browser or a proxy
+                        return Results.File(AttendanceCsv.Bytes(d.Value, text), AttendanceCsv.ContentType, AttendanceCsv.FileName(id, date));
+                    case SessionOutcome<SessionSheet>.Invalid i:
+                        return TypedResults.ValidationProblem(i.Problems);
+                    default:
+                        return Results.NotFound();
+                }
+            })
+            .WithTags("Attendance")
+            .RequireAuthorization(StaffClaims.AdminPolicy);
 
         // Booking make-ups is front-desk (admin) work.
         var credits = app.MapGroup("/api").WithTags("Make-up credits").RequireAuthorization(StaffClaims.AdminPolicy);

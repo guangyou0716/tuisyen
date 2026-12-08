@@ -7,14 +7,14 @@ Save at the same moment.
 Built with **ASP.NET Core (.NET 10 LTS) minimal APIs, EF Core 10 and PostgreSQL 17**.
 All data in this repo is synthetic (made-up "Teacher Aina (demo)" style names, no phone numbers).
 
-> **Status: increment 11 – roster CSV export.** Classes, clash rules, a weekly timetable grid, a class
+> **Status: increment 12 – attendance CSV export.** Classes, clash rules, a weekly timetable grid, a class
 > form that checks for clashes as you type, students / guardians, enrolment with a waiting list and
 > timed seat offers, attendance with make-up credits, staff sign-in with admin / teacher roles,
 > teacher screens for their own classes, admin screens for teachers, rooms and staff accounts; plus a
 > browser-only demo; the staff UI and the browser demo in English, Bahasa Melayu and 简体中文
 > (I20-8); an accessibility pass with Playwright + axe-core browser tests in CI (I20-9); the server
 > and PostgreSQL in one `docker compose up`, smoke-tested in CI (I20-10); a class roster as a CSV
-> file for the front desk (I20-11).
+> file for the front desk (I20-11), and each session's attendance sheet too (I20-12).
 > See [Roadmap](#roadmap).
 
 ## Try it: browser-only demo
@@ -389,7 +389,7 @@ one credit per absence (unique), one booking per student per session (partial un
 constraints (valid status and mark; a booked credit always has a class, date and time; a booking
 is never before the absence; a credit never expires before it was earned).
 
-## Roster as a spreadsheet (CSV)
+## Roster and attendance as spreadsheets (CSV)
 
 On a class's roster page the front desk has **Download CSV**: enrolled students (by name), open seat
 offers (by deadline), then the waiting list (by position), with school year, guardian name, when they
@@ -397,6 +397,11 @@ joined and the offer deadline in Malaysia time. Headers and statuses come in the
 (EN / BM / 中文); the file is UTF-8 with a byte-order mark so Excel shows Malay and Chinese text
 correctly. No phone numbers or ids are in it, and it is sent with `Cache-Control: no-store`.
 Teachers see the roster page but get neither the link nor the file (403), because it lists guardians.
+
+The attendance sheet of a session has **Download CSV** too (front desk only, like the roster): one line
+per student in the sheet's order with the date, class, student, school year, place (enrolled or
+make-up guest), the mark and when it was made (Malaysia time); no guardians, phone numbers or ids.
+File name `attendance-class-{id}-{date}.csv` (the session's date); a date the class does not meet → 400.
 
 A cell that a spreadsheet would run as a formula (one starting with `=`, `+`, `-` or `@`, also after
 spaces or in full-width form, or with a tab or line break) gets a leading `'`, so a student named
@@ -421,6 +426,7 @@ semicolons, quotes and line breaks are quoted (RFC 4180).
 | GET | `/api/timetable?weekOf=YYYY-MM-DD` | `{ weekStart, rooms, days[7] }` |
 | GET / POST | `/api/guardians` `{ name, phone? }` | |
 | GET | `/api/classes/{id}/roster.csv` | Front desk only: the roster as CSV in the caller's language (`Accept-Language` or the language cookie) |
+| GET | `/api/classes/{id}/sessions/{date}/attendance.csv` | Front desk only: one session's attendance sheet as CSV in the caller's language; 400 for a date the class does not meet |
 | GET / POST | `/api/students?q=` `{ name, schoolLevel, guardianId }` | Same name under one guardian → 409 |
 | GET | `/api/classes/{id}/roster` | `{ capacity, seatsHeld, seatsFree, enrolled, offered, waiting, makeUpGuestSeats }` (`seatsFree` = seats a new student can take) |
 | POST | `/api/classes/{id}/enrolments` `{ studentId }` | 201 `Enrolled` or `Waiting` (+ `position`); already in → 409 |
@@ -635,6 +641,7 @@ Dockerfile            server image (src/Tuisyen.Api + Core only, non-root); comp
    or clipped text at any width from 320 to 1280 px in all three languages (9c).
 10. ✅ Docker Compose (app + PostgreSQL 17) with a smoke test in CI.
 11. ✅ Class roster as CSV for the front desk (EN / BM / 中文, formulas defused).
+12. ✅ Session attendance sheet as CSV for the front desk (same rules).
 
 Out of scope: fees and payments, real SMS / WhatsApp / email sending, real student data.
 

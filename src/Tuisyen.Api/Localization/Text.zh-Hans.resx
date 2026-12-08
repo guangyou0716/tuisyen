@@ -1123,4 +1123,22 @@
   <data name="Roster.DownloadCsvHint" xml:space="preserve">
     <value>以当前语言下载名单表格文件（CSV）</value>
   </data>
+  <data name="Csv.Date" xml:space="preserve">
+    <value>日期</value>
+  </data>
+  <data name="Csv.Class" xml:space="preserve">
+    <value>班级</value>
+  </data>
+  <data name="Csv.Place" xml:space="preserve">
+    <value>身份</value>
+  </data>
+  <data name="Csv.Mark" xml:space="preserve">
+    <value>考勤</value>
+  </data>
+  <data name="Csv.MarkedAt" xml:space="preserve">
+    <value>标记时间（MYT）</value>
+  </data>
+  <data name="Attendance.DownloadCsvHint" xml:space="preserve">
+    <value>以当前语言下载本节课的考勤表格文件（CSV）</value>
+  </data>
 </root>

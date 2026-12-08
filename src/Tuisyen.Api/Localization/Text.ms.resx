@@ -1123,4 +1123,22 @@
   <data name="Roster.DownloadCsvHint" xml:space="preserve">
     <value>Senarai kelas sebagai fail hamparan (CSV), dalam bahasa ini</value>
   </data>
+  <data name="Csv.Date" xml:space="preserve">
+    <value>Tarikh</value>
+  </data>
+  <data name="Csv.Class" xml:space="preserve">
+    <value>Kelas</value>
+  </data>
+  <data name="Csv.Place" xml:space="preserve">
+    <value>Tempat</value>
+  </data>
+  <data name="Csv.Mark" xml:space="preserve">
+    <value>Kehadiran</value>
+  </data>
+  <data name="Csv.MarkedAt" xml:space="preserve">
+    <value>Ditanda pada (MYT)</value>
+  </data>
+  <data name="Attendance.DownloadCsvHint" xml:space="preserve">
+    <value>Kehadiran sesi ini sebagai fail hamparan (CSV), dalam bahasa ini</value>
+  </data>
 </root>

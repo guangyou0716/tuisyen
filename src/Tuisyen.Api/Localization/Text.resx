@@ -1123,4 +1123,22 @@
   <data name="Roster.DownloadCsvHint" xml:space="preserve">
     <value>Roster as a spreadsheet file (CSV), in this language</value>
   </data>
+  <data name="Csv.Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Csv.Class" xml:space="preserve">
+    <value>Class</value>
+  </data>
+  <data name="Csv.Place" xml:space="preserve">
+    <value>Place</value>
+  </data>
+  <data name="Csv.Mark" xml:space="preserve">
+    <value>Attendance</value>
+  </data>
+  <data name="Csv.MarkedAt" xml:space="preserve">
+    <value>Marked at (MYT)</value>
+  </data>
+  <data name="Attendance.DownloadCsvHint" xml:space="preserve">
+    <value>This session’s attendance as a spreadsheet file (CSV), in this language</value>
+  </data>
 </root>
