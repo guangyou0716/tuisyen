@@ -48,7 +48,8 @@
         }
     </nav>
 
-    <section class="grid" aria-label="@L["Timetable.ClassesOn", CentreFormat.WeekdayDate(selected)]" style="--rooms: @rooms.Count; --rows: @grid.RowCount">
+    @* Focusable: it scrolls sideways on narrow screens, also on days without a class to tab to (WCAG 2.1.1). *@
+    <section class="grid" tabindex="0" aria-label="@L["Timetable.ClassesOn", CentreFormat.WeekdayDate(selected)]" style="--rooms: @rooms.Count; --rows: @grid.RowCount">
         <div class="corner">@CentreFormat.DayShort(selected)</div>
         @for (var i = 0; i < rooms.Count; i++)
         {

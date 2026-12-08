@@ -51,7 +51,9 @@ else
     }
     else
     {
-        <section class="grid" aria-label="@L["Timetable.ClassesOn", CentreFormat.WeekdayDate(selected.Date)]"
+        @* tabindex: the grid scrolls sideways on narrow screens, and on a day without classes it holds nothing
+           focusable, so keyboard users need to reach it to scroll (WCAG 2.1.1, axe scrollable-region-focusable). *@
+        <section class="grid" tabindex="0" aria-label="@L["Timetable.ClassesOn", CentreFormat.WeekdayDate(selected.Date)]"
                  style="--rooms: @rooms.Count; --rows: @dayGrid.RowCount">
             <div class="corner">@CentreFormat.DayShort(selected.Date)</div>
             @for (var i = 0; i < rooms.Count; i++)

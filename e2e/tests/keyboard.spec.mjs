@@ -2,7 +2,8 @@
 // (where a keyboard or screen-reader user would have to start again from the top). Also: a visible focus
 // ring, and no sideways scrolling at 320 px (WCAG 1.4.10 reflow; the timetable grid itself may scroll).
 import { test, expect } from '@playwright/test';
-import { asAdmin, classId, open, seededSession } from './support.mjs';
+import { AxeBuilder } from '@axe-core/playwright';
+import { asAdmin, asTeacher, classId, open, seededSession } from './support.mjs';
 
 test.use(asAdmin);
 
@@ -181,4 +182,30 @@ test('header: the signed-in name stays on one line beside Sign out, and the bar 
     }
   }
   await page.locator('button[name="culture"][value="en"]').click();
+});
+
+// The room grid scrolls sideways on a phone. On a day where the signed-in teacher has no class it holds no
+// link, so the grid itself must take the focus and scroll with the arrow keys (axe: scrollable-region-focusable).
+test.describe('timetable grid on a phone', () => {
+  for (const [who, use] of [['teacher', asTeacher], ['front desk', asAdmin]]) {
+    test.describe(who, () => {
+      test.use(use);
+      test(`every day at 390 px: the grid is keyboard-reachable and scrolls with the arrow keys (${who})`, async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        for (const day of ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']) {
+          await open(page, `/?day=${day}`, { interactive: false });
+          const grid = page.locator('section.grid');
+          await expect(grid, day).toHaveAttribute('tabindex', '0');
+          const result = await new AxeBuilder({ page }).withRules(['scrollable-region-focusable']).analyze();
+          expect(result.violations.map(v => v.id), `${day}: scrollable region`).toEqual([]);
+          if (await grid.evaluate(e => e.scrollWidth > e.clientWidth)) {
+            await grid.focus();
+            await expect(grid).toBeFocused();
+            await page.keyboard.press('ArrowRight');
+            await expect.poll(() => grid.evaluate(e => e.scrollLeft), `${day}: arrow key scrolls the grid`).toBeGreaterThan(0);
+          }
+        }
+      });
+    });
+  }
 });
