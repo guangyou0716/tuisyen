@@ -1087,4 +1087,40 @@
   <data name="Timetable.WeekOf" xml:space="preserve">
     <value>Minggu {0}</value>
   </data>
+  <data name="Csv.Status" xml:space="preserve">
+    <value>Status tempat</value>
+  </data>
+  <data name="Csv.Position" xml:space="preserve">
+    <value>Kedudukan giliran</value>
+  </data>
+  <data name="Csv.Student" xml:space="preserve">
+    <value>Pelajar</value>
+  </data>
+  <data name="Csv.SchoolLevel" xml:space="preserve">
+    <value>Tahun persekolahan</value>
+  </data>
+  <data name="Csv.Guardian" xml:space="preserve">
+    <value>Penjaga</value>
+  </data>
+  <data name="Csv.Joined" xml:space="preserve">
+    <value>Masuk senarai (MYT)</value>
+  </data>
+  <data name="Csv.AnswerBy" xml:space="preserve">
+    <value>Jawab sebelum (MYT)</value>
+  </data>
+  <data name="Csv.Enrolled" xml:space="preserve">
+    <value>Berdaftar</value>
+  </data>
+  <data name="Csv.Offered" xml:space="preserve">
+    <value>Ditawarkan tempat</value>
+  </data>
+  <data name="Csv.Waiting" xml:space="preserve">
+    <value>Menunggu</value>
+  </data>
+  <data name="Roster.DownloadCsv" xml:space="preserve">
+    <value>Muat turun CSV</value>
+  </data>
+  <data name="Roster.DownloadCsvHint" xml:space="preserve">
+    <value>Senarai kelas sebagai fail hamparan (CSV), dalam bahasa ini</value>
+  </data>
 </root>

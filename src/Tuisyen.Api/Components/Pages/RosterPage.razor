@@ -32,6 +32,8 @@ else
             @if (isAdmin)
             {
                 <a class="btn ghost" href="@($"/classes/{cls.Id}")">@L["ClassForm.EditTitle"]</a>
+                @* A plain download (not a Blazor navigation); the file is made in the language of this page. *@
+                <a class="btn ghost" href="@($"/api/classes/{cls.Id}/roster.csv")" download title="@L["Roster.DownloadCsvHint"]">@L["Roster.DownloadCsv"]</a>
             }
         </div>
     </div>
