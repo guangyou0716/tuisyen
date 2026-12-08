@@ -7,13 +7,13 @@ Save at the same moment.
 Built with **ASP.NET Core (.NET 10 LTS) minimal APIs, EF Core 10 and PostgreSQL 17**.
 All data in this repo is synthetic (made-up "Teacher Aina (demo)" style names, no phone numbers).
 
-> **Status: increment 7 – admin management.** Classes, clash rules, a weekly timetable grid, a class
+> **Status: increment 10 – Docker Compose.** Classes, clash rules, a weekly timetable grid, a class
 > form that checks for clashes as you type, students / guardians, enrolment with a waiting list and
 > timed seat offers, attendance with make-up credits, staff sign-in with admin / teacher roles,
 > teacher screens for their own classes, admin screens for teachers, rooms and staff accounts; plus a
 > browser-only demo; the staff UI and the browser demo in English, Bahasa Melayu and 简体中文
-> (I20-8); an accessibility pass with Playwright + axe-core browser tests in CI (I20-9). The live
-> demo shows the build before 8c until it is redeployed.
+> (I20-8); an accessibility pass with Playwright + axe-core browser tests in CI (I20-9); the server
+> and PostgreSQL in one `docker compose up`, smoke-tested in CI (I20-10).
 > See [Roadmap](#roadmap).
 
 ## Try it: browser-only demo
@@ -449,6 +449,36 @@ In Development the app applies migrations and adds the synthetic demo centre (4 
 marked with two absences: one open make-up credit, one booked into the weekend class) to an **empty** database. Elsewhere both are off (`Database:MigrateOnStartup`,
 `Seed:Demo`) and the connection string comes from `ConnectionStrings__Tuisyen`.
 
+## Run with Docker
+
+Needs only Docker (with Compose v2). [`compose.yaml`](compose.yaml) starts PostgreSQL 17 and the
+staff app ([`Dockerfile`](Dockerfile): multi-stage .NET 10 build, runs as the image's non-root `app`
+user), applies the migrations and adds the synthetic demo centre. Both passwords come from your
+environment; nothing secret is in the repository and there is no `.env` file to copy:
+
+```bash
+export TUISYEN_DB_PASSWORD=$(openssl rand -hex 16)    # database password (letters and digits)
+export TUISYEN_DEMO_PASSWORD=$(openssl rand -hex 12)  # password of the demo staff accounts
+echo "demo password: $TUISYEN_DEMO_PASSWORD"
+docker compose up -d --build                          # open http://127.0.0.1:8080
+```
+
+Sign in as `admin` (front desk) or a teacher (`aina`, `boon`, ...) with the demo password.
+`docker compose` refuses to start if either variable is missing.
+
+- The app listens on **127.0.0.1 only** (port `TUISYEN_PORT`, default 8080); the database has no
+  published port at all. This is for trying it on your own computer: the app does not read
+  `X-Forwarded-*` headers yet, so it is not set up to sit behind an HTTPS reverse proxy on a network.
+- Data lives in the `pgdata` volume, and the keys that protect sign-in cookies in the `keys` volume,
+  so `docker compose up -d --force-recreate app` keeps both the data and who is signed in.
+- The demo accounts are made once, on an empty database: a later change of `TUISYEN_DEMO_PASSWORD`
+  does not change them (reset passwords on the Staff accounts page, or start again below).
+- Stop: `docker compose down`. Start again from nothing: `docker compose down --volumes`.
+- Smoke test of a running stack (health, sign-in page in EN / BM, wrong password refused, admin
+  signs in, seeded classes, the timetable with Malay day names):
+  `BASE=http://127.0.0.1:8080 DEMO_PASSWORD="$TUISYEN_DEMO_PASSWORD" tools/compose-smoke.sh`
+  ([`tools/compose-smoke.sh`](tools/compose-smoke.sh), needs curl and jq).
+
 ## Tests
 
 ```bash
@@ -540,7 +570,11 @@ dotnet test
   errors). It also takes the screenshots above.
 
 CI (GitHub Actions) runs format check, a warnings-as-errors build, a migrations-match-model check
-and all tests against PostgreSQL 17.
+and all tests against PostgreSQL 17; the browser tests; and a Docker job that builds and starts
+`compose.yaml` with random passwords, checks the app is not root, the database is not published
+and the app is on 127.0.0.1 only, runs `tools/compose-smoke.sh` (including a recreate of the app
+container that must keep the sign-in), checks neither password is in the container logs, and
+ends with `docker compose down --volumes`.
 
 ## Project layout
 
@@ -550,6 +584,7 @@ src/Tuisyen.Api       minimal API, Blazor pages (Components/), EF Core model + m
 src/Tuisyen.Demo      browser-only demo: Blazor WebAssembly, Tuisyen.Core rules, localStorage (never part of the server)
 tests/...             xUnit v3 tests for Core, Api (incl. DemoIsolationTests) and the demo's admin rules
 e2e/                  Playwright + axe-core browser tests against a running server (CI job "browser tests")
+Dockerfile            server image (src/Tuisyen.Api + Core only, non-root); compose.yaml adds PostgreSQL 17
 ```
 
 ## Roadmap
@@ -570,12 +605,12 @@ e2e/                  Playwright + axe-core browser tests against a running serv
    screens in the browser demo (7c).
 8. EN / BM / 简体中文: ✅ first slice (8a: framework, switcher, header, sign-in, timetable, admin
    screens, their server messages; 8b-1: class form and clash check; 8b-2: roster, students,
-   attendance and their messages; 8c-1 / 8c-2: the browser demo, every page). The public demo
-   needs a redeploy to show it.
+   attendance and their messages; 8c-1 / 8c-2: the browser demo, every page).
 9. Accessibility: ✅ axe-core (WCAG 2.2 AA) on every staff page and keyboard-focus checks in a real
    browser in CI, focus kept after in-place changes, 320 px reflow, contrast fixes (9a); field
    errors tied to their inputs with `aria-invalid` / `aria-describedby` (9b); no sideways scrolling
    or clipped text at any width from 320 to 1280 px in all three languages (9c).
+10. ✅ Docker Compose (app + PostgreSQL 17) with a smoke test in CI.
 
 Out of scope: fees and payments, real SMS / WhatsApp / email sending, real student data.
 
