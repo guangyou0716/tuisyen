@@ -26,7 +26,32 @@ window.tuisyenFocus = id => {
   setTimeout(() => { if (waiting === observer) { observer.disconnect(); waiting = null; } }, 3000);
 };
 
-// The page's interactive circuit is up: its buttons work now. Browser tests wait for this.
+// The page's interactive circuit is up: its buttons work now. Browser tests wait for this mark before they click or
+// run axe. The live page starts again from scratch after the prerendered one, so its first render can be the
+// Loading line (data-loading: no h1, no form yet) while it reads the database again; then the mark waits until that
+// line is gone. Watching the page itself, not the component's fields, because the component's state can already be
+// loaded a moment before the browser shows it.
+let loadingWatch = null;
 window.tuisyenInteractive = () => {
-  document.body.dataset.interactive = location.pathname;
+  loadingWatch?.disconnect();
+  loadingWatch = null;
+  const path = location.pathname;
+  const mark = () => { document.body.dataset.interactive = path; };
+  if (!document.querySelector('[data-loading]')) {
+    mark();
+    return;
+  }
+  const observer = new MutationObserver(() => {
+    if (location.pathname !== path) {
+      observer.disconnect(); // left the page before it loaded; the next page marks itself
+    } else if (!document.querySelector('[data-loading]')) {
+      observer.disconnect();
+      mark();
+    } else {
+      return;
+    }
+    if (loadingWatch === observer) loadingWatch = null;
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+  loadingWatch = observer;
 };

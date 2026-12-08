@@ -14,7 +14,7 @@ export async function expectAccessible(page, what) {
   expect(found, `axe on ${what}`).toEqual([]);
 }
 
-/** Opens a page and, for interactive (Blazor Server) pages, waits until its buttons work. */
+/** Opens a page and, for interactive (Blazor Server) pages, waits until its buttons work and its content is back. */
 export async function open(page, path, { interactive = true } = {}) {
   await page.goto(path);
   await expect(page.locator('h1')).toBeVisible();
