@@ -326,7 +326,15 @@ Three layers, each tested on its own:
   second click. Every action reloads the roster, so a change made by someone else shows up too.
 - **Students screen** (`/students`): search, and add a student with an existing or a new
   guardian (all fields are checked before anything is saved, so a typo does not leave a stray
-  guardian behind).
+  guardian behind). **Edit** corrects a student's name, school year or guardian. **Mark as left**
+  (asks first) ends every waiting, offered or enrolled place, gives each freed seat to that class's
+  queue and cancels open parent codes; attendance and places stay as history. A student with a
+  coming make-up booking is not marked as left until the booking is cancelled (the answer names it).
+  **Students who left** are listed under the table with **Bring back** (old places stay ended).
+
+| Edit a student | Marked as left, and the list of students who left | A coming make-up booking stops it |
+| --- | --- | --- |
+| ![Students page with the edit card open for Alya (demo): name, school year, guardian, Save changes, Cancel and Mark as left](docs/students-edit.png) | ![Answer "Lina (demo) has left. Places ended: Form 4 Add Maths." and the Students who left list with Bring back buttons](docs/students-left.png) | ![Answer "Owen (demo) still has coming make-up bookings: Form 4 Add Maths (weekend) on 12 Dec 2026. Cancel them on the attendance page first"](docs/students-leave-blocked.png) |
 
 - **Students and guardians** (synthetic only; a guardian's phone number is optional). Siblings can
   share a guardian.
@@ -724,7 +732,11 @@ Dockerfile            server image (src/Tuisyen.Api + Core only, non-root); comp
 12. ✅ Session attendance sheet as CSV for the front desk (same rules).
 13. Behind an HTTPS reverse proxy: ✅ forwarded headers from listed proxies only, HSTS (13a).
     Parent view by one-time code: ✅ API (13b), Students-page code card and the public `/parent`
-    page in EN / BM / 中文 with axe checks (13c). Browser demo: not yet.
+    page in EN / BM / 中文 with axe checks (13c). Browser demo: ✅ (14).
+15. ✅ Term roll-over: continue a class into the next term with its students and queue (API, admin page,
+    browser demo).
+16. ✅ No *Loading…* flash when a prerendered page comes alive (`[PersistentState]`).
+17. Students: correct details, mark as left, bring back: ✅ API (17a), Students page in EN / BM / 中文 (17b).
 
 Out of scope: fees and payments, real SMS / WhatsApp / email sending, real student data.
 
