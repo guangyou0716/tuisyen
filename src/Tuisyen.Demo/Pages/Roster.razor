@@ -24,6 +24,7 @@
                 @if (Centre.IsAdmin)
                 {
                     <a class="btn ghost" href="@($"/classes/{cls.Id}")">@L["ClassForm.EditTitle"]</a>
+                    <a class="btn ghost" href="@($"/classes/{cls.Id}/next-term")">@L["ClassForm.NextTermLink"]</a>
                 }
                 <a class="btn ghost" href="/">@L["Roster.TimetableLink"]</a>
             </div>

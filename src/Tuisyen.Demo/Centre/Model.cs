@@ -3,6 +3,18 @@ using Tuisyen.Core;
 
 namespace Tuisyen.Demo.Centre;
 
+/// <summary>A class as the form edits it (the demo's ClassInput).</summary>
+public sealed record ClassDraft(
+    string Name, string Level, int SubjectId, int TeacherId, int RoomId, DayOfWeek Day,
+    TimeOnly Start, TimeOnly End, int Capacity, DateOnly StartsOn, DateOnly? EndsOn);
+
+public sealed record ClashView(ClassRow Other, ClashKind Kind, string Teacher, string Room);
+
+public sealed record ClassCheck(IReadOnlyDictionary<string, string[]> Problems, IReadOnlyList<ClashView> Clashes)
+{
+    public bool CanSave => Problems.Count == 0 && Clashes.Count == 0;
+}
+
 /// <summary>Everything the demo centre knows, saved as one JSON document in this browser's localStorage.</summary>
 public sealed class CentreState
 {
@@ -66,6 +78,9 @@ public sealed class ClassRow
     public DateOnly? EndsOn { get; set; }
     public DateOnly FirstSession { get; set; }
     public DateOnly? LastSession { get; set; }
+
+    /// <summary>The class this one continues from the previous term (term roll-over); null in copies saved before it.</summary>
+    public int? RolledFromId { get; set; }
 
     public ScheduledClass ToScheduled() =>
         new(Id, Name, TeacherId, RoomId, new WeeklySlot(Day, Start, End), new DateSpan(StartsOn, EndsOn));

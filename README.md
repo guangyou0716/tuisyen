@@ -36,7 +36,7 @@ picks a role, anyone can read or edit the saved copy, and *Reset demo* (top bann
 centre back. On the Staff page, passwords you type are checked with the server's rules and then
 thrown away: every demo account, new ones too, signs in with `demo-tuisyen`. Parent codes follow the server's
 rules (shown once, only a hash of the secret part saved, one live code per student, single use, 24 h, cancel,
-10 wrong tries per 15 minutes) but are kept in this browser, so they only work on the same device. Things the real server adds that the demo cannot show: the database constraints that
+10 wrong tries per 15 minutes) but are kept in this browser, so they only work on the same device. *Next term* (on a class's page) continues a class into the next term with the server's roll-over rules (starts tomorrow at the earliest, after any marked or booked date, enrolled students keep their seats, the queue keeps its order, once per class). Things the real server adds that the demo cannot show: the database constraints that
 back up the clash rule, row locks that keep the last seat and each make-up credit race-safe, hashed
 passwords with lockout, antiforgery, and the background sweep that expires offers (the demo settles
 offers whenever a roster or sheet is opened). It is static files on Cloudflare (Worker
