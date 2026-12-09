@@ -18,6 +18,7 @@
         @if (Id is { } rosterId && !notFound)
         {
             <a class="btn ghost" href="@($"/classes/{rosterId}/roster")">@L["ClassForm.RosterLink"]</a>
+            <a class="btn ghost" href="@($"/classes/{rosterId}/next-term")">@L["ClassForm.NextTermLink"]</a>
         }
         <a class="btn ghost" href="@BackLink">@L["ClassForm.Back"]</a>
     </div>

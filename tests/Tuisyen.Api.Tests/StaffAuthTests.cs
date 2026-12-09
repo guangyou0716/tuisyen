@@ -432,7 +432,7 @@ public sealed partial class StaffAuthTests(ApiFixture app) : IClassFixture<ApiFi
         await ApiFixture.UseCsrfAsync(c);
         (await SignInAsync(c, name, password)).EnsureSuccessStatusCode();
 
-        foreach (var url in new[] { "/students", "/classes/new", "/classes/1", "/manage", "/staff" })
+        foreach (var url in new[] { "/students", "/classes/new", "/classes/1", "/classes/1/next-term", "/manage", "/staff" })
         {
             using var res = await c.GetAsync(new Uri(url, UriKind.Relative));
             Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
