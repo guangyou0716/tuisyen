@@ -216,7 +216,34 @@ else
 
     private string BackLink => $"/?week={m.StartsOn:yyyy-MM-dd}&day={m.Day}";
 
+    /// <summary>What the prerendered form loaded (the fields as filled in), handed to the live page (see <see cref="Prerendered"/>).</summary>
+    public sealed record Loaded(bool NotFound, CatalogLists? Lists, ClassInput Fields, CheckResult? Check);
+
+    /// <summary>
+    /// The live page starts again after the prerendered one; without this it would show the Loading line and read the
+    /// database again. Only the prerender's value is used (a resumed circuit loads afresh: its snapshot may be old).
+    /// AllowUpdates: after an in-app (enhanced) navigation an existing circuit receives it as an update; it is read
+    /// only when the page starts, so a later update never replaces what is on screen.
+    /// </summary>
+    [PersistentState(RestoreBehavior = RestoreBehavior.SkipLastSnapshot, AllowUpdates = true)]
+    public Loaded? Prerendered { get; set; }
+
     protected override async Task OnInitializedAsync()
+    {
+        if (Prerendered is { } p)
+        {
+            (notFound, lists, check) = (p.NotFound, p.Lists, p.Check);
+            var f = p.Fields;
+            (m.Name, m.Level, m.SubjectId, m.TeacherId, m.RoomId, m.Capacity) = (f.Name, f.Level, f.SubjectId, f.TeacherId, f.RoomId, f.Capacity);
+            (m.Day, m.Start, m.End, m.StartsOn, m.EndsOn, m.Version) = (f.Day, f.Start, f.End, f.StartsOn, f.EndsOn, f.Version);
+            return;
+        }
+
+        await LoadAsync();
+        Prerendered = new(notFound, lists, m.ToInput(), check);
+    }
+
+    private async Task LoadAsync()
     {
         m.StartsOn = CentreClock.Today(Clock);
         await using var scope = Scopes.CreateAsyncScope();

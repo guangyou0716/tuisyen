@@ -196,7 +196,40 @@ else
     // Teachers mark their own classes; booking and cancelling make-ups is front-desk (admin) work.
     private bool isAdmin;
 
+    /// <summary>What the prerendered page loaded for this class and date, handed to the live page (see <see cref="Prerendered"/>).</summary>
+    public sealed record Loaded(int Id, string? Date, string? Problem, SessionSheet? Sheet, SessionDates? Dates, DateOnly Today);
+
+    /// <summary>
+    /// The live page starts again after the prerendered one; without this it would show the Loading line and read the
+    /// database again. Used once, for the class and date it was loaded for; a later date change loads as usual. Only
+    /// the prerender's value is used (a resumed circuit loads afresh: its snapshot may be old).
+    /// AllowUpdates: after an in-app (enhanced) navigation an existing circuit receives it as an update; it is read
+    /// only when the page starts, so a later update never replaces what is on screen.
+    /// </summary>
+    [PersistentState(RestoreBehavior = RestoreBehavior.SkipLastSnapshot, AllowUpdates = true)]
+    public Loaded? Prerendered { get; set; }
+
+    private bool firstParameters = true;
+
     protected override async Task OnParametersSetAsync()
+    {
+        var first = firstParameters;
+        firstParameters = false;
+        if (first && Prerendered is { } p && p.Id == Id && p.Date == Date)
+        {
+            isAdmin = (await AuthState!).User.IsAdmin(); // already known: no wait, so no Loading render
+            (problem, sheet, dates, today) = (p.Problem, p.Sheet, p.Dates, p.Today);
+            return;
+        }
+
+        await LoadPageAsync();
+        if (first)
+        {
+            Prerendered = new(Id, Date, problem, sheet, dates, today);
+        }
+    }
+
+    private async Task LoadPageAsync()
     {
         problem = null;
         message = null;

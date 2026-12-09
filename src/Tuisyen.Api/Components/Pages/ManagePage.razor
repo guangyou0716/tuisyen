@@ -176,7 +176,30 @@
     private bool messageOk;
     private bool busy;
 
-    protected override Task OnInitializedAsync() => LoadAsync();
+    /// <summary>What the prerendered page loaded, handed to the live page (see <see cref="Prerendered"/>).</summary>
+    public sealed record Loaded(List<TeacherAdminView> Teachers, List<RoomAdminView> Rooms);
+
+    /// <summary>
+    /// The live page starts again after the prerendered one; without this it would first show empty lists (and
+    /// counts of 0) and read the database again. Only the prerender's value is used (a resumed circuit loads afresh:
+    /// its snapshot may be old).
+    /// AllowUpdates: after an in-app (enhanced) navigation an existing circuit receives it as an update; it is read
+    /// only when the page starts, so a later update never replaces what is on screen.
+    /// </summary>
+    [PersistentState(RestoreBehavior = RestoreBehavior.SkipLastSnapshot, AllowUpdates = true)]
+    public Loaded? Prerendered { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Prerendered is { } p)
+        {
+            (teachers, rooms) = (p.Teachers, p.Rooms);
+            return;
+        }
+
+        await LoadAsync();
+        Prerendered = new(teachers, rooms);
+    }
 
     private async Task LoadAsync()
     {

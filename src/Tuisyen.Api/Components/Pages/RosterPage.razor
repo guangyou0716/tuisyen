@@ -205,7 +205,31 @@ else
     private bool isAdmin;
     private bool notYours;
 
-    protected override Task OnInitializedAsync() => LoadAsync();
+    /// <summary>What the prerendered page loaded, handed to the live page (see <see cref="Prerendered"/>).</summary>
+    public sealed record Loaded(bool NotYours, ClassView? Cls, Roster? Roster, List<StudentView> Candidates);
+
+    /// <summary>
+    /// The live page starts again after the prerendered one; without this it would show the Loading line and read the
+    /// database again. Only the prerender's value is used (a resumed circuit loads afresh: its snapshot may be old).
+    /// AllowUpdates: after an in-app (enhanced) navigation an existing circuit receives it as an update; it is read
+    /// only when the page starts, so a later update never replaces what is on screen.
+    /// </summary>
+    [PersistentState(RestoreBehavior = RestoreBehavior.SkipLastSnapshot, AllowUpdates = true)]
+    public Loaded? Prerendered { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Prerendered is { } p)
+        {
+            isAdmin = (await AuthState!).User.IsAdmin(); // already known: no wait, so no Loading render
+            (notYours, cls, roster, candidates) = (p.NotYours, p.Cls, p.Roster, p.Candidates);
+            notFound = !notYours && (cls is null || roster is null);
+            return;
+        }
+
+        await LoadAsync();
+        Prerendered = new(notYours, cls, roster, candidates);
+    }
 
     private async Task LoadAsync()
     {

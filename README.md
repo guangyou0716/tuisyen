@@ -172,6 +172,13 @@ a plain `zh` → 简体中文; Traditional-only and everything else → English)
   sideways or any text sticks out of its box. Grid columns use `minmax(0, 1fr)` (a plain `1fr` never
   shrinks below its content), the day tabs go to two rows below 720 px, and start/end and date pairs
   stack when half a column would clip the value.
+- **No flash when the page comes alive** (16): a staff page is first sent as finished HTML, then
+  Blazor Server takes it over. The live page used to load its data again, so the roster, attendance,
+  class form and next-term pages showed *Loading…* for a moment and the students, staff and teachers
+  & rooms pages showed empty lists with counts of 0. Now the prerendered page hands its data to the
+  live one (`[PersistentState]`, protected with ASP.NET Core Data Protection, used once at start; a
+  resumed circuit loads afresh). [`e2e/tests/prerender.spec.mjs`](e2e/tests/prerender.spec.mjs)
+  watches every change from the first byte, after a full load and after an in-app navigation.
 - **Focus ring** in the brand blue (6.7:1 on white, 6.2:1 on the page background; was 2.1:1).
 - Already in place and now checked: labels on every control, one `h1` per page with focus moved to it
   on navigation, `aria-pressed` attendance buttons, `role="status"` / `role="alert"` notices, a live
