@@ -75,7 +75,7 @@ public static class DemoParents
     public static IssuedParentCode? Issue(CentreState s, int studentId, DateTimeOffset now, Func<string>? newCode = null)
     {
         ArgumentNullException.ThrowIfNull(s);
-        if (s.Students.FirstOrDefault(x => x.Id == studentId) is not { } student)
+        if (s.Students.FirstOrDefault(x => x.Id == studentId) is not { IsActive: true } student)
         {
             return null;
         }
@@ -158,7 +158,7 @@ public static class DemoParents
 
         var row = s.ParentCodes.FirstOrDefault(c => c.Selector == ParentCodes.Selector(code));
         var matches = ParentCodes.Matches(row?.VerifierHash ?? DummyHash, ParentCodes.Verifier(code));
-        if (row is null || !matches || !IsLive(row, now) || !s.Students.Any(x => x.Id == row.StudentId))
+        if (row is null || !matches || !IsLive(row, now) || !s.Students.Any(x => x.Id == row.StudentId && x.IsActive))
         {
             return null;
         }

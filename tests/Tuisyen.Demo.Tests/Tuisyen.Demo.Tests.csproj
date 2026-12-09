@@ -28,6 +28,7 @@
     <Compile Include="..\..\src\Tuisyen.Demo\Centre\DemoAdmin.cs" Link="Demo\DemoAdmin.cs" />
     <Compile Include="..\..\src\Tuisyen.Demo\Centre\DemoParents.cs" Link="Demo\DemoParents.cs" />
     <Compile Include="..\..\src\Tuisyen.Demo\Centre\DemoRollover.cs" Link="Demo\DemoRollover.cs" />
+    <Compile Include="..\..\src\Tuisyen.Demo\Centre\DemoStudents.cs" Link="Demo\DemoStudents.cs" />
     <Compile Include="..\..\src\Tuisyen.Demo\Localization\*.cs" Link="Demo\Localization\%(Filename)%(Extension)" />
     <Compile Include="..\..\src\Tuisyen.Demo\Ui\Fmt.cs" Link="Demo\Fmt.cs" />
     <Compile Include="..\..\src\Tuisyen.Api\Localization\Text.cs" Link="Demo\Localization\Text.cs" />

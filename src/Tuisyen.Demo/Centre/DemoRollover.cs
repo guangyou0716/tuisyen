@@ -51,7 +51,7 @@ public static class DemoRollover
 
         var places = s.Enrolments
             .Where(e => e.ClassId == old.Id && WaitingList.IsLive(e.Status))
-            .Select(e => new RolloverPlace(e.Id, e.StudentId, e.Status, e.JoinedAt, StudentIsActive: true)) // demo students never leave
+            .Select(e => new RolloverPlace(e.Id, e.StudentId, e.Status, e.JoinedAt, StudentIsActive: s.Students.Any(x => x.Id == e.StudentId && x.IsActive)))
             .ToList();
 
         var plan = TermRollover.Plan(new DateSpan(old.StartsOn, old.EndsOn), old.Day, lastRecord, new DateSpan(r.StartsOn, r.EndsOn), r.Capacity, places, r.CarryWaiting, today);

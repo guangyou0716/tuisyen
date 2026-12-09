@@ -100,6 +100,9 @@ public sealed class StudentRow
     public string Name { get; set; } = "";
     public string SchoolLevel { get; set; } = "";
     public int GuardianId { get; set; }
+
+    /// <summary>False once the student left (added after version 2; an older saved copy reads as true).</summary>
+    public bool IsActive { get; set; } = true;
 }
 
 public sealed class EnrolmentRow

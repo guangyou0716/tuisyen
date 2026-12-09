@@ -308,6 +308,29 @@ public sealed class DemoCentre(IJSRuntime js)
         return Outcome.Done;
     }
 
+    /// <summary>Front desk: correct a student's name, school year or guardian.</summary>
+    public StudentChange EditStudent(int id, string? name, string? level, int guardianId) =>
+        StudentChangeSaved(() => DemoStudents.Edit(State, id, name, level, guardianId));
+
+    /// <summary>Front desk: the student left (places end, seats go to the queue, live parent codes cancelled).</summary>
+    public StudentChange DeactivateStudent(int id) =>
+        StudentChangeSaved(() => DemoStudents.Deactivate(State, id, Today, Clock.Now, classId => SettleClass(classId)));
+
+    /// <summary>Front desk: bring a student who left back into the lists.</summary>
+    public StudentChange ReactivateStudent(int id) => StudentChangeSaved(() => DemoStudents.Reactivate(State, id));
+
+    private StudentChange StudentChangeSaved(Func<StudentChange> run)
+    {
+        RequireAdmin();
+        var change = run();
+        if (change.Ok)
+        {
+            Save();
+        }
+
+        return change;
+    }
+
     public IReadOnlyList<(EnrolmentRow Place, ClassRow Class)> PlacesOf(int studentId) =>
         [.. State.Enrolments.Where(e => e.StudentId == studentId && WaitingList.IsLive(e.Status))
             .Select(e => (e, Class(e.ClassId)!)).OrderBy(x => x.Item2.Day).ThenBy(x => x.Item2.Start)];
@@ -351,9 +374,9 @@ public sealed class DemoCentre(IJSRuntime js)
         }
 
         SettleClass(classId);
-        if (Student(studentId) is not { } student)
+        if (Student(studentId) is not { IsActive: true } student)
         {
-            return new(L["Enrol.PickStudent"]);
+            return new(L["Enrol.PickStudent"]); // as the server: a student who left cannot be enrolled
         }
 
         if (cls.EndsOn is { } ends && ends < Today)
@@ -552,7 +575,8 @@ public sealed class DemoCentre(IJSRuntime js)
     }
 
     public IReadOnlyList<CreditView> OpenCredits() =>
-        [.. State.Credits.Select(CreditOf).Where(c => c.State is CreditState.Open or CreditState.Booked).OrderBy(c => c.Credit.AbsentOn)];
+        [.. State.Credits.Where(c => Student(c.StudentId) is { IsActive: true }).Select(CreditOf)
+            .Where(c => c.State is CreditState.Open or CreditState.Booked).OrderBy(c => c.Credit.AbsentOn)];
 
     /// <summary>Sessions of the same subject and level with a free seat, before the credit runs out (at most 20).</summary>
     public IReadOnlyList<MakeUpOption> Choices(int creditId)
@@ -596,7 +620,7 @@ public sealed class DemoCentre(IJSRuntime js)
             HasPlaceInTarget: State.Enrolments.Any(e => e.ClassId == classId && e.StudentId == credit.StudentId && WaitingList.HoldsSeat(e.Status)),
             AlreadyBookedThere: State.Credits.Any(c => c.StudentId == credit.StudentId && c.Status == CreditStatus.Booked && c.BookedClassId == classId && c.BookedOn == date),
             SeatsFree: SeatsFreeFor(target, date));
-        var refusal = MakeUp.Check(request);
+        var refusal = Student(credit.StudentId) is { IsActive: true } ? MakeUp.Check(request) : MakeUpRefusal.CreditNotOpen; // as the server
         if (refusal != MakeUpRefusal.None)
         {
             Save();
