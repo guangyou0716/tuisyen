@@ -31,7 +31,7 @@ public sealed partial class DemoLocalizationTests
         "Layout/MainLayout.razor", "Pages/Login.razor", "Pages/Timetable.razor", "Pages/NotFound.razor", "Pages/Credits.razor",
         "Pages/Students.razor", "Pages/Roster.razor", "Pages/Attendance.razor", "Ui/CreditLine.razor", "Ui/FrontDeskOnly.razor",
         "Ui/Errors.razor", "Ui/FieldProblems.razor", "Centre/DemoCentre.cs", "Ui/Fmt.cs", "Ui/SignedIn.cs",
-        "Pages/ClassForm.razor", "Pages/Manage.razor", "Pages/Staff.razor", "Centre/DemoAdmin.cs",
+        "Pages/ClassForm.razor", "Pages/Manage.razor", "Pages/Staff.razor", "Centre/DemoAdmin.cs", "Pages/Parent.razor", "Centre/DemoParents.cs",
     ];
 
     private static string FindRepoRoot()

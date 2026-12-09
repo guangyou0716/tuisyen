@@ -93,6 +93,12 @@
   <data name="NotYours.Title" xml:space="preserve">
     <value>Bukan kelas anda</value>
   </data>
+  <data name="ParentDemo.Note" xml:space="preserve">
+    <value>Demo: kaunter hadapan membuat kod di halaman {0} (log masuk admin); di sini kod disimpan dalam pelayar ini sahaja.</value>
+  </data>
+  <data name="ParentDemo.TryIt" xml:space="preserve">
+    <value>Demo: salin kod ini dahulu, ia ditunjukkan sekali sahaja. Kemudian buka:</value>
+  </data>
   <data name="Roster.AddToWaiting" xml:space="preserve">
     <value>Tambah ke senarai menunggu</value>
   </data>
