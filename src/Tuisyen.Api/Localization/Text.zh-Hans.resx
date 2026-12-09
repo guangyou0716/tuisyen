@@ -295,6 +295,9 @@
   <data name="ClassForm.NewTitle" xml:space="preserve">
     <value>新增班级</value>
   </data>
+  <data name="ClassForm.NextTermLink" xml:space="preserve">
+    <value>下一学期</value>
+  </data>
   <data name="ClassForm.NotFound" xml:space="preserve">
     <value>此班级不存在（或已被删除）。</value>
   </data>
@@ -618,6 +621,45 @@
   </data>
   <data name="Nav.Timetable" xml:space="preserve">
     <value>课表</value>
+  </data>
+  <data name="NextTerm.Carries" xml:space="preserve">
+    <value>将转入：{0} 名已报名，{1} 名候补（未回复的名额邀请排在候补最前）。</value>
+  </data>
+  <data name="NextTerm.CarryWaiting" xml:space="preserve">
+    <value>同时带上候补名单（顺序不变）</value>
+  </data>
+  <data name="NextTerm.FirstDate" xml:space="preserve">
+    <value>新学期第一天</value>
+  </data>
+  <data name="NextTerm.Intro" xml:space="preserve">
+    <value>为新学期复制此班级（科目、老师、教室、星期和时间不变）。已报名学生保留名额；当前班级在前一天结束，考勤记录保留。</value>
+  </data>
+  <data name="NextTerm.OldEnds" xml:space="preserve">
+    <value>当前班级将于 {0} 结束。</value>
+  </data>
+  <data name="NextTerm.OpenNext" xml:space="preserve">
+    <value>打开下一学期的班级</value>
+  </data>
+  <data name="NextTerm.PreviewTitle" xml:space="preserve">
+    <value>将会发生什么</value>
+  </data>
+  <data name="NextTerm.RunsOpen" xml:space="preserve">
+    <value>自 {0} 起（无结束日期）</value>
+  </data>
+  <data name="NextTerm.RunsUntil" xml:space="preserve">
+    <value>{0} 至 {1}</value>
+  </data>
+  <data name="NextTerm.Save" xml:space="preserve">
+    <value>延续班级</value>
+  </data>
+  <data name="NextTerm.Skipped" xml:space="preserve">
+    <value>{0} 名已离开的学生不会转入。</value>
+  </data>
+  <data name="NextTerm.Stale" xml:space="preserve">
+    <value>打开此页面后，此班级已被修改。请重新加载后再试。</value>
+  </data>
+  <data name="NextTerm.Title" xml:space="preserve">
+    <value>延续到下一学期</value>
   </data>
   <data name="Rollover.Already" xml:space="preserve">
     <value>此班级已延续到新学期。请打开那个班级进行修改。</value>

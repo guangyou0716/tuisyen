@@ -1,0 +1,261 @@
+@page "/classes/{Id:int}/next-term"
+@attribute [Authorize(Policy = StaffClaims.AdminPolicy)]
+@rendermode InteractiveServer
+@inject IServiceScopeFactory Scopes
+@inject NavigationManager Nav
+@inject TimeProvider Clock
+@inherits FocusingComponent
+
+<PageTitle>@L["Common.TitleSuffix", L["NextTerm.Title"]]</PageTitle>
+
+@if (notFound)
+{
+    <p class="notice bad" role="alert">@L["ClassForm.NotFound"] <a href="/">@L["Roster.BackToTimetable"]</a></p>
+}
+else if (cls is null)
+{
+    <p class="sub" data-loading>@L["Common.Loading"]</p>
+}
+else
+{
+    <div class="toolbar">
+        <div>
+            <h1>@L["NextTerm.Title"]</h1>
+            <p class="sub">@cls.Name &middot; @CentreFormat.Weekday(cls.Day) @CentreFormat.Time(cls.Start)&ndash;@CentreFormat.Time(cls.End) &middot; @cls.Room.Name &middot; @cls.Teacher.Name</p>
+            <p class="sub">@RunsText(cls)</p>
+        </div>
+        <div class="weeknav">
+            <a class="btn ghost" href="@($"/classes/{cls.Id}/roster")">@L["ClassForm.RosterLink"]</a>
+            <a class="btn ghost" href="@($"/classes/{cls.Id}")">@L["ClassForm.EditTitle"]</a>
+        </div>
+    </div>
+
+    @if (rolledInto is { } into)
+    {
+        <p class="notice" role="status" id="@NoticeId" tabindex="-1">@L["Rollover.Already"] <a href="@($"/classes/{into}/roster")">@L["NextTerm.OpenNext"]</a></p>
+    }
+    else
+    {
+        <div class="formlayout">
+            <form class="card form" @onsubmit="SaveAsync" @onsubmit:preventDefault>
+                <p class="sub wide">@L["NextTerm.Intro"]</p>
+                <div class="pair">
+                    <label>@L["NextTerm.FirstDate"]
+                        <input id="next-starts" type="date" @bind="m.StartsOn" @bind:after="CheckAsync"
+                               aria-invalid="@FieldAria.Invalid(Problems, "startsOn", "dates")"
+                               aria-describedby="@FieldAria.DescribedBy(Problems, "next-dates-error", "startsOn", "dates")" />
+                    </label>
+                    <label><span>@L["ClassForm.LastDate"] <span class="hint">@L["ClassForm.Optional"]</span></span>
+                        <input id="next-ends" type="date" @bind="m.EndsOn" @bind:after="CheckAsync"
+                               aria-invalid="@FieldAria.Invalid(Problems, "dates")"
+                               aria-describedby="@FieldAria.DescribedBy(Problems, "next-dates-error", "dates")" />
+                    </label>
+                </div>
+                <div class="wide">
+                    @if (HasAny("startsOn", "dates"))
+                    {
+                        <span class="fielderrors" id="next-dates-error">
+                            @foreach (var message in Messages("startsOn").Concat(Messages("dates")))
+                            {
+                                <span class="fielderror">@message</span>
+                            }
+                        </span>
+                    }
+                </div>
+                <div class="field">
+                    <label for="next-seats">@L["ClassForm.Seats"]</label>
+                    <input id="next-seats" type="number" min="1" @bind="m.Capacity" @bind:after="CheckAsync"
+                           aria-invalid="@FieldAria.Invalid(Problems, "capacity")"
+                           aria-describedby="@FieldAria.DescribedBy(Problems, "next-seats-error", "capacity")" />
+                    <Problems For="capacity" Of="AsCheck" Id="next-seats-error" />
+                </div>
+                <div class="field wide">
+                    <label class="checkline">
+                        <input id="next-waiting" type="checkbox" @bind="m.CarryWaiting" @bind:after="CheckAsync" />
+                        @L["NextTerm.CarryWaiting"]
+                    </label>
+                </div>
+                @foreach (var other in OtherProblems)
+                {
+                    <p class="notice bad wide">@other</p>
+                }
+
+                @if (saveError is not null)
+                {
+                    <p class="notice bad wide" role="alert">@saveError</p>
+                }
+                <div class="actions wide">
+                    <button type="submit" class="btn primary" disabled="@(saving || preview is not { Ok: true })">@(saving ? L["ClassForm.Saving"] : L["NextTerm.Save"])</button>
+                    <a class="btn ghost" href="@($"/classes/{cls.Id}/roster")">@L["Common.Cancel"]</a>
+                </div>
+            </form>
+
+            <aside class="card checkpanel" aria-live="polite">
+                <h2>@L["NextTerm.PreviewTitle"]</h2>
+                @if (preview is null)
+                {
+                    <p class="sub">@L["ClassForm.CheckEmpty"]</p>
+                }
+                else if (preview.Ok)
+                {
+                    <p class="fits">&#10003; @L["ClassForm.Fits"]</p>
+                    <ul class="nextlist">
+                        <li>@L["NextTerm.Carries", preview.Enrolled, preview.Waiting]</li>
+                        @if (preview.Skipped > 0)
+                        {
+                            <li>@L["NextTerm.Skipped", preview.Skipped]</li>
+                        }
+                        @if (preview.OldEndsOn is { } ends)
+                        {
+                            <li>@L["NextTerm.OldEnds", CentreFormat.Date(ends)]</li>
+                        }
+                    </ul>
+                }
+                else if (preview.Clashes.Count > 0)
+                {
+                    <p class="clashhead">&#9888; @L["ClassForm.ClashHead", preview.Clashes.Count == 1 ? L["Count.Class.One"] : L["Count.Class.Many", preview.Clashes.Count]]</p>
+                    <ul class="clashes">
+                        @foreach (var c in preview.Clashes)
+                        {
+                            <li>
+                                <strong>@c.Name</strong>
+                                <span>@CentreFormat.Weekday(c.Day) @CentreFormat.Time(c.Start)&ndash;@CentreFormat.Time(c.End)</span>
+                                <span class="kinds">
+                                    @foreach (var k in c.Kinds)
+                                    {
+                                        <span class="kind">@(k == "teacher" ? L["ClassForm.SameTeacher", c.Teacher] : L["ClassForm.SameRoom", c.Room])</span>
+                                    }
+                                </span>
+                            </li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <p class="clashhead">@L["ClassForm.FixFirst"]</p>
+                }
+            </aside>
+        </div>
+    }
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private sealed class Model
+    {
+        public DateOnly StartsOn { get; set; }
+        public DateOnly? EndsOn { get; set; }
+        public int Capacity { get; set; }
+        public bool CarryWaiting { get; set; } = true;
+    }
+
+    private static readonly string[] OwnFields = ["startsOn", "dates", "capacity"];
+
+    private readonly Model m = new();
+    private ClassView? cls;
+    private RolloverPreview? preview;
+    private int? rolledInto;
+    private bool notFound;
+    private bool saving;
+    private string? saveError;
+    private int checkSequence;
+
+    private IDictionary<string, string[]>? Problems => preview?.Problems;
+
+    private CheckResult? AsCheck => preview is null ? null : new CheckResult(preview.Ok, preview.Problems, preview.Clashes);
+
+    private bool HasAny(params string[] keys) => FieldAria.Invalid(Problems, keys) is not null;
+
+    private IEnumerable<string> Messages(string key) => Problems is { } p && p.TryGetValue(key, out var list) ? list : [];
+
+    /// <summary>Problems with fields this page does not show (teacher or room no longer in use, an edit meanwhile).</summary>
+    private IEnumerable<string> OtherProblems =>
+        Problems is null ? [] : Problems.Where(p => !OwnFields.Contains(p.Key)).SelectMany(p => p.Value);
+
+    private RolloverInput Input => new(m.StartsOn, m.EndsOn, m.Capacity, m.CarryWaiting, cls?.Version);
+
+    private string RunsText(ClassView c) => c.EndsOn is { } ends
+        ? L["NextTerm.RunsUntil", CentreFormat.Date(c.StartsOn), CentreFormat.Date(ends)]
+        : L["NextTerm.RunsOpen", CentreFormat.Date(c.StartsOn)];
+
+    protected override async Task OnInitializedAsync()
+    {
+        await using var scope = Scopes.CreateAsyncScope();
+        var svc = scope.ServiceProvider.GetRequiredService<ClassService>();
+        if (await svc.GetAsync(Id, default) is not { } c)
+        {
+            notFound = true;
+            return;
+        }
+
+        cls = c;
+        m.Capacity = c.Capacity;
+
+        // Suggest the first class day after both today and the current end date (the old class keeps today).
+        var after = CentreClock.Today(Clock);
+        if (c.EndsOn is { } ends && ends > after)
+        {
+            after = ends;
+        }
+
+        m.StartsOn = after.AddDays(1 + (((int)c.Day - (int)after.AddDays(1).DayOfWeek + 7) % 7));
+        preview = await svc.CheckRolloverAsync(Id, Input, default);
+        rolledInto = preview?.RolledInto;
+    }
+
+    private async Task CheckAsync()
+    {
+        saveError = null;
+        var mine = ++checkSequence;
+        await using var scope = Scopes.CreateAsyncScope();
+        var result = await scope.ServiceProvider.GetRequiredService<ClassService>().CheckRolloverAsync(Id, Input, default);
+        if (mine == checkSequence)
+        {
+            preview = result;
+            if (result is null)
+            {
+                notFound = true;
+            }
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        saving = true;
+        saveError = null;
+        checkSequence++;
+        try
+        {
+            await using var scope = Scopes.CreateAsyncScope();
+            var outcome = await scope.ServiceProvider.GetRequiredService<ClassService>().RolloverAsync(Id, Input, default);
+            switch (outcome)
+            {
+                case RolloverOutcome.Done d:
+                    Nav.NavigateTo($"/classes/{d.Result.Class.Id}/roster");
+                    break;
+                case RolloverOutcome.Invalid i:
+                    preview = (preview ?? new RolloverPreview(false, i.Problems, [], null, 0, 0, 0, null)) with { Ok = false, Problems = i.Problems, Clashes = [] };
+                    break;
+                case RolloverOutcome.Clashes c:
+                    preview = (preview ?? new RolloverPreview(false, new Dictionary<string, string[]>(), c.With, null, 0, 0, 0, null)) with { Ok = false, Problems = new Dictionary<string, string[]>(), Clashes = c.With };
+                    saveError = L["ClassForm.ClashedOnSave"];
+                    break;
+                case RolloverOutcome.Already a:
+                    rolledInto = a.RolledInto;
+                    FocusNotice();
+                    break;
+                case RolloverOutcome.Stale:
+                    saveError = L["NextTerm.Stale"];
+                    break;
+                case RolloverOutcome.NotFound:
+                    notFound = true;
+                    break;
+            }
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+}
