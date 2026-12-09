@@ -670,6 +670,45 @@ public sealed class DemoCentre(IJSRuntime js)
 
     private static string WeekdayDate(DateOnly date) => L["Format.DayDate", CentreFormat.Weekday(date.DayOfWeek), CentreFormat.Date(date)];
 
+    // ---------- parent one-time codes (rules in DemoParents, code format from Tuisyen.Core) ----------
+
+    private readonly ParentTries parentTries = new();
+
+    /// <summary>Front desk: a new code for the student (ends their earlier live one); null when there is no such student.</summary>
+    public IssuedParentCode? IssueParentCode(int studentId)
+    {
+        RequireAdmin();
+        var issued = DemoParents.Issue(State, studentId, Clock.Now);
+        if (issued is not null)
+        {
+            Save();
+        }
+
+        return issued;
+    }
+
+    /// <summary>Front desk: cancels a live code.</summary>
+    public void RevokeParentCode(int codeId)
+    {
+        RequireAdmin();
+        if (DemoParents.Revoke(State, codeId, Clock.Now))
+        {
+            Save();
+        }
+    }
+
+    /// <summary>Anyone with the code, once; no sign-in needed (the /parent page).</summary>
+    public ParentRedeem RedeemParentCode(string? typed)
+    {
+        var outcome = DemoParents.Redeem(State, parentTries, typed, Clock.Now);
+        if (outcome.View is not null)
+        {
+            Save(); // the code is now used
+        }
+
+        return outcome;
+    }
+
     // ---------- admin: teachers, rooms, staff accounts (rules in DemoAdmin, decisions from Tuisyen.Core) ----------
 
     public IReadOnlyList<TeacherAdminRow> AdminTeachers() => DemoAdmin.Teachers(State, Today);

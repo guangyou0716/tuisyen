@@ -23,17 +23,20 @@ All data in this repo is synthetic (made-up "Teacher Aina (demo)" style names, n
 
 | Account | Who | Can do |
 | --- | --- | --- |
-| `admin` | front desk | timetable + new / edit class with the clash check, students and guardians, enrol / waiting list / offers, attendance, book and cancel make-ups, teachers & rooms (rename, seats, retire / bring back), staff accounts (add a teacher's sign-in, reset a password, turn off / on) |
+| `admin` | front desk | timetable + new / edit class with the clash check, students and guardians, enrol / waiting list / offers, attendance, book and cancel make-ups, teachers & rooms (rename, seats, retire / bring back), staff accounts (add a teacher's sign-in, reset a password, turn off / on), parent one-time codes (*Students* page, *Parent code*) |
 | `aina` | Teacher Aina (demo) | own timetable and attendance for her own classes (Add Maths and Maths), nothing else |
 | `boon` | Teacher Boon (demo) | the same for his Physics / Chemistry classes |
+| (no sign-in) | a parent | `/parent`: type a code from the front desk to see one child's classes, coming sessions, attendance and make-ups, once |
 
 **What this demo is, honestly:** a Blazor WebAssembly build ([`src/Tuisyen.Demo`](src/Tuisyen.Demo)) that
 runs the **same rule code** as the server – [`Tuisyen.Core`](src/Tuisyen.Core) (`ClashChecker`,
-`SlotRules`, `WaitingList`, `MakeUp`, `AdminRules`, `SignInRules`) compiled to WebAssembly – against made-up data kept in your
+`SlotRules`, `WaitingList`, `MakeUp`, `AdminRules`, `SignInRules`, `ParentCodes`) compiled to WebAssembly – against made-up data kept in your
 browser's `localStorage`. There is **no server, no PostgreSQL and no real security**: sign-in only
 picks a role, anyone can read or edit the saved copy, and *Reset demo* (top banner) puts the made-up
 centre back. On the Staff page, passwords you type are checked with the server's rules and then
-thrown away: every demo account, new ones too, signs in with `demo-tuisyen`. Things the real server adds that the demo cannot show: the database constraints that
+thrown away: every demo account, new ones too, signs in with `demo-tuisyen`. Parent codes follow the server's
+rules (shown once, only a hash of the secret part saved, one live code per student, single use, 24 h, cancel,
+10 wrong tries per 15 minutes) but are kept in this browser, so they only work on the same device. Things the real server adds that the demo cannot show: the database constraints that
 back up the clash rule, row locks that keep the last seat and each make-up credit race-safe, hashed
 passwords with lockout, antiforgery, and the background sweep that expires offers (the demo settles
 offers whenever a roster or sheet is opened). It is static files on Cloudflare (Worker
@@ -56,7 +59,8 @@ serve `artifacts/demo/wwwroot` with any static server that falls back to `index.
 `npx wrangler deploy -c src/Tuisyen.Demo/wrangler.jsonc`. Real-browser check:
 `BASE=<url> node tools/demo-check.mjs` (sign-in, clash refusal, enrol + waiting list, teacher
 attendance, make-up booking, retire refused while classes meet, room seat floor, add / turn off a
-sign-in, own password reset, reset, zero console errors, phone width).
+sign-in, own password reset, parent code issued / cancelled / used once on `/parent`, reset, zero console
+errors, phone width).
 Right after a deploy, Cloudflare's edge nodes switch to the new version a few seconds apart, so the new page
 can ask a node still on the old version for the new `_framework/dotnet.<fingerprint>.js`; that node does not
 have it and answers with its old `index.html`, which the browser's integrity check blocks. The demo therefore

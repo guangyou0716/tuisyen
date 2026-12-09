@@ -22,12 +22,25 @@ else if (Allowed)
     {
         <p class="@(messageOk ? "notice ok" : "notice bad")" role="status">@message</p>
     }
+    @if (issued is { } shownCode)
+    {
+        <section id="parent-code-card" tabindex="-1" class="card codecard" aria-labelledby="code-h" @ref="codeCard">
+            <h2 id="code-h">@L["Parent.IssuedHeading", shownCode.StudentName]</h2>
+            <p class="parentcode"><code>@shownCode.Code</code></p>
+            <p>@CentreFormat.Markup(L["Parent.IssuedBody"], CentreFormat.Strong("/parent"), Fmt.Moment(shownCode.ExpiresAt))</p>
+            <p class="hint">@D["ParentDemo.TryIt"] <a href="/parent">@L["Parent.PageTitle"]</a></p>
+            <div class="rowactions start">
+                <button type="button" class="btn ghost" @onclick="Revoke">@L["Parent.Revoke"]</button>
+                <button type="button" class="btn ghost" @onclick="CloseCode">@L["Parent.Done"]</button>
+            </div>
+        </section>
+    }
     <div class="rosterlayout">
         <section class="card">
             <label class="search">@D["Students.SearchLabel"] <input @bind="search" @bind:event="oninput" type="search" /></label>
             <div class="tablescroll">
             <table class="list">
-                <thead><tr><th>@L["Students.Name"]</th><th>@L["Students.SchoolYear"]</th><th>@L["Students.Guardian"]</th><th>@D["Students.Classes"]</th></tr></thead>
+                <thead><tr><th>@L["Students.Name"]</th><th>@L["Students.SchoolYear"]</th><th>@L["Students.Guardian"]</th><th>@D["Students.Classes"]</th><th>@L["Students.ParentCol"]</th></tr></thead>
                 <tbody>
                     @foreach (var s in shown)
                     {
@@ -40,6 +53,10 @@ else if (Allowed)
                                 {
                                     <a class="chip" href="@($"/classes/{cls.Id}/roster")">@cls.Name@(PlaceNote(place.Status))</a>
                                 }
+                            </td>
+                            <td>
+                                <button type="button" id="@($"code-btn-{s.Id}")" class="btn ghost small" aria-label="@L["Students.IssueCodeFor", s.Name]"
+                                        @ref="codeButtons[s.Id]" @onclick="() => Issue(s)">@L["Students.IssueCode"]</button>
                             </td>
                         </tr>
                     }
@@ -91,6 +108,62 @@ else if (Allowed)
         EnrolmentStatus.Offered => D["Students.PlaceOffered"],
         _ => "",
     };
+
+    /// <summary>The code just made: shown once, gone when the card is closed or the page is left (only its hash is saved).</summary>
+    private IssuedParentCode? issued;
+    private ElementReference codeCard;
+    private readonly Dictionary<int, ElementReference> codeButtons = [];
+    private bool focusCard;
+    private int? focusButton;
+
+    private void Issue(StudentRow student)
+    {
+        message = null;
+        issued = Centre.IssueParentCode(student.Id);
+        if (issued is null)
+        {
+            (messageOk, message) = (false, L["Parent.IssueFailed"]);
+        }
+
+        focusCard = issued is not null;
+    }
+
+    private void Revoke()
+    {
+        if (issued is not { } code)
+        {
+            return;
+        }
+
+        Centre.RevokeParentCode(code.Id);
+        (issued, messageOk, message, focusButton) = (null, true, L["Parent.Revoked", code.StudentName], code.StudentId);
+    }
+
+    private void CloseCode() => (focusButton, issued) = (issued?.StudentId, null); // back to the button that made it
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (focusCard)
+        {
+            focusCard = false;
+            await codeCard.FocusAsync();
+        }
+        else if (focusButton is { } id)
+        {
+            focusButton = null;
+            try
+            {
+                if (codeButtons.TryGetValue(id, out var button))
+                {
+                    await button.FocusAsync();
+                }
+            }
+            catch (JSException)
+            {
+                // The row was filtered out by the search meanwhile: focus stays where it is.
+            }
+        }
+    }
 
     private void Add()
     {

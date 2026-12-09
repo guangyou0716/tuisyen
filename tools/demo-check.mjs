@@ -105,7 +105,64 @@ try {
   await page.getByRole('button', { name: 'Add student' }).click();
   await page.getByText('Added Siti (demo).').waitFor();
   log('student with a new guardian added');
+
+  // Parent one-time codes: made on the Students page (shown once, only a hash saved), used once on /parent.
+  const codeCard = page.locator('#parent-code-card');
+  const issueFor = async (name) => {
+    await page.getByRole('button', { name: `Parent code for ${name}`, exact: true }).click();
+    await codeCard.getByRole('heading', { name: `Parent code for ${name}` }).waitFor();
+    return (await codeCard.locator('.parentcode code').innerText()).trim();
+  };
+  const owenCode = await issueFor('Owen (demo)');
+  await expect(/^[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){3}$/.test(owenCode), 'parent code shown in groups of four');
+  await expect(page.evaluate(() => document.activeElement?.id === 'parent-code-card'), 'focus moves to the code card');
+  await expect(page.evaluate((c) => !localStorage.getItem('tuisyen-demo-v1').includes(c.replaceAll('-', '').slice(5)), owenCode), 'only a hash of the code is saved');
+  await expect(codeCard.getByText('It works once, until').isVisible(), 'card says the code works once, until when');
+  await codeCard.getByRole('button', { name: 'Done' }).click();
+  await expect(codeCard.count().then((n) => n === 0), 'Done closes the card; the code is not shown again');
+  await expect(page.evaluate(() => document.activeElement?.getAttribute('aria-label') === 'Parent code for Owen (demo)'), 'focus back on the button that made it');
+  const marcusCode = await issueFor('Marcus (demo)');
+  await codeCard.getByRole('button', { name: 'Cancel this code' }).click();
+  await page.getByText('The parent code for Marcus (demo) is cancelled.').waitFor();
+  log('a parent code can be cancelled');
+  const oldAlya = await issueFor('Alya (demo)');
+  await codeCard.getByRole('button', { name: 'Done' }).click();
+  const alyaCode = await issueFor('Alya (demo)');
+  await codeCard.getByRole('link', { name: 'Parent view' }).click();
+  await heading('Parent view').waitFor();
+  const codeBox = page.getByLabel('Code', { exact: true });
+  const showWith = async (typed) => { await codeBox.fill(typed); await page.getByRole('button', { name: 'Show', exact: true }).click(); };
+  await showWith('ABCD-EFGH-JKMN-PQRS');
+  await page.getByText('This code is not valid.').waitFor();
+  await expect(codeBox.getAttribute('aria-invalid').then((v) => v === 'true'), 'wrong code refused, field marked invalid');
+  await expect(codeBox.inputValue().then((v) => v === ''), 'typed code not echoed back');
+  await showWith(marcusCode);
+  await page.getByText('This code is not valid.').waitFor();
+  log('cancelled code refused');
+  await showWith(oldAlya);
+  await page.getByText('This code is not valid.').waitFor();
+  log('an older code is ended by the newer one');
+  await showWith(alyaCode);
+  await page.getByRole('heading', { level: 2, name: /Alya \(demo\)/ }).waitFor();
+  await page.getByRole('button', { name: 'Enter another code' }).click();
+  await showWith(owenCode.toLowerCase().replaceAll('-', ' '));
+  await page.getByRole('heading', { level: 2, name: /Owen \(demo\)/ }).waitFor();
+  await expect(page.getByText('This code is now used.').isVisible(), 'lower case + spaces accepted; summary says the code is now used');
+  await expect(page.locator('.parentlist li', { hasText: 'Form 4 Add Maths (weekend)' }).first().getByText('make-up class').isVisible(), 'coming booked make-up listed with its badge');
+  await expect(page.getByText(/Missed Form 4 Add Maths on .*: make-up class booked in Form 4 Add Maths \(weekend\)/).isVisible(), 'booked make-up explained');
+  await expect(page.locator('.parentlist li', { hasText: 'Absent' }).count().then((n) => n === 1), 'recent attendance shows the absence');
+  await expect(page.getByText('Marcus (demo)').count().then((n) => n === 0), "no other child's data");
+  await shot('demo-parent-view');
+  await page.getByRole('button', { name: 'Enter another code' }).click();
+  await showWith(owenCode);
+  await page.getByText('This code is not valid.').waitFor();
+  log('a used code is refused the second time');
   await signOut();
+  await page.goto(`${base}/parent`);
+  await heading('Parent view').waitFor();
+  await expect(page.url().endsWith('/parent'), 'parent page opens without signing in');
+  await page.goto(`${base}/login`);
+  await heading('Staff sign-in').waitFor();
 
   // Teacher: own classes only, takes attendance, no front-desk pages.
   await signIn('aina');
@@ -273,8 +330,8 @@ try {
   // that language, and the demo centre's saved data untouched by switching.
   const english = /\b(Week of|This week|Previous|Next|seats?|classes|Waiting list|Enrolled|Offers|present|absent|late|not marked|Make-up|Search|Guardian|Add student|Timetable|Sign out|Reset demo|Browser-only|Staff sign-in|User name|Password|Attendance|Roster|credits?|Teachers|Rooms|Retire|Rename|Bring back|Add teacher|Add room|New class|Edit class|Save|Cancel|Accounts|Reset password|Turn off|Turn on|Subject|Level|Starts|Ends|First date|Fits|still teaches|Pick a teacher|Give a name|Front desk|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b/;
   const langs = [
-    { code: 'ms', button: 'BM', signIn: 'Log masuk kakitangan', timetable: 'Jadual waktu', students: 'Pelajar & penjaga', credits: 'Kredit kelas ganti', manage: 'Guru dan bilik', staff: 'Akaun kakitangan', newClass: 'Kelas baharu', present: 'Hadir', joined: /telah menyertai senarai menunggu/, wrong: 'Nama pengguna atau kata laluan salah.', day: 'Isn' },
-    { code: 'zh-Hans', button: '中文', signIn: '员工登录', timetable: '课表', students: '学生与监护人', credits: '补课额度', manage: '老师与教室', staff: '员工账号', newClass: '新增班级', present: '出席', joined: /已加入候补名单/, wrong: '用户名或密码错误。', day: '周一' },
+    { code: 'ms', button: 'BM', signIn: 'Log masuk kakitangan', timetable: 'Jadual waktu', students: 'Pelajar & penjaga', credits: 'Kredit kelas ganti', manage: 'Guru dan bilik', staff: 'Akaun kakitangan', newClass: 'Kelas baharu', present: 'Hadir', joined: /telah menyertai senarai menunggu/, wrong: 'Nama pengguna atau kata laluan salah.', day: 'Isn', parent: 'Paparan ibu bapa', notValid: 'Kod ini tidak sah.' },
+    { code: 'zh-Hans', button: '中文', signIn: '员工登录', timetable: '课表', students: '学生与监护人', credits: '补课额度', manage: '老师与教室', staff: '员工账号', newClass: '新增班级', present: '出席', joined: /已加入候补名单/, wrong: '用户名或密码错误。', day: '周一', parent: '家长查看', notValid: '此代码无效' },
   ];
   const watch = (p, label) => {
     p.on('console', (m) => { if (m.type() === 'error') problems.push(`${label} console: ${m.text()}`); });
@@ -327,6 +384,7 @@ try {
       ['/classes/new?day=Monday', lang.newClass],
       ['/manage', lang.manage],
       ['/staff', lang.staff],
+      ['/parent', lang.parent],
     ];
     for (const [path, title] of pages) {
       await p.goto(`${base}${path}`);
@@ -392,6 +450,30 @@ try {
     await p.locator('input[type=time]').nth(1).dispatchEvent('change');
     await noEnglish(p, `${lang.code} class form with problems`);
     log(`${lang.code}: manage / staff / class form messages in this language`);
+
+    // Parent code in this language: the card, a refused code, and the child's summary.
+    await p.goto(`${base}/students`);
+    await p.getByRole('heading', { level: 1, name: lang.students }).waitFor();
+    await p.locator('tr', { hasText: 'Owen (demo)' }).locator('button[id^=code-btn-]').click();
+    const card = p.locator('#parent-code-card');
+    await card.waitFor();
+    await noEnglish(p, `${lang.code} students: parent code card`);
+    const code = (await card.locator('.parentcode code').innerText()).trim();
+    await card.locator('a[href="/parent"]').click();
+    await p.getByRole('heading', { level: 1, name: lang.parent }).waitFor();
+    await p.locator('#parent-code').fill('0000-0000-0000-0000');
+    await p.locator('form button[type=submit]').click();
+    await p.getByText(lang.notValid).waitFor();
+    await noEnglish(p, `${lang.code} parent: refused code`);
+    await p.locator('#parent-code').fill(code);
+    await p.locator('form button[type=submit]').click();
+    await p.locator('h2.childname').waitFor();
+    await noEnglish(p, `${lang.code} parent: child's summary`);
+    await fits(p, `${lang.code} parent summary 1280 px`);
+    await p.setViewportSize({ width: 390, height: 844 });
+    await fits(p, `${lang.code} parent summary 390 px`);
+    await p.setViewportSize({ width: 1280, height: 900 });
+    log(`${lang.code}: parent code card and parent view in this language`);
 
     // Phone width in this language, signed in as a teacher too.
     const phone8 = await ctx.newPage(); // a new tab: same stored language, signs in again (sessionStorage)

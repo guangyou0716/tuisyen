@@ -93,6 +93,12 @@
   <data name="NotYours.Title" xml:space="preserve">
     <value>Not your class</value>
   </data>
+  <data name="ParentDemo.Note" xml:space="preserve">
+    <value>Demo: the front desk makes codes on the {0} page (admin sign-in); here they are kept in this browser only.</value>
+  </data>
+  <data name="ParentDemo.TryIt" xml:space="preserve">
+    <value>Demo: copy the code first, it is shown only once. Then open:</value>
+  </data>
   <data name="Roster.AddToWaiting" xml:space="preserve">
     <value>Add to waiting list</value>
   </data>

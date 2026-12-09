@@ -93,6 +93,12 @@
   <data name="NotYours.Title" xml:space="preserve">
     <value>不是你的班级</value>
   </data>
+  <data name="ParentDemo.Note" xml:space="preserve">
+    <value>演示：前台在“{0}”页面生成代码（管理员登录）；这里的代码只保存在这个浏览器里。</value>
+  </data>
+  <data name="ParentDemo.TryIt" xml:space="preserve">
+    <value>演示：请先复制这个代码，它只显示一次。然后打开：</value>
+  </data>
   <data name="Roster.AddToWaiting" xml:space="preserve">
     <value>加入候补名单</value>
   </data>

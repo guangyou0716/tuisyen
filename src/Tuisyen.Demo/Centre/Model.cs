@@ -23,6 +23,9 @@ public sealed class CentreState
     public List<CreditRow> Credits { get; set; } = [];
     public List<AccountRow> Accounts { get; set; } = [];
 
+    /// <summary>Parent one-time codes (added after version 2; an older saved copy simply has none yet).</summary>
+    public List<ParentCodeRow> ParentCodes { get; set; } = [];
+
     public int NewId() => NextId++;
 }
 
@@ -119,6 +122,22 @@ public sealed class CreditRow
     public CreditStatus Status { get; set; }
     public int? BookedClassId { get; set; }
     public DateOnly? BookedOn { get; set; }
+}
+
+/// <summary>
+/// A parent one-time code as the server keeps it: the selector finds the row, only a hash of the verifier is kept
+/// (<see cref="Tuisyen.Core.ParentCodes"/>). The code itself is shown once and never saved.
+/// </summary>
+public sealed class ParentCodeRow
+{
+    public int Id { get; set; }
+    public int StudentId { get; set; }
+    public string Selector { get; set; } = "";
+    public byte[] VerifierHash { get; set; } = [];
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset ExpiresAt { get; set; }
+    public DateTimeOffset? UsedAt { get; set; }
+    public DateTimeOffset? RevokedAt { get; set; }
 }
 
 public enum DemoRole
