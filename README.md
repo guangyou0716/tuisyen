@@ -247,6 +247,13 @@ BASE=http://127.0.0.1:5081 DEMO_PASSWORD=<pw> npx playwright test
                    "day": "Monday", "start": "16:00", "end": "17:30" } ] }
   ```
 - **Dry-run check** (`POST /api/classes/check`) for forms: "would this fit?" without saving.
+- **Term roll-over** (`POST /api/classes/{id}/rollover`): continue a class into the next term in one step. The new
+  class keeps the subject, teacher, room, weekday and time; the old one ends the day before the new term (its
+  students, attendance and history stay). Enrolled students keep their seats, open offers and (optionally) the
+  waiting list keep their queue order, students who left are skipped. Refused when the new term starts today or
+  earlier, not after the first session, on or before a date with marked attendance or a booked make-up, when the
+  enrolled students do not fit the new seats, when the teacher or room is taken, or when the class was already
+  continued (once per class).
 - **Weekly timetable** (`GET /api/timetable?weekOf=2027-01-14`): Monday–Sunday with the classes that
   really meet on each date. Without a date it shows this week in Malaysia time (UTC+8).
 - **Safe edits**: each class has a version; saving over someone else's newer change is refused
@@ -453,6 +460,8 @@ students, no guardian details and no staff other than each class's teacher displ
 | POST | `/api/classes` | 201, 400 (`errors` per field), 409 (`clashes`) |
 | PUT | `/api/classes/{id}` | Same body plus `version`; 409 when stale or clashing |
 | POST | `/api/classes/check?editingId=` | `{ ok, problems, clashes }`, saves nothing |
+| POST | `/api/classes/{id}/rollover` | Front desk only: continue the class into the next term, body `{ startsOn, endsOn, capacity, carryWaiting, version }`; 201 `{ class, from, enrolled, waiting, skipped }`, 400 (`errors`), 409 (stale, `clashes`, or `rolledInto` when already continued) |
+| POST | `/api/classes/{id}/rollover/check` | Same body; `{ ok, problems, clashes, oldEndsOn, enrolled, waiting, skipped, rolledInto }`, saves nothing |
 | GET | `/api/timetable?weekOf=YYYY-MM-DD` | `{ weekStart, rooms, days[7] }` |
 | GET / POST | `/api/guardians` `{ name, phone? }` | |
 | GET | `/api/classes/{id}/roster.csv` | Front desk only: the roster as CSV in the caller's language (`Accept-Language` or the language cookie) |

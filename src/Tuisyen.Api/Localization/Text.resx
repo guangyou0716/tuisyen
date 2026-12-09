@@ -619,6 +619,21 @@
   <data name="Nav.Timetable" xml:space="preserve">
     <value>Timetable</value>
   </data>
+  <data name="Rollover.Already" xml:space="preserve">
+    <value>This class was already continued into a new term. Open that class to change it.</value>
+  </data>
+  <data name="Rollover.NotAfterFirstSession" xml:space="preserve">
+    <value>The new term must start after this class's first session on {0}.</value>
+  </data>
+  <data name="Rollover.NotAfterLastRecord" xml:space="preserve">
+    <value>Attendance is marked or a make-up is booked on {0}; start the new term after that date.</value>
+  </data>
+  <data name="Rollover.StartsTooSoon" xml:space="preserve">
+    <value>The new term must start on {0} or later.</value>
+  </data>
+  <data name="Rollover.TooManyForSeats" xml:space="preserve">
+    <value>{0} enrolled students would carry over but the new class has only {1} seats.</value>
+  </data>
   <data name="Roster.Accept" xml:space="preserve">
     <value>Accept</value>
   </data>

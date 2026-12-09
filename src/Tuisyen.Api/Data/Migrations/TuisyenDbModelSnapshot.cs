@@ -570,6 +570,10 @@ namespace Tuisyen.Api.Data.Migrations
                         .HasColumnType("character varying(120)")
                         .HasColumnName("name");
 
+                    b.Property<int?>("RolledFromId")
+                        .HasColumnType("integer")
+                        .HasColumnName("rolled_from_id");
+
                     b.Property<int>("RoomId")
                         .HasColumnType("integer")
                         .HasColumnName("room_id");
@@ -598,6 +602,10 @@ namespace Tuisyen.Api.Data.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_classes");
+
+                    b.HasIndex("RolledFromId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_classes_rolled_from");
 
                     b.HasIndex("RoomId")
                         .HasDatabaseName("ix_classes_room_id");
@@ -752,6 +760,12 @@ namespace Tuisyen.Api.Data.Migrations
 
             modelBuilder.Entity("Tuisyen.Api.Data.TuitionClass", b =>
                 {
+                    b.HasOne("Tuisyen.Api.Data.TuitionClass", "RolledFrom")
+                        .WithMany()
+                        .HasForeignKey("RolledFromId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_classes_classes_rolled_from_id");
+
                     b.HasOne("Tuisyen.Api.Data.Room", "Room")
                         .WithMany()
                         .HasForeignKey("RoomId")
@@ -772,6 +786,8 @@ namespace Tuisyen.Api.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_classes_teachers_teacher_id");
+
+                    b.Navigation("RolledFrom");
 
                     b.Navigation("Room");
 

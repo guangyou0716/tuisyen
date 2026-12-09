@@ -339,7 +339,7 @@ public sealed partial class LocalizationTests(ApiFixture app) : IClassFixture<Ap
     private static partial Regex AntiforgeryField();
 
     /// <summary>Sets the UI culture for one block (it flows with this test's async calls only).</summary>
-    private sealed class UiCulture : IDisposable
+    internal sealed class UiCulture : IDisposable
     {
         private readonly CultureInfo _ui = CultureInfo.CurrentUICulture;
         private readonly CultureInfo _culture = CultureInfo.CurrentCulture;

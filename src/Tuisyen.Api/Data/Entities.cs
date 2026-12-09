@@ -52,6 +52,10 @@ public sealed class TuitionClass
     public DateOnly FirstSession { get; set; }
     public DateOnly? LastSession { get; set; }
 
+    /// <summary>The class this one continues from the previous term (see <c>Core.TermRollover</c>); each class is continued at most once.</summary>
+    public int? RolledFromId { get; set; }
+    public TuitionClass? RolledFrom { get; set; }
+
     /// <summary>PostgreSQL xmin, used for optimistic concurrency on edits.</summary>
     public uint Version { get; set; }
 }

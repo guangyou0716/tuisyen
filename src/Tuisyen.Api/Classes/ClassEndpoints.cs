@@ -35,12 +35,43 @@ public static class ClassEndpoints
             TypedResults.Ok(await svc.CheckAsync(input, editingId, ct)))
             .RequireAuthorization(StaffClaims.AdminPolicy);
 
+        // Term roll-over: continue the class into the next term (dry run first, then for real).
+        classes.MapPost("/{id:int}/rollover/check", async Task<Results<Ok<RolloverPreview>, NotFound>> (int id, RolloverInput input, ClassService svc, CancellationToken ct) =>
+            await svc.CheckRolloverAsync(id, input, ct) is { } preview ? TypedResults.Ok(preview) : TypedResults.NotFound())
+            .RequireAuthorization(StaffClaims.AdminPolicy);
+
+        classes.MapPost("/{id:int}/rollover", async (int id, RolloverInput input, ClassService svc, IStringLocalizer<Text> text, CancellationToken ct) =>
+            ToResult(await svc.RolloverAsync(id, input, ct), text))
+            .RequireAuthorization(StaffClaims.AdminPolicy);
+
         app.MapGet("/api/timetable", async (DateOnly? weekOf, ClaimsPrincipal user, ClassService svc, TimeProvider clock, CancellationToken ct) =>
             TypedResults.Ok(await svc.TimetableAsync(weekOf ?? CentreClock.Today(clock), ct, onlyTeacherId: user.TeacherIdOf())))
             .WithTags("Timetable");
 
         return app;
     }
+
+    private static IResult ToResult(RolloverOutcome outcome, IStringLocalizer<Text> text) => outcome switch
+    {
+        RolloverOutcome.Done d => TypedResults.Created($"/api/classes/{d.Result.Class.Id}", d.Result),
+        RolloverOutcome.Invalid i => TypedResults.ValidationProblem(i.Problems),
+        RolloverOutcome.Clashes c => TypedResults.Problem(
+            title: "Double-booked",
+            detail: c.With.Count == 0 ? text["Class.ClashRace"] : text["Class.Clash"],
+            statusCode: StatusCodes.Status409Conflict,
+            extensions: new Dictionary<string, object?> { ["clashes"] = c.With }),
+        RolloverOutcome.Already a => TypedResults.Problem(
+            title: "Already continued",
+            detail: text["Rollover.Already"],
+            statusCode: StatusCodes.Status409Conflict,
+            extensions: new Dictionary<string, object?> { ["rolledInto"] = a.RolledInto }),
+        RolloverOutcome.Stale => TypedResults.Problem(
+            title: "Changed by someone else",
+            detail: text["Class.Stale"],
+            statusCode: StatusCodes.Status409Conflict),
+        RolloverOutcome.NotFound => TypedResults.NotFound(),
+        _ => throw new InvalidOperationException($"Unhandled outcome {outcome}"),
+    };
 
     private static IResult ToResult(SaveOutcome outcome, bool created, IStringLocalizer<Text> text) => outcome switch
     {

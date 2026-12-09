@@ -30,6 +30,9 @@ public sealed class TuisyenDb(DbContextOptions<TuisyenDb> options) : DbContext(o
     /// <summary>Partial unique index: a student has at most one live (waiting, offered or enrolled) place per class.</summary>
     public const string OneLivePlaceIndex = "ux_enrolments_one_live_place";
 
+    /// <summary>A class is continued into the next term at most once.</summary>
+    public const string OneRolloverIndex = "ux_classes_rolled_from";
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         ArgumentNullException.ThrowIfNull(modelBuilder);
@@ -71,6 +74,8 @@ public sealed class TuisyenDb(DbContextOptions<TuisyenDb> options) : DbContext(o
             e.HasOne(x => x.Room).WithMany().OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(x => new { x.Day, x.TeacherId });
             e.HasIndex(x => new { x.Day, x.RoomId });
+            e.HasOne(x => x.RolledFrom).WithMany().HasForeignKey(x => x.RolledFromId).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x => x.RolledFromId).IsUnique().HasDatabaseName(OneRolloverIndex);
         });
 
         modelBuilder.Entity<Guardian>(e =>

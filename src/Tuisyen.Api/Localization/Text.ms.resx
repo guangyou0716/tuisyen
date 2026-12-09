@@ -619,6 +619,21 @@
   <data name="Nav.Timetable" xml:space="preserve">
     <value>Jadual waktu</value>
   </data>
+  <data name="Rollover.Already" xml:space="preserve">
+    <value>Kelas ini sudah diteruskan ke penggal baharu. Buka kelas itu untuk mengubahnya.</value>
+  </data>
+  <data name="Rollover.NotAfterFirstSession" xml:space="preserve">
+    <value>Penggal baharu mesti bermula selepas sesi pertama kelas ini pada {0}.</value>
+  </data>
+  <data name="Rollover.NotAfterLastRecord" xml:space="preserve">
+    <value>Kehadiran sudah ditanda atau kelas ganti sudah ditempah pada {0}; mulakan penggal baharu selepas tarikh itu.</value>
+  </data>
+  <data name="Rollover.StartsTooSoon" xml:space="preserve">
+    <value>Penggal baharu mesti bermula pada {0} atau selepasnya.</value>
+  </data>
+  <data name="Rollover.TooManyForSeats" xml:space="preserve">
+    <value>{0} pelajar berdaftar akan dibawa ke kelas baharu tetapi kelas itu hanya ada {1} tempat.</value>
+  </data>
   <data name="Roster.Accept" xml:space="preserve">
     <value>Terima</value>
   </data>
