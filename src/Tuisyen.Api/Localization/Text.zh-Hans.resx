@@ -1297,4 +1297,52 @@
   <data name="Parent.Another" xml:space="preserve">
     <value>输入其他代码</value>
   </data>
+  <data name="Students.ChangeCol" xml:space="preserve">
+    <value>修改</value>
+  </data>
+  <data name="Students.Edit" xml:space="preserve">
+    <value>编辑</value>
+  </data>
+  <data name="Students.EditFor" xml:space="preserve">
+    <value>编辑{0}</value>
+  </data>
+  <data name="Students.EditHeading" xml:space="preserve">
+    <value>编辑{0}</value>
+  </data>
+  <data name="Students.SaveChanges" xml:space="preserve">
+    <value>保存修改</value>
+  </data>
+  <data name="Students.Saved" xml:space="preserve">
+    <value>已保存：{0}，{1}，监护人 {2}。</value>
+  </data>
+  <data name="Students.MarkLeft" xml:space="preserve">
+    <value>标记为已离开</value>
+  </data>
+  <data name="Students.MarkLeftHint" xml:space="preserve">
+    <value>已离开补习中心？标记为已离开会结束所有班级名额（空出的座位交给候补名单），并取消未使用的家长查看码。出勤记录会保留，之后也可以恢复该学生。</value>
+  </data>
+  <data name="Students.YesLeft" xml:space="preserve">
+    <value>是的，{0}已离开</value>
+  </data>
+  <data name="Students.LeftDone" xml:space="preserve">
+    <value>{0}已离开。已结束的名额：{1}。</value>
+  </data>
+  <data name="Students.LeftNoPlaces" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="Students.LeftHeading" xml:space="preserve">
+    <value>已离开的学生</value>
+  </data>
+  <data name="Students.BringBack" xml:space="preserve">
+    <value>恢复</value>
+  </data>
+  <data name="Students.BringBackFor" xml:space="preserve">
+    <value>恢复{0}</value>
+  </data>
+  <data name="Students.BroughtBack" xml:space="preserve">
+    <value>{0}已回到名单。旧名额仍为已结束；请在班级名单中重新报名。</value>
+  </data>
+  <data name="Students.Gone" xml:space="preserve">
+    <value>找不到该学生，名单已刷新。</value>
+  </data>
 </root>

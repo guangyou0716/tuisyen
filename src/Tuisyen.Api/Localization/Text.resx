@@ -1297,4 +1297,52 @@
   <data name="Parent.Another" xml:space="preserve">
     <value>Enter another code</value>
   </data>
+  <data name="Students.ChangeCol" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="Students.Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Students.EditFor" xml:space="preserve">
+    <value>Edit {0}</value>
+  </data>
+  <data name="Students.EditHeading" xml:space="preserve">
+    <value>Edit {0}</value>
+  </data>
+  <data name="Students.SaveChanges" xml:space="preserve">
+    <value>Save changes</value>
+  </data>
+  <data name="Students.Saved" xml:space="preserve">
+    <value>Saved: {0}, {1}, guardian {2}.</value>
+  </data>
+  <data name="Students.MarkLeft" xml:space="preserve">
+    <value>Mark as left</value>
+  </data>
+  <data name="Students.MarkLeftHint" xml:space="preserve">
+    <value>Left the centre? Marking as left ends every class place (each seat goes to the waiting list) and cancels open parent codes. Attendance history stays, and you can bring the student back later.</value>
+  </data>
+  <data name="Students.YesLeft" xml:space="preserve">
+    <value>Yes, {0} has left</value>
+  </data>
+  <data name="Students.LeftDone" xml:space="preserve">
+    <value>{0} has left. Places ended: {1}.</value>
+  </data>
+  <data name="Students.LeftNoPlaces" xml:space="preserve">
+    <value>none</value>
+  </data>
+  <data name="Students.LeftHeading" xml:space="preserve">
+    <value>Students who left</value>
+  </data>
+  <data name="Students.BringBack" xml:space="preserve">
+    <value>Bring back</value>
+  </data>
+  <data name="Students.BringBackFor" xml:space="preserve">
+    <value>Bring back {0}</value>
+  </data>
+  <data name="Students.BroughtBack" xml:space="preserve">
+    <value>{0} is back on the list. Old places stay ended; enrol again from a class roster.</value>
+  </data>
+  <data name="Students.Gone" xml:space="preserve">
+    <value>This student could not be found. The list has been refreshed.</value>
+  </data>
 </root>

@@ -32,6 +32,59 @@
     </section>
 }
 
+@if (editing is { } ed)
+{
+    <section id="@EditCardId" tabindex="-1" class="card editcard" aria-labelledby="edit-h">
+        <h2 id="edit-h">@L["Students.EditHeading", ed.Name]</h2>
+        <form class="form editform" @onsubmit="SaveEditAsync" @onsubmit:preventDefault>
+            <div class="field">
+                <label for="edit-name">@L["Students.StudentName"]</label>
+                <input id="edit-name" @bind="editName" maxlength="@StudentService.NameMax"
+                       aria-invalid="@FieldAria.Invalid(editProblems, "name")"
+                       aria-describedby="@FieldAria.DescribedBy(editProblems, "edit-name-error", "name")" />
+                <Errors For="name" Of="editProblems" Id="edit-name-error" />
+            </div>
+            <div class="field">
+                <label for="edit-level">@L["Students.SchoolYear"]</label>
+                <input id="edit-level" @bind="editLevel" maxlength="@StudentService.SchoolLevelMax"
+                       aria-invalid="@FieldAria.Invalid(editProblems, "schoolLevel")"
+                       aria-describedby="@FieldAria.DescribedBy(editProblems, "edit-level-error", "schoolLevel")" />
+                <Errors For="schoolLevel" Of="editProblems" Id="edit-level-error" />
+            </div>
+            <div class="field">
+                <label for="edit-guardian">@L["Students.Guardian"]</label>
+                <select id="edit-guardian" @bind="editGuardianId"
+                        aria-invalid="@FieldAria.Invalid(editProblems, "guardianId")"
+                        aria-describedby="@FieldAria.DescribedBy(editProblems, "edit-guardian-error", "guardianId")">
+                    @foreach (var g in guardians)
+                    {
+                        <option value="@g.Id">@g.Name</option>
+                    }
+                </select>
+                <Errors For="guardianId" Of="editProblems" Id="edit-guardian-error" />
+            </div>
+            <div class="rowactions start">
+                <button type="submit" class="btn primary" disabled="@busy">@L["Students.SaveChanges"]</button>
+                <button type="button" class="btn ghost" @onclick="CloseEdit">@L["Common.Cancel"]</button>
+            </div>
+        </form>
+        <div class="leavebox">
+            <p class="hint">@L["Students.MarkLeftHint"]</p>
+            @if (confirmingLeave)
+            {
+                <div class="rowactions start">
+                    <button type="button" id="leave-yes" class="btn danger" disabled="@busy" @onclick="DeactivateAsync">@L["Students.YesLeft", ed.Name]</button>
+                    <button type="button" class="btn ghost" @onclick="KeepStudent">@L["Staff.Keep"]</button>
+                </div>
+            }
+            else
+            {
+                <button type="button" id="leave-ask" class="btn ghost" disabled="@busy" @onclick="AskLeave">@L["Students.MarkLeft"]</button>
+            }
+        </div>
+    </section>
+}
+
 <div class="rosterlayout">
     <section class="card" aria-labelledby="list-h">
         <h2 id="list-h">@L["Students.All"]</h2>
@@ -46,7 +99,7 @@
         {
             <div class="tablescroll">
                 <table class="list">
-                    <thead><tr><th scope="col">@L["Students.Name"]</th><th scope="col">@L["Students.SchoolYear"]</th><th scope="col">@L["Students.Guardian"]</th><th scope="col">@L["Students.ParentCol"]</th></tr></thead>
+                    <thead><tr><th scope="col">@L["Students.Name"]</th><th scope="col">@L["Students.SchoolYear"]</th><th scope="col">@L["Students.Guardian"]</th><th scope="col">@L["Students.ParentCol"]</th><th scope="col">@L["Students.ChangeCol"]</th></tr></thead>
                     <tbody>
                         @foreach (var s in students)
                         {
@@ -54,6 +107,8 @@
                                 <td>@s.Name</td><td>@s.SchoolLevel</td><td>@s.Guardian.Name</td>
                                 <td><button type="button" id="@($"code-btn-{s.Id}")" class="btn ghost small" disabled="@busy" aria-label="@L["Students.IssueCodeFor", s.Name]"
                                             @onclick="() => IssueAsync(s)">@L["Students.IssueCode"]</button></td>
+                                <td><button type="button" id="@($"edit-btn-{s.Id}")" class="btn ghost small" disabled="@busy" aria-label="@L["Students.EditFor", s.Name]"
+                                            @onclick="() => OpenEdit(s)">@L["Students.Edit"]</button></td>
                             </tr>
                         }
                     </tbody>
@@ -114,6 +169,28 @@
     </aside>
 </div>
 
+@if (left.Count > 0)
+{
+    <section class="card leftlist" aria-labelledby="left-h">
+        <h2 id="left-h">@L["Students.LeftHeading"] <span class="countpill">@left.Count</span></h2>
+        <ul class="people">
+            @foreach (var s in left)
+            {
+                <li>
+                    <span class="who">
+                        <strong>@s.Name</strong>
+                        <span class="meta">@s.SchoolLevel &middot; @s.Guardian.Name</span>
+                    </span>
+                    <div class="rowactions">
+                        <button type="button" id="@($"back-btn-{s.Id}")" class="btn ghost small" disabled="@busy" aria-label="@L["Students.BringBackFor", s.Name]"
+                                @onclick="() => ReactivateAsync(s)">@L["Students.BringBack"]</button>
+                    </div>
+                </li>
+            }
+        </ul>
+    </section>
+}
+
 @code {
     private const string CodeCardId = "parent-code-card";
 
@@ -137,6 +214,7 @@
             if (staffId is { } id && await svc.IssueAsync(student.Id, null, id, default) is IssueOutcome.Issued { Code: var c })
             {
                 issued = new ShownCode(c.Id, student.Id, student.Name, c.Code, c.ExpiresAt);
+                (editing, confirmingLeave) = (null, false); // one card at a time
                 FocusAfterRender(CodeCardId);
             }
             else
@@ -181,6 +259,7 @@
 
     private List<StudentView> students = [];
     private List<GuardianView> guardians = [];
+    private List<StudentView> left = [];
     private string? search;
     private string? name;
     private string? level;
@@ -194,7 +273,7 @@
     private int? justAdded;
 
     /// <summary>What the prerendered page loaded, handed to the live page (see <see cref="Prerendered"/>).</summary>
-    public sealed record Loaded(List<StudentView> Students, List<GuardianView> Guardians);
+    public sealed record Loaded(List<StudentView> Students, List<GuardianView> Guardians, List<StudentView> Left);
 
     /// <summary>
     /// The live page starts again after the prerendered one; without this it would first show empty lists (and
@@ -210,12 +289,12 @@
     {
         if (Prerendered is { } p)
         {
-            (students, guardians) = (p.Students, p.Guardians);
+            (students, guardians, left) = (p.Students, p.Guardians, p.Left);
             return;
         }
 
         await LoadAsync();
-        Prerendered = new(students, guardians);
+        Prerendered = new(students, guardians, left);
     }
 
     private int loadSequence;
@@ -228,9 +307,10 @@
         var svc = scope.ServiceProvider.GetRequiredService<StudentService>();
         var foundStudents = await svc.StudentsAsync(search, default);
         var foundGuardians = await svc.GuardiansAsync(default);
+        var foundLeft = await scope.ServiceProvider.GetRequiredService<StudentAdmin>().LeftAsync(default);
         if (mine == loadSequence)
         {
-            (students, guardians) = ([.. foundStudents], [.. foundGuardians]);
+            (students, guardians, left) = ([.. foundStudents], [.. foundGuardians], [.. foundLeft]);
         }
     }
 
@@ -299,6 +379,137 @@
                     break;
             }
 
+            await LoadAsync();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private const string EditCardId = "student-edit-card";
+
+    // The student being corrected (the edit card), its fields and problems, and whether "Mark as left" asks to confirm.
+    private StudentView? editing;
+    private string? editName;
+    private string? editLevel;
+    private int editGuardianId;
+    private IDictionary<string, string[]>? editProblems;
+    private bool confirmingLeave;
+
+    private static readonly (string Key, string Id)[] EditFields = [("name", "edit-name"), ("schoolLevel", "edit-level"), ("guardianId", "edit-guardian")];
+
+    private void OpenEdit(StudentView s)
+    {
+        (editing, editName, editLevel, editGuardianId, editProblems, confirmingLeave) = (s, s.Name, s.SchoolLevel, s.Guardian.Id, null, false);
+        (issued, message) = (null, null);
+        FocusAfterRender("edit-name");
+    }
+
+    private void CloseEdit()
+    {
+        var opener = editing?.Id;
+        (editing, editProblems, confirmingLeave) = (null, null, false);
+        FocusAfterRender($"edit-btn-{opener}"); // back to the button that opened it
+    }
+
+    private void AskLeave()
+    {
+        confirmingLeave = true;
+        FocusAfterRender("leave-yes");
+    }
+
+    private void KeepStudent()
+    {
+        confirmingLeave = false;
+        FocusAfterRender("leave-ask");
+    }
+
+    private async Task SaveEditAsync()
+    {
+        if (editing is not { } ed)
+        {
+            return;
+        }
+
+        busy = true;
+        (editProblems, message) = (null, null);
+        try
+        {
+            await using var scope = Scopes.CreateAsyncScope();
+            switch (await scope.ServiceProvider.GetRequiredService<StudentAdmin>().EditAsync(ed.Id, new StudentEdit(editName, editLevel, editGuardianId), default))
+            {
+                case StudentOutcome<StudentView>.Done { Value: var s }:
+                    (editing, messageOk, message, justAdded) = (null, true, L["Students.Saved", s.Name, s.SchoolLevel, s.Guardian.Name], s.Id);
+                    FocusNotice();
+                    break;
+                case StudentOutcome<StudentView>.Invalid i:
+                    editProblems = i.Problems;
+                    FocusAfterRender(EditFields.FirstOrDefault(f => i.Problems.ContainsKey(f.Key)).Id ?? EditFields[0].Id);
+                    break;
+                case StudentOutcome<StudentView>.Duplicate d:
+                    (messageOk, message) = (false, d.Detail);
+                    FocusNotice();
+                    break;
+                default:
+                    (editing, messageOk, message) = (null, false, L["Students.Gone"]);
+                    FocusNotice();
+                    break;
+            }
+
+            await LoadAsync();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task DeactivateAsync()
+    {
+        if (editing is not { } ed)
+        {
+            return;
+        }
+
+        busy = true;
+        message = null;
+        try
+        {
+            await using var scope = Scopes.CreateAsyncScope();
+            switch (await scope.ServiceProvider.GetRequiredService<StudentAdmin>().DeactivateAsync(ed.Id, default))
+            {
+                case StudentOutcome<LeftResult>.Done { Value: var r }:
+                    var places = r.Ended.Count == 0 ? L["Students.LeftNoPlaces"].Value : string.Join(", ", r.Ended.Select(e => e.ClassName));
+                    (editing, confirmingLeave, messageOk, message) = (null, false, true, L["Students.LeftDone", r.Student.Name, places]);
+                    break;
+                case StudentOutcome<LeftResult>.Blocked b:
+                    (confirmingLeave, messageOk, message) = (false, false, b.Detail);
+                    break;
+                default:
+                    (editing, messageOk, message) = (null, false, L["Students.Gone"]);
+                    break;
+            }
+
+            FocusNotice();
+            await LoadAsync();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task ReactivateAsync(StudentView s)
+    {
+        busy = true;
+        message = null;
+        try
+        {
+            await using var scope = Scopes.CreateAsyncScope();
+            var done = await scope.ServiceProvider.GetRequiredService<StudentAdmin>().ReactivateAsync(s.Id, default) is StudentOutcome<StudentView>.Done;
+            (messageOk, message, justAdded) = done ? (true, L["Students.BroughtBack", s.Name].Value, s.Id) : (false, L["Students.Gone"].Value, (int?)null);
+            FocusNotice();
             await LoadAsync();
         }
         finally

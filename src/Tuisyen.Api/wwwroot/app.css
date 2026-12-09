@@ -306,6 +306,11 @@ h1:focus { outline: none; } /* Blazor moves focus to the page heading after navi
 
 /* Parent codes: the front desk's one-time code card and the public parent view */
 .codecard { margin-bottom: 1rem; border-color: var(--ok); }
+.editcard { margin-bottom: 1rem; border-color: var(--brand); }
+.editform { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .75rem 1rem; align-items: start; }
+.editform .rowactions { grid-column: 1 / -1; }
+.leavebox { margin-top: 1rem; padding-top: .75rem; border-top: 1px solid var(--line); }
+.leftlist { margin-top: 1rem; }
 .parentcode { margin: .5rem 0; }
 .parentcode code { display: inline-block; font-size: 1.6rem; font-weight: 700; letter-spacing: .08em; padding: .35rem .7rem; border-radius: 8px; background: #eef3ff; color: #1f3b80; overflow-wrap: anywhere; }
 .rowactions.start { justify-content: flex-start; }

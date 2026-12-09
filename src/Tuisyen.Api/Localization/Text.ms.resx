@@ -1297,4 +1297,52 @@
   <data name="Parent.Another" xml:space="preserve">
     <value>Masukkan kod lain</value>
   </data>
+  <data name="Students.ChangeCol" xml:space="preserve">
+    <value>Ubah</value>
+  </data>
+  <data name="Students.Edit" xml:space="preserve">
+    <value>Sunting</value>
+  </data>
+  <data name="Students.EditFor" xml:space="preserve">
+    <value>Sunting {0}</value>
+  </data>
+  <data name="Students.EditHeading" xml:space="preserve">
+    <value>Sunting {0}</value>
+  </data>
+  <data name="Students.SaveChanges" xml:space="preserve">
+    <value>Simpan perubahan</value>
+  </data>
+  <data name="Students.Saved" xml:space="preserve">
+    <value>Disimpan: {0}, {1}, penjaga {2}.</value>
+  </data>
+  <data name="Students.MarkLeft" xml:space="preserve">
+    <value>Tandakan sudah berhenti</value>
+  </data>
+  <data name="Students.MarkLeftHint" xml:space="preserve">
+    <value>Sudah berhenti dari pusat? Menandakan sudah berhenti menamatkan setiap tempat kelas (setiap kerusi diberi kepada senarai menunggu) dan membatalkan kod ibu bapa yang masih terbuka. Sejarah kehadiran kekal, dan anda boleh mengembalikan pelajar ini kemudian.</value>
+  </data>
+  <data name="Students.YesLeft" xml:space="preserve">
+    <value>Ya, {0} sudah berhenti</value>
+  </data>
+  <data name="Students.LeftDone" xml:space="preserve">
+    <value>{0} sudah berhenti. Tempat yang ditamatkan: {1}.</value>
+  </data>
+  <data name="Students.LeftNoPlaces" xml:space="preserve">
+    <value>tiada</value>
+  </data>
+  <data name="Students.LeftHeading" xml:space="preserve">
+    <value>Pelajar yang sudah berhenti</value>
+  </data>
+  <data name="Students.BringBack" xml:space="preserve">
+    <value>Kembalikan</value>
+  </data>
+  <data name="Students.BringBackFor" xml:space="preserve">
+    <value>Kembalikan {0}</value>
+  </data>
+  <data name="Students.BroughtBack" xml:space="preserve">
+    <value>{0} kembali dalam senarai. Tempat lama kekal tamat; daftar semula dari senarai kelas.</value>
+  </data>
+  <data name="Students.Gone" xml:space="preserve">
+    <value>Pelajar ini tidak ditemui. Senarai telah dimuat semula.</value>
+  </data>
 </root>
