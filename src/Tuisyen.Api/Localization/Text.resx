@@ -1027,11 +1027,17 @@
   <data name="StaffRule.UserNameTaken" xml:space="preserve">
     <value>The user name {0} is taken.</value>
   </data>
+  <data name="Student.BookingOn" xml:space="preserve">
+    <value>{0} on {1}</value>
+  </data>
   <data name="Student.Duplicate" xml:space="preserve">
     <value>{0} already has a student called {1}.</value>
   </data>
   <data name="Student.GuardianNameRule" xml:space="preserve">
     <value>Give the guardian's name in 1 to {0} characters.</value>
+  </data>
+  <data name="Student.LeaveHasBookings" xml:space="preserve">
+    <value>{0} still has coming make-up bookings: {1}. Cancel them on the attendance page first, then mark {0} as left.</value>
   </data>
   <data name="Student.LevelRule" xml:space="preserve">
     <value>Give the school year (for example "Form 4") in 1 to {0} characters.</value>

@@ -474,6 +474,9 @@ students, no guardian details and no staff other than each class's teacher displ
 | GET | `/api/classes/{id}/roster.csv` | Front desk only: the roster as CSV in the caller's language (`Accept-Language` or the language cookie) |
 | GET | `/api/classes/{id}/sessions/{date}/attendance.csv` | Front desk only: one session's attendance sheet as CSV in the caller's language; 400 for a date the class does not meet |
 | GET / POST | `/api/students?q=` `{ name, schoolLevel, guardianId }` | Same name under one guardian → 409 |
+| PUT | `/api/students/{id}` `{ name, schoolLevel, guardianId }` | Admin: correct a student's details; 400 (`errors`), same name under one guardian → 409 |
+| POST | `/api/students/{id}/deactivate` | Admin: the student left. Every waiting, offered or enrolled place ends as withdrawn (each freed seat goes to that class's queue), open parent codes are cancelled, history stays; 200 `{ student, ended, codesRevoked }`; coming make-up bookings → 409 `bookings` (cancel them first) |
+| POST | `/api/students/{id}/reactivate`; GET `/api/students/left` | Admin: bring a student back (old places stay ended); the students who left |
 | GET | `/api/classes/{id}/roster` | `{ capacity, seatsHeld, seatsFree, enrolled, offered, waiting, makeUpGuestSeats }` (`seatsFree` = seats a new student can take) |
 | POST | `/api/classes/{id}/enrolments` `{ studentId }` | 201 `Enrolled` or `Waiting` (+ `position`); already in → 409 |
 | GET | `/api/enrolments/{id}` | One place |

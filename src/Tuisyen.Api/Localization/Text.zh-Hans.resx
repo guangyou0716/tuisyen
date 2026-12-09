@@ -1027,11 +1027,17 @@
   <data name="StaffRule.UserNameTaken" xml:space="preserve">
     <value>用户名 {0} 已被占用。</value>
   </data>
+  <data name="Student.BookingOn" xml:space="preserve">
+    <value>{1} 的{0}</value>
+  </data>
   <data name="Student.Duplicate" xml:space="preserve">
     <value>{0} 名下已有名为 {1} 的学生。</value>
   </data>
   <data name="Student.GuardianNameRule" xml:space="preserve">
     <value>请输入监护人姓名，1 至 {0} 个字符。</value>
+  </data>
+  <data name="Student.LeaveHasBookings" xml:space="preserve">
+    <value>{0}还有即将到来的补课预约：{1}。请先在点名页面取消，再将{0}标记为已离开。</value>
   </data>
   <data name="Student.LevelRule" xml:space="preserve">
     <value>请输入就读年级（例如“Form 4”），1 至 {0} 个字符。</value>

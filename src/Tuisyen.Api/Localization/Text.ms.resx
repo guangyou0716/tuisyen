@@ -1027,11 +1027,17 @@
   <data name="StaffRule.UserNameTaken" xml:space="preserve">
     <value>Nama pengguna {0} sudah digunakan.</value>
   </data>
+  <data name="Student.BookingOn" xml:space="preserve">
+    <value>{0} pada {1}</value>
+  </data>
   <data name="Student.Duplicate" xml:space="preserve">
     <value>{0} sudah mempunyai pelajar bernama {1}.</value>
   </data>
   <data name="Student.GuardianNameRule" xml:space="preserve">
     <value>Berikan nama penjaga dalam 1 hingga {0} aksara.</value>
+  </data>
+  <data name="Student.LeaveHasBookings" xml:space="preserve">
+    <value>{0} masih ada tempahan kelas ganti akan datang: {1}. Batalkan dahulu di halaman kehadiran, kemudian tandakan {0} sebagai sudah berhenti.</value>
   </data>
   <data name="Student.LevelRule" xml:space="preserve">
     <value>Berikan tahun persekolahan (contohnya "Tingkatan 4") dalam 1 hingga {0} aksara.</value>

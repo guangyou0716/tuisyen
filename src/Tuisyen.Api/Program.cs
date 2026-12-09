@@ -22,6 +22,7 @@ builder.Services.AddScoped<ClassService>();
 builder.Services.AddScoped<CatalogAdmin>();
 builder.Services.AddScoped<StudentService>();
 builder.Services.AddScoped<EnrolmentService>();
+builder.Services.AddScoped<StudentAdmin>();
 builder.Services.AddOptions<OfferOptions>()
     .Bind(builder.Configuration.GetSection("Offers"))
     .Validate(o => o.Hours is >= 1 and <= 336 && o.SweepSeconds >= 0, "Offers:Hours must be 1 to 336 and Offers:SweepSeconds 0 or more.")
