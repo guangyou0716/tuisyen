@@ -9,18 +9,54 @@
 }
 else if (Allowed)
 {
-    var shown = Centre.State.Students
+    var shown = DemoStudents.Active(Centre.State)
         .Where(s => search.Length == 0 || s.Name.Contains(search, StringComparison.OrdinalIgnoreCase) || Centre.GuardianName(s.GuardianId).Contains(search, StringComparison.OrdinalIgnoreCase))
         .OrderBy(s => s.Name, StringComparer.Ordinal).ToList();
     <div class="toolbar">
         <div>
             <h1>@D["Students.Heading"]</h1>
-            <p class="sub">@L["Students.Summary", Centre.State.Students.Count, Centre.State.Guardians.Count]</p>
+            <p class="sub">@L["Students.Summary", DemoStudents.Active(Centre.State).Count(), Centre.State.Guardians.Count]</p>
         </div>
     </div>
     @if (message is not null)
     {
-        <p class="@(messageOk ? "notice ok" : "notice bad")" role="status">@message</p>
+        <p id="page-notice" tabindex="-1" class="@(messageOk ? "notice ok" : "notice bad")" role="status" @ref="notice">@message</p>
+    }
+    @if (editing is { } ed)
+    {
+        <section id="student-edit-card" tabindex="-1" class="card editcard" aria-labelledby="edit-h">
+            <h2 id="edit-h">@L["Students.EditHeading", ed.Name]</h2>
+            <form class="form editform" @onsubmit="SaveEdit">
+                <label>@L["Students.StudentName"] <input id="edit-name" @bind="editName" maxlength="80" @ref="editNameInput" /></label>
+                <label>@L["Students.SchoolYear"] <input id="edit-level" @bind="editLevel" maxlength="20" /></label>
+                <label>@L["Students.Guardian"]
+                    <select id="edit-guardian" @bind="editGuardianId">
+                        @foreach (var g in Centre.State.Guardians.OrderBy(g => g.Name, StringComparer.Ordinal))
+                        {
+                            <option value="@g.Id">@g.Name</option>
+                        }
+                    </select>
+                </label>
+                <div class="rowactions start">
+                    <button type="submit" class="btn primary">@L["Students.SaveChanges"]</button>
+                    <button type="button" class="btn ghost" @onclick="CloseEdit">@L["Common.Cancel"]</button>
+                </div>
+            </form>
+            <div class="leavebox">
+                <p class="hint">@L["Students.MarkLeftHint"]</p>
+                @if (confirmingLeave)
+                {
+                    <div class="rowactions start">
+                        <button type="button" id="leave-yes" class="btn danger" @ref="leaveYes" @onclick="Deactivate">@L["Students.YesLeft", ed.Name]</button>
+                        <button type="button" class="btn ghost" @onclick="() => (confirmingLeave, focusLeaveAsk) = (false, true)">@L["Staff.Keep"]</button>
+                    </div>
+                }
+                else
+                {
+                    <button type="button" id="leave-ask" class="btn ghost" @ref="leaveAsk" @onclick="() => (confirmingLeave, focusLeaveYes) = (true, true)">@L["Students.MarkLeft"]</button>
+                }
+            </div>
+        </section>
     }
     @if (issued is { } shownCode)
     {
@@ -40,7 +76,7 @@ else if (Allowed)
             <label class="search">@D["Students.SearchLabel"] <input @bind="search" @bind:event="oninput" type="search" /></label>
             <div class="tablescroll">
             <table class="list">
-                <thead><tr><th>@L["Students.Name"]</th><th>@L["Students.SchoolYear"]</th><th>@L["Students.Guardian"]</th><th>@D["Students.Classes"]</th><th>@L["Students.ParentCol"]</th></tr></thead>
+                <thead><tr><th>@L["Students.Name"]</th><th>@L["Students.SchoolYear"]</th><th>@L["Students.Guardian"]</th><th>@D["Students.Classes"]</th><th>@L["Students.ParentCol"]</th><th>@L["Students.ChangeCol"]</th></tr></thead>
                 <tbody>
                     @foreach (var s in shown)
                     {
@@ -57,6 +93,10 @@ else if (Allowed)
                             <td>
                                 <button type="button" id="@($"code-btn-{s.Id}")" class="btn ghost small" aria-label="@L["Students.IssueCodeFor", s.Name]"
                                         @ref="codeButtons[s.Id]" @onclick="() => Issue(s)">@L["Students.IssueCode"]</button>
+                            </td>
+                            <td>
+                                <button type="button" id="@($"edit-btn-{s.Id}")" class="btn ghost small" aria-label="@L["Students.EditFor", s.Name]"
+                                        @ref="editButtons[s.Id]" @onclick="() => OpenEdit(s)">@L["Students.Edit"]</button>
                             </td>
                         </tr>
                     }
@@ -87,6 +127,28 @@ else if (Allowed)
             </form>
         </aside>
     </div>
+    var left = DemoStudents.Left(Centre.State).OrderBy(x => x.Name, StringComparer.Ordinal).ToList();
+    @if (left.Count > 0)
+    {
+        <section class="card leftlist" aria-labelledby="left-h">
+            <h2 id="left-h">@L["Students.LeftHeading"] <span class="countpill">@left.Count</span></h2>
+            <ul class="people">
+                @foreach (var s in left)
+                {
+                    <li>
+                        <span class="who">
+                            <strong>@s.Name</strong>
+                            <span class="meta">@s.SchoolLevel &middot; @Centre.GuardianName(s.GuardianId)</span>
+                        </span>
+                        <div class="rowactions">
+                            <button type="button" id="@($"back-btn-{s.Id}")" class="btn ghost small" aria-label="@L["Students.BringBackFor", s.Name]"
+                                    @onclick="() => Reactivate(s)">@L["Students.BringBack"]</button>
+                        </div>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
 }
 
 @code {
@@ -126,6 +188,10 @@ else if (Allowed)
         }
 
         focusCard = issued is not null;
+        if (issued is not null)
+        {
+            (editing, confirmingLeave) = (null, false); // one card at a time
+        }
     }
 
     private void Revoke()
@@ -143,6 +209,11 @@ else if (Allowed)
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (await FocusEditStepAsync())
+        {
+            return;
+        }
+
         if (focusCard)
         {
             focusCard = false;
@@ -175,5 +246,125 @@ else if (Allowed)
             addedId = added.Id;
             (name, level, guardian, guardianId) = ("", "", "", 0);
         }
+    }
+
+    // ---------- edit, mark as left, bring back (rules in DemoStudents, as the server's StudentAdmin) ----------
+
+    private StudentRow? editing;
+    private string editName = "";
+    private string editLevel = "";
+    private int editGuardianId;
+    private bool confirmingLeave;
+    private ElementReference notice;
+    private ElementReference editNameInput;
+    private ElementReference leaveAsk;
+    private ElementReference leaveYes;
+    private readonly Dictionary<int, ElementReference> editButtons = [];
+    private bool focusEditName;
+    private bool focusLeaveAsk;
+    private bool focusLeaveYes;
+    private bool focusNotice;
+    private int? focusEditButton;
+
+    private void OpenEdit(StudentRow s)
+    {
+        (editing, editName, editLevel, editGuardianId, confirmingLeave) = (s, s.Name, s.SchoolLevel, s.GuardianId, false);
+        (issued, message, focusEditName) = (null, null, true);
+    }
+
+    private void CloseEdit() => (focusEditButton, editing, confirmingLeave) = (editing?.Id, null, false); // back to its Edit button
+
+    private void SaveEdit()
+    {
+        if (editing is not { } ed)
+        {
+            return;
+        }
+
+        var change = Centre.EditStudent(ed.Id, editName, editLevel, editGuardianId);
+        if (change.Student is { } s)
+        {
+            (editing, messageOk, message, addedId) = (null, true, L["Students.Saved", s.Name, s.SchoolLevel, Centre.GuardianName(s.GuardianId)], s.Id);
+        }
+        else
+        {
+            (messageOk, message) = (false, change.Error);
+        }
+
+        focusNotice = true;
+    }
+
+    private void Deactivate()
+    {
+        if (editing is not { } ed)
+        {
+            return;
+        }
+
+        var change = Centre.DeactivateStudent(ed.Id);
+        if (change.Student is { } s)
+        {
+            var places = change.Ended.Count == 0 ? L["Students.LeftNoPlaces"].Value : string.Join(", ", change.Ended.Select(e => e.ClassName));
+            (editing, confirmingLeave, messageOk, message) = (null, false, true, L["Students.LeftDone", s.Name, places]);
+        }
+        else
+        {
+            (confirmingLeave, messageOk, message) = (false, false, change.Error);
+        }
+
+        focusNotice = true;
+    }
+
+    private void Reactivate(StudentRow student)
+    {
+        var change = Centre.ReactivateStudent(student.Id);
+        (messageOk, message, addedId) = change.Ok ? (true, L["Students.BroughtBack", student.Name].Value, student.Id) : (false, change.Error, (int?)null);
+        focusNotice = true;
+    }
+
+    /// <summary>Focus for the edit steps: the name when the card opens, Yes / Mark as left, the answer, or back to Edit.</summary>
+    private async Task<bool> FocusEditStepAsync()
+    {
+        try
+        {
+            if (focusEditName)
+            {
+                focusEditName = false;
+                await editNameInput.FocusAsync();
+            }
+            else if (focusLeaveYes)
+            {
+                focusLeaveYes = false;
+                await leaveYes.FocusAsync();
+            }
+            else if (focusLeaveAsk)
+            {
+                focusLeaveAsk = false;
+                await leaveAsk.FocusAsync();
+            }
+            else if (focusNotice && message is not null)
+            {
+                focusNotice = false;
+                await notice.FocusAsync();
+            }
+            else if (focusEditButton is { } id)
+            {
+                focusEditButton = null;
+                if (editButtons.TryGetValue(id, out var button))
+                {
+                    await button.FocusAsync();
+                }
+            }
+            else
+            {
+                return false;
+            }
+        }
+        catch (JSException)
+        {
+            // The element is gone (filtered out by the search meanwhile): focus stays where it is.
+        }
+
+        return true;
     }
 }

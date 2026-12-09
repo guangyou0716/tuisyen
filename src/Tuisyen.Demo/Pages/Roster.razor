@@ -123,7 +123,7 @@
                         <label>@L["Roster.Student"]
                             <select @bind="studentId">
                                 <option value="0">@L["ClassForm.Choose"]</option>
-                                @foreach (var s in Centre.State.Students.Where(s => !already.Contains(s.Id)).OrderBy(s => s.Name, StringComparer.Ordinal))
+                                @foreach (var s in Centre.State.Students.Where(s => s.IsActive && !already.Contains(s.Id)).OrderBy(s => s.Name, StringComparer.Ordinal))
                                 {
                                     <option value="@s.Id">@L["Roster.StudentOption", s.Name, s.SchoolLevel]</option>
                                 }

@@ -106,6 +106,33 @@ try {
   await page.getByText('Added Siti (demo).').waitFor();
   log('student with a new guardian added');
 
+  // Correct a student, mark as left (refused while a make-up booking is coming), bring back.
+  const editCard = page.locator('#student-edit-card');
+  await page.getByRole('button', { name: 'Edit Siti (demo)', exact: true }).click();
+  await editCard.getByRole('heading', { name: 'Edit Siti (demo)' }).waitFor();
+  await expect(page.evaluate(() => document.activeElement?.id === 'edit-name'), 'edit: focus on the name field');
+  await editCard.locator('#edit-name').fill('Siti Aisyah (demo)');
+  await editCard.locator('#edit-level').fill('Form 3');
+  await editCard.getByRole('button', { name: 'Save changes' }).click();
+  await page.getByText('Saved: Siti Aisyah (demo), Form 3, guardian Guardian 11 (demo).').waitFor();
+  await expect(page.locator('tr', { hasText: 'Siti Aisyah (demo)' }).getByText('Form 3').isVisible(), 'edit: name and school year corrected in the list');
+  await page.getByRole('button', { name: 'Edit Owen (demo)', exact: true }).click();
+  await editCard.getByRole('button', { name: 'Mark as left' }).click();
+  await expect(page.evaluate(() => document.activeElement?.id === 'leave-yes'), 'mark as left asks first; focus on the yes button');
+  await editCard.getByRole('button', { name: 'Yes, Owen (demo) has left' }).click();
+  await page.getByText(/Owen \(demo\) still has coming make-up bookings: Form 4 Add Maths \(weekend\)/).waitFor();
+  await expect(page.locator('tr', { hasText: 'Owen (demo)' }).count().then((n) => n === 1), 'mark as left refused while a make-up booking is coming');
+  await editCard.getByRole('button', { name: 'Cancel' }).click();
+  await page.getByRole('button', { name: 'Edit Siti Aisyah (demo)', exact: true }).click();
+  await editCard.getByRole('button', { name: 'Mark as left' }).click();
+  await editCard.getByRole('button', { name: 'Yes, Siti Aisyah (demo) has left' }).click();
+  await page.getByText('Siti Aisyah (demo) has left. Places ended: none.').waitFor();
+  const leftList = page.locator('section.leftlist');
+  await expect(leftList.getByText('Siti Aisyah (demo)').isVisible().then(async (v) => v && (await page.locator('tr', { hasText: 'Siti Aisyah (demo)' }).count()) === 0), 'left: moved from the list to "Students who left"');
+  await leftList.getByRole('button', { name: 'Bring back Siti Aisyah (demo)' }).click();
+  await page.getByText(/Siti Aisyah \(demo\) is back on the list/).waitFor();
+  await expect(page.locator('section.leftlist').count().then(async (n) => n === 0 && (await page.locator('tr', { hasText: 'Siti Aisyah (demo)' }).count()) === 1), 'brought back onto the list');
+
   // Parent one-time codes: made on the Students page (shown once, only a hash saved), used once on /parent.
   const codeCard = page.locator('#parent-code-card');
   const issueFor = async (name) => {
@@ -480,6 +507,13 @@ try {
     // Parent code in this language: the card, a refused code, and the child's summary.
     await p.goto(`${base}/students`);
     await p.getByRole('heading', { level: 1, name: lang.students }).waitFor();
+    // First the edit card and a refused "mark as left" (Owen's make-up booking is still to come).
+    await p.locator('tr', { hasText: 'Owen (demo)' }).locator('button[id^=edit-btn-]').click();
+    await p.locator('#leave-ask').click();
+    await p.locator('#leave-yes').click();
+    await p.locator('#page-notice.bad').waitFor();
+    await noEnglish(p, `${lang.code} students: edit card and a refused mark as left`);
+    await p.locator('#student-edit-card button.ghost[type=button]').first().click();
     await p.locator('tr', { hasText: 'Owen (demo)' }).locator('button[id^=code-btn-]').click();
     const card = p.locator('#parent-code-card');
     await card.waitFor();

@@ -23,7 +23,7 @@ All data in this repo is synthetic (made-up "Teacher Aina (demo)" style names, n
 
 | Account | Who | Can do |
 | --- | --- | --- |
-| `admin` | front desk | timetable + new / edit class with the clash check, students and guardians, enrol / waiting list / offers, attendance, book and cancel make-ups, teachers & rooms (rename, seats, retire / bring back), staff accounts (add a teacher's sign-in, reset a password, turn off / on), parent one-time codes (*Students* page, *Parent code*) |
+| `admin` | front desk | timetable + new / edit class with the clash check, students and guardians (add, correct, mark as left, bring back), enrol / waiting list / offers, attendance, book and cancel make-ups, teachers & rooms (rename, seats, retire / bring back), staff accounts (add a teacher's sign-in, reset a password, turn off / on), parent one-time codes (*Students* page, *Parent code*) |
 | `aina` | Teacher Aina (demo) | own timetable and attendance for her own classes (Add Maths and Maths), nothing else |
 | `boon` | Teacher Boon (demo) | the same for his Physics / Chemistry classes |
 | (no sign-in) | a parent | `/parent`: type a code from the front desk to see one child's classes, coming sessions, attendance and make-ups, once |
@@ -36,14 +36,12 @@ picks a role, anyone can read or edit the saved copy, and *Reset demo* (top bann
 centre back. On the Staff page, passwords you type are checked with the server's rules and then
 thrown away: every demo account, new ones too, signs in with `demo-tuisyen`. Parent codes follow the server's
 rules (shown once, only a hash of the secret part saved, one live code per student, single use, 24 h, cancel,
-10 wrong tries per 15 minutes) but are kept in this browser, so they only work on the same device. *Next term* (on a class's page) continues a class into the next term with the server's roll-over rules (starts tomorrow at the earliest, after any marked or booked date, enrolled students keep their seats, the queue keeps its order, once per class). Things the real server adds that the demo cannot show: the database constraints that
+10 wrong tries per 15 minutes) but are kept in this browser, so they only work on the same device. *Next term* (on a class's page) continues a class into the next term with the server's roll-over rules (starts tomorrow at the earliest, after any marked or booked date, enrolled students keep their seats, the queue keeps its order, once per class). *Edit* on the Students page corrects a student or marks them as left with the server's rules (their places end and each class offers the seat on; refused while a make-up booking is still to come; live parent codes are cancelled), and *Students who left* brings them back. Things the real server adds that the demo cannot show: the database constraints that
 back up the clash rule, row locks that keep the last seat and each make-up credit race-safe, hashed
 passwords with lockout, antiforgery, and the background sweep that expires offers (the demo settles
 offers whenever a roster or sheet is opened). It is static files on Cloudflare (Worker
 `tuisyen-demo`, assets only, free plan); first load is about 3.3 MB (about 3 MB before the demo learned
-BM / 中文; most of the difference is the ICU culture data). The admin screens (*Teachers &
-rooms*, *Staff*) were added to the demo source in increment 7c; the live copy shows them from its next
-deploy.
+BM / 中文; most of the difference is the ICU culture data).
 
 The real server build never contains the demo: `Tuisyen.Api` has no reference to `Tuisyen.Demo`,
 [`DemoIsolationTests`](tests/Tuisyen.Api.Tests/DemoIsolationTests.cs) check the server's build output and
@@ -634,7 +632,9 @@ dotnet test
   injected date – retire refused while a class meets (today's session counts; the next day it does
   not), the room seat floor (rename not applied either), all field problems at once with nothing
   written, one sign-in per teacher, self / last-admin refusals, typed passwords never stored, and the
-  saved `localStorage` shape round-tripping.
+  saved `localStorage` shape round-tripping; students: edit rules and the duplicate check, leaving ends places,
+  settles each class and cancels parent codes, refused while a make-up booking is coming, no parent code / summary
+  / roll-over for a student who left, and an older saved copy reading every student as active.
 - Language tests (`LocalizationTests`): every key in all three resource files with the same `{n}`
   placeholders (and actually translated: no English left in BM, Chinese characters in every 中文
   string); every key the code asks for exists; every `Tuisyen.Core` rule message has a translation
@@ -736,7 +736,7 @@ Dockerfile            server image (src/Tuisyen.Api + Core only, non-root); comp
 15. ✅ Term roll-over: continue a class into the next term with its students and queue (API, admin page,
     browser demo).
 16. ✅ No *Loading…* flash when a prerendered page comes alive (`[PersistentState]`).
-17. Students: correct details, mark as left, bring back: ✅ API (17a), Students page in EN / BM / 中文 (17b).
+17. Students: correct details, mark as left, bring back: ✅ API (17a), Students page in EN / BM / 中文 (17b), browser demo (17c).
 
 Out of scope: fees and payments, real SMS / WhatsApp / email sending, real student data.
 
