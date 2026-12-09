@@ -286,6 +286,32 @@ try {
   await signIn('admin');
   await heading('Timetable').waitFor();
 
+  // Term roll-over: continue Form 4 Add Maths into the next term (same rules as the server; nothing leaves the browser).
+  await page.goto(`${base}/?day=Monday`);
+  await page.getByRole('link', { name: /Form 4 Add Maths\b.*16:00/ }).first().click();
+  await page.getByRole('link', { name: 'Next term', exact: true }).click();
+  await heading('Continue into the next term').waitFor();
+  const oldClassPath = new URL(page.url()).pathname; // /classes/{id}/next-term
+  await expect(page.locator('.checkpanel').getByText(/Comes along: \d+ enrolled, \d+ waiting/).isVisible(), 'next term: preview counts the students that come along');
+  const suggested = await page.locator('#next-starts').inputValue();
+  const todayMy = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kuala_Lumpur' });
+  await expect(suggested > todayMy, 'next term: suggested first date is after today');
+  await page.locator('#next-starts').fill(todayMy);
+  await page.locator('#next-starts').blur();
+  await page.locator('#next-dates-error').getByText(/The new term must start on/).waitFor();
+  await expect(page.getByRole('button', { name: 'Continue class' }).isDisabled(), 'next term: today is refused on the field and the button waits');
+  await page.locator('#next-starts').fill(suggested);
+  await page.locator('#next-starts').blur();
+  await page.locator('#next-dates-error').waitFor({ state: 'detached' });
+  await page.getByRole('button', { name: 'Continue class' }).click();
+  await heading('Form 4 Add Maths').waitFor();
+  await expect(/\/classes\/\d+\/roster$/.test(new URL(page.url()).pathname) && !page.url().includes(oldClassPath.split('/')[2] + '/'), 'next term: continuing opens the new class roster');
+  await expect(page.getByRole('heading', { name: /Enrolled\s*5/ }).isVisible(), 'next term: the 5 enrolled students keep their seats');
+  await page.goto(`${base}${oldClassPath}`);
+  await page.getByText('This class was already continued into a new term.').waitFor();
+  await expect(page.locator('#next-starts').count().then((n) => n === 0), 'next term: a class is continued only once (link to the new one instead)');
+  await shot('demo-next-term');
+
   // Reset puts the seed back.
   await page.getByRole('button', { name: 'Reset demo' }).click();
   await page.getByText(/Demo reset/).waitFor();

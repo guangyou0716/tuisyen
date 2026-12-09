@@ -6,17 +6,6 @@ using static Tuisyen.Demo.Localization.Words;
 
 namespace Tuisyen.Demo.Centre;
 
-public sealed record ClassDraft(
-    string Name, string Level, int SubjectId, int TeacherId, int RoomId, DayOfWeek Day,
-    TimeOnly Start, TimeOnly End, int Capacity, DateOnly StartsOn, DateOnly? EndsOn);
-
-public sealed record ClashView(ClassRow Other, ClashKind Kind, string Teacher, string Room);
-
-public sealed record ClassCheck(IReadOnlyDictionary<string, string[]> Problems, IReadOnlyList<ClashView> Clashes)
-{
-    public bool CanSave => Problems.Count == 0 && Clashes.Count == 0;
-}
-
 public sealed record PlaceView(EnrolmentRow Place, StudentRow Student, string Guardian, int? Position);
 
 public sealed record RosterView(ClassRow Class, int Held, int SeatsFree, int GuestSeats, IReadOnlyList<PlaceView> Enrolled, IReadOnlyList<PlaceView> Offered, IReadOnlyList<PlaceView> Waiting);
@@ -262,6 +251,22 @@ public sealed class DemoCentre(IJSRuntime js)
         SettleClass(row.Id);
         Save();
         return (check, row);
+    }
+
+    /// <summary>Dry run of a term roll-over (see <see cref="DemoRollover"/>); null when there is no such class.</summary>
+    public DemoRolloverPreview? PreviewRollover(int classId, RolloverRequest r) => DemoRollover.Preview(State, classId, r, Today, Check);
+
+    /// <summary>Continues the class into the next term; null (nothing written) while the preview is not fine.</summary>
+    public ClassRow? Rollover(int classId, RolloverRequest r, out DemoRolloverPreview? preview)
+    {
+        RequireAdmin();
+        var created = DemoRollover.Apply(State, classId, r, Today, Check, id => SettleClass(id), out preview);
+        if (created is not null)
+        {
+            Save();
+        }
+
+        return created;
     }
 
     // ---------- students and guardians ----------

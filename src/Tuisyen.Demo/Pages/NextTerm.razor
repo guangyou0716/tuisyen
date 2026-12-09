@@ -1,0 +1,185 @@
+@page "/classes/{Id:int}/next-term"
+@inherits SignedIn
+
+<PageTitle>@D["Title", L["NextTerm.Title"]]</PageTitle>
+
+@if (Centre.User is not null && !Allowed)
+{
+    <FrontDeskOnly />
+}
+else if (Allowed)
+{
+    @if (cls is null)
+    {
+        <p class="notice bad" role="alert">@L["ClassForm.NotFound"] <a href="/">@L["Roster.BackToTimetable"]</a></p>
+    }
+    else
+    {
+        <div class="toolbar">
+            <div>
+                <h1>@L["NextTerm.Title"]</h1>
+                <p class="sub">@cls.Name &middot; @CentreFormat.Weekday(cls.Day) @Fmt.T(cls.Start)&ndash;@Fmt.T(cls.End) &middot; @Centre.RoomName(cls.RoomId) &middot; @Centre.TeacherName(cls.TeacherId)</p>
+                <p class="sub">@(cls.EndsOn is { } ends ? L["NextTerm.RunsUntil", CentreFormat.Date(cls.StartsOn), CentreFormat.Date(ends)] : L["NextTerm.RunsOpen", CentreFormat.Date(cls.StartsOn)])</p>
+            </div>
+            <div class="weeknav">
+                <a class="btn ghost" href="@($"/classes/{cls.Id}/roster")">@L["ClassForm.RosterLink"]</a>
+                <a class="btn ghost" href="@($"/classes/{cls.Id}")">@L["ClassForm.EditTitle"]</a>
+            </div>
+        </div>
+
+        @if (preview?.RolledInto is { } into)
+        {
+            <p class="notice" role="status" id="page-notice" tabindex="-1">@L["Rollover.Already"] <a href="@($"/classes/{into}/roster")">@L["NextTerm.OpenNext"]</a></p>
+        }
+        else if (preview is not null)
+        {
+            var check = preview.Check;
+            <div class="formlayout">
+                <form class="card form" @onsubmit="Save">
+                    <p class="sub wide">@L["NextTerm.Intro"]</p>
+                    <div class="pair">
+                        <label>@L["NextTerm.FirstDate"]
+                            <input id="next-starts" type="date" @bind="startsOn" @bind:after="Recheck"
+                                   aria-invalid="@FieldAria.Invalid(check.Problems, "startsOn", "dates")"
+                                   aria-describedby="@FieldAria.DescribedBy(check.Problems, "next-dates-error", "startsOn", "dates")" />
+                        </label>
+                        <label><span>@L["ClassForm.LastDate"] <span class="hint">@L["ClassForm.Optional"]</span></span>
+                            <input id="next-ends" type="date" @bind="endsOn" @bind:after="Recheck"
+                                   aria-invalid="@FieldAria.Invalid(check.Problems, "dates")"
+                                   aria-describedby="@FieldAria.DescribedBy(check.Problems, "next-dates-error", "dates")" />
+                        </label>
+                    </div>
+                    <div class="wide">
+                        @if (FieldAria.Invalid(check.Problems, "startsOn", "dates") is not null)
+                        {
+                            <span class="fielderrors" id="next-dates-error">
+                                @foreach (var message in Messages(check, "startsOn").Concat(Messages(check, "dates")))
+                                {
+                                    <span class="fielderror">@message</span>
+                                }
+                            </span>
+                        }
+                    </div>
+                    <div class="field">
+                        <label for="next-seats">@L["ClassForm.Seats"]</label>
+                        <input id="next-seats" type="number" min="1" @bind="capacity" @bind:after="Recheck"
+                               aria-invalid="@FieldAria.Invalid(check.Problems, "capacity")"
+                               aria-describedby="@FieldAria.DescribedBy(check.Problems, "next-seats-error", "capacity")" />
+                        <FieldProblems For="capacity" Of="check" Id="next-seats-error" />
+                    </div>
+                    <div class="field wide">
+                        <label class="checkline">
+                            <input id="next-waiting" type="checkbox" @bind="carryWaiting" @bind:after="Recheck" />
+                            @L["NextTerm.CarryWaiting"]
+                        </label>
+                    </div>
+                    @foreach (var other in check.Problems.Where(p => p.Key is not ("startsOn" or "dates" or "capacity")).SelectMany(p => p.Value))
+                    {
+                        <p class="notice bad wide">@other</p>
+                    }
+                    <div class="actions wide">
+                        <button type="submit" class="btn primary" disabled="@(!preview.Ok)">@L["NextTerm.Save"]</button>
+                        <a class="btn ghost" href="@($"/classes/{cls.Id}/roster")">@L["Common.Cancel"]</a>
+                    </div>
+                </form>
+
+                <aside class="card checkpanel" aria-live="polite">
+                    <h2>@L["NextTerm.PreviewTitle"]</h2>
+                    @if (preview.Ok)
+                    {
+                        <p class="fits">&#10003; @L["ClassForm.Fits"]</p>
+                        <ul class="nextlist">
+                            <li>@L["NextTerm.Carries", preview.Plan.Enrolled, preview.Plan.Waiting]</li>
+                            @if (preview.OldEndsOn is { } oldEnds)
+                            {
+                                <li>@L["NextTerm.OldEnds", CentreFormat.Date(oldEnds)]</li>
+                            }
+                        </ul>
+                    }
+                    else if (check.Clashes.Count > 0)
+                    {
+                        <p class="clashhead">&#9888; @L["ClassForm.ClashHead", check.Clashes.Count == 1 ? L["Count.Class.One"] : L["Count.Class.Many", check.Clashes.Count]]</p>
+                        <ul class="clashes">
+                            @foreach (var c in check.Clashes)
+                            {
+                                <li>
+                                    <strong>@c.Other.Name</strong>
+                                    <span>@CentreFormat.Weekday(c.Other.Day) @Fmt.T(c.Other.Start)&ndash;@Fmt.T(c.Other.End)</span>
+                                    <span class="kinds">
+                                        @if (c.Kind.HasFlag(ClashKind.Teacher))
+                                        {
+                                            <span class="kind">@L["ClassForm.SameTeacher", c.Teacher]</span>
+                                        }
+                                        @if (c.Kind.HasFlag(ClashKind.Room))
+                                        {
+                                            <span class="kind">@L["ClassForm.SameRoom", c.Room]</span>
+                                        }
+                                    </span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <p class="clashhead">@L["ClassForm.FixFirst"]</p>
+                    }
+                </aside>
+            </div>
+        }
+    }
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    protected override bool AdminOnly => true;
+
+    private ClassRow? cls;
+    private DemoRolloverPreview? preview;
+    private DateOnly startsOn;
+    private DateOnly? endsOn;
+    private int capacity;
+    private bool carryWaiting = true;
+
+    private static IEnumerable<string> Messages(ClassCheck check, string key) => check.Problems.TryGetValue(key, out var list) ? list : [];
+
+    protected override void OnParametersSet()
+    {
+        if (!Allowed)
+        {
+            return;
+        }
+
+        cls = Centre.Class(Id);
+        if (cls is null)
+        {
+            return;
+        }
+
+        capacity = cls.Capacity;
+
+        // Same suggestion as the server page: the first class day after both today and the current end date.
+        var after = DemoCentre.Today;
+        if (cls.EndsOn is { } ends && ends > after)
+        {
+            after = ends;
+        }
+
+        startsOn = after.AddDays(1 + (((int)cls.Day - (int)after.AddDays(1).DayOfWeek + 7) % 7));
+        Recheck();
+    }
+
+    private RolloverRequest Request() => new(startsOn, endsOn, capacity, carryWaiting);
+
+    private void Recheck() => preview = Centre.PreviewRollover(Id, Request());
+
+    private void Save()
+    {
+        var created = Centre.Rollover(Id, Request(), out var answer);
+        preview = answer;
+        if (created is not null)
+        {
+            Nav.NavigateTo($"/classes/{created.Id}/roster");
+        }
+    }
+}
