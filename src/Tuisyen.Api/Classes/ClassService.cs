@@ -17,7 +17,7 @@ public abstract record SaveOutcome
     public sealed record Stale : SaveOutcome;
 }
 
-public sealed class ClassService(TuisyenDb db, EnrolmentService enrolments, IStringLocalizer<Text> text)
+public sealed partial class ClassService(TuisyenDb db, EnrolmentService enrolments, IStringLocalizer<Text> text, TimeProvider clock)
 {
     public const int NameMax = 120;
 

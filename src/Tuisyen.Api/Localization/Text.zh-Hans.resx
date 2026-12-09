@@ -619,6 +619,21 @@
   <data name="Nav.Timetable" xml:space="preserve">
     <value>课表</value>
   </data>
+  <data name="Rollover.Already" xml:space="preserve">
+    <value>此班级已延续到新学期。请打开那个班级进行修改。</value>
+  </data>
+  <data name="Rollover.NotAfterFirstSession" xml:space="preserve">
+    <value>新学期必须在此班级第一堂课（{0}）之后开始。</value>
+  </data>
+  <data name="Rollover.NotAfterLastRecord" xml:space="preserve">
+    <value>{0} 已有考勤记录或补课预约；新学期请从该日期之后开始。</value>
+  </data>
+  <data name="Rollover.StartsTooSoon" xml:space="preserve">
+    <value>新学期最早只能从 {0} 开始。</value>
+  </data>
+  <data name="Rollover.TooManyForSeats" xml:space="preserve">
+    <value>将有 {0} 名已报名学生转入，但新班级只有 {1} 个名额。</value>
+  </data>
   <data name="Roster.Accept" xml:space="preserve">
     <value>接受</value>
   </data>
