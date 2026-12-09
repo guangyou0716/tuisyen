@@ -20,6 +20,17 @@ public static class EnrolmentEndpoints
         people.MapPost("/students", async (StudentInput input, StudentService svc, CancellationToken ct) =>
             ToResult(await svc.AddStudentAsync(input, ct), s => $"/api/students/{s.Id}"));
 
+        people.MapGet("/students/left", async (StudentAdmin svc, CancellationToken ct) => TypedResults.Ok(await svc.LeftAsync(ct)));
+
+        people.MapPut("/students/{id:int}", async (int id, StudentEdit input, StudentAdmin svc, CancellationToken ct) =>
+            ToResult(await svc.EditAsync(id, input, ct)));
+
+        people.MapPost("/students/{id:int}/deactivate", async (int id, StudentAdmin svc, CancellationToken ct) =>
+            ToResult(await svc.DeactivateAsync(id, ct)));
+
+        people.MapPost("/students/{id:int}/reactivate", async (int id, StudentAdmin svc, CancellationToken ct) =>
+            ToResult(await svc.ReactivateAsync(id, ct)));
+
         // A teacher may look at the roster of a class they teach; every change is front-desk (admin) work.
         app.MapGet("/api/classes/{id:int}/roster", async (int id, EnrolmentService svc, CancellationToken ct) =>
             await svc.RosterAsync(id, ct) is { } roster ? Results.Ok(roster) : Results.NotFound())
@@ -65,6 +76,20 @@ public static class EnrolmentEndpoints
         AddOutcome<T>.Added a => TypedResults.Created(location(a.Item), a.Item),
         AddOutcome<T>.Invalid i => TypedResults.ValidationProblem(i.Problems),
         AddOutcome<T>.Duplicate d => TypedResults.Problem(title: "Already exists", detail: d.Detail, statusCode: StatusCodes.Status409Conflict),
+        _ => throw new InvalidOperationException($"Unhandled outcome {outcome}"),
+    };
+
+    private static IResult ToResult<T>(StudentOutcome<T> outcome) => outcome switch
+    {
+        StudentOutcome<T>.Done d => TypedResults.Ok(d.Value),
+        StudentOutcome<T>.Invalid i => TypedResults.ValidationProblem(i.Problems),
+        StudentOutcome<T>.NotFound => TypedResults.NotFound(),
+        StudentOutcome<T>.Duplicate d => TypedResults.Problem(title: "Already exists", detail: d.Detail, statusCode: StatusCodes.Status409Conflict),
+        StudentOutcome<T>.Blocked b => TypedResults.Problem(
+            title: "Coming make-up bookings",
+            detail: b.Detail,
+            statusCode: StatusCodes.Status409Conflict,
+            extensions: new Dictionary<string, object?> { ["bookings"] = b.Bookings }),
         _ => throw new InvalidOperationException($"Unhandled outcome {outcome}"),
     };
 

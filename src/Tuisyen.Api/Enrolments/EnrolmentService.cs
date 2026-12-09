@@ -60,6 +60,7 @@ public sealed class EnrolmentService(TuisyenDb db, TimeProvider clock, IOptions<
     {
         ArgumentNullException.ThrowIfNull(input);
         await using var tx = await db.Database.BeginTransactionAsync(ct);
+        await StudentAdmin.LockStudentAsync(db, input.StudentId, ct); // student first, then the class (see StudentAdmin)
         var cls = await LockAndSettleAsync(classId, ct);
         if (cls is null)
         {
