@@ -179,7 +179,32 @@ else
         ? L["NextTerm.RunsUntil", CentreFormat.Date(c.StartsOn), CentreFormat.Date(ends)]
         : L["NextTerm.RunsOpen", CentreFormat.Date(c.StartsOn)];
 
+    /// <summary>What the prerendered page loaded (the fields as suggested), handed to the live page (see <see cref="Prerendered"/>).</summary>
+    public sealed record Loaded(bool NotFound, ClassView? Cls, RolloverInput Fields, RolloverPreview? Preview, int? RolledInto);
+
+    /// <summary>
+    /// The live page starts again after the prerendered one; without this it would show the Loading line and read the
+    /// database again. Only the prerender's value is used (a resumed circuit loads afresh: its snapshot may be old).
+    /// AllowUpdates: after an in-app (enhanced) navigation an existing circuit receives it as an update; it is read
+    /// only when the page starts, so a later update never replaces what is on screen.
+    /// </summary>
+    [PersistentState(RestoreBehavior = RestoreBehavior.SkipLastSnapshot, AllowUpdates = true)]
+    public Loaded? Prerendered { get; set; }
+
     protected override async Task OnInitializedAsync()
+    {
+        if (Prerendered is { } p)
+        {
+            (notFound, cls, preview, rolledInto) = (p.NotFound, p.Cls, p.Preview, p.RolledInto);
+            (m.StartsOn, m.EndsOn, m.Capacity, m.CarryWaiting) = (p.Fields.StartsOn, p.Fields.EndsOn, p.Fields.Capacity ?? cls?.Capacity ?? 0, p.Fields.CarryWaiting);
+            return;
+        }
+
+        await LoadAsync();
+        Prerendered = new(notFound, cls, Input, preview, rolledInto);
+    }
+
+    private async Task LoadAsync()
     {
         await using var scope = Scopes.CreateAsyncScope();
         var svc = scope.ServiceProvider.GetRequiredService<ClassService>();
